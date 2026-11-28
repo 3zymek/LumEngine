@@ -48,7 +48,7 @@ namespace lum::rhi {
 	struct CompileShaderFileInfo {
 
 		CompileContext m_Context{};
-		std::vector<String> m_EntryPoints{};
+		String m_EntryPoint{};
 		Path m_ShaderPath{};
 
 	};
@@ -57,14 +57,14 @@ namespace lum::rhi {
 	public:
 
 		void Initialize();
-		auto CreateCompileContext(const CompileContextCreateInfo& info) -> Result<CompileContext>;
-		auto CompileShader(const CompileShaderFileInfo& info) -> std::vector<CompiledShader>;
+		auto CreateCompileContext(const CompileContextCreateInfo& info) const -> Result<CompileContext>;
+		auto CompileShader(const CompileShaderFileInfo& info) const -> CompiledShader;
 
 	private:
 
 		Slang::ComPtr<slang::IGlobalSession> m_Session{};
 
-		Result<String> read_shader_file(const Path& path);
+		Result<String> read_shader_file(const Path& path) const;
 
 	};
 

@@ -41,13 +41,22 @@ namespace lum {
 		}
 
 		tType& operator[]( const usize index ) {
-			LUM_ASSERT( index < m_CurrentSize, "Invalid FixedArray index" );
+			LUM_ASSERT( index < m_CurrentSize, "Invalid FixedVector index" );
 			return m_Data[ index ];
 		}
 
 		const tType& operator[]( const usize index ) const {
-			LUM_ASSERT( index < m_CurrentSize, "Invalid FixedArray index" );
+			LUM_ASSERT( index < m_CurrentSize, "Invalid FixedVector index" );
 			return m_Data[ index ];
+		}
+
+		tType& Back( ) {
+			LUM_ASSERT( !Empty( ), "Cannot access value via Back(): FixedVector is empty" );
+			return m_Data[ m_CurrentSize - 1 ];
+		}
+		const tType& Back( ) const {
+			LUM_ASSERT( !Empty( ), "Cannot access value via Back(): FixedVector is empty" );
+			return m_Data[ m_CurrentSize - 1 ];
 		}
 
 		LUM_NODISCARD bool Empty( ) const noexcept {

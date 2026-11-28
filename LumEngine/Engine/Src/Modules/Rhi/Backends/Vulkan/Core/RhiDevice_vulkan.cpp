@@ -27,6 +27,7 @@
 #include "Rhi/Backends/Vulkan/Core/RhiSampler_vulkan.hpp"
 #include "Rhi/Backends/Vulkan/RhiEnumCast_vulkan.hpp"
 #include "Rhi/Backends/Vulkan/RhiTypes_vulkan.hpp"
+#include "Rhi/Backends/Vulkan/Utils/PipelineFactory.hpp"
 #include "Rhi/Interfaces/Core/RhiCommandBuffer.hpp"
 #include "Rhi/Interfaces/Core/RhiDevice.hpp"
 #include "Rhi/Interfaces/Core/RhiImage.hpp"
@@ -72,6 +73,8 @@ namespace lum::rhi::vk {
 				m_WindowSize = { e.m_Width, e.m_Height };
 			}
 		);
+
+		m_PipelineFactory.Initialize( *this );
 
 	}
 
@@ -269,27 +272,6 @@ namespace lum::rhi::vk {
 
 	void VulkanDevice::assert_device( ) const {
 		LUM_ASSERT( m_IsInitialized, "RHI Device is not initialized!" );
-	}
-
-	bool VulkanDevice::create_shader_module( const Path& path, VkShaderModule& module ) const noexcept {
-
-		auto resBinaryCode = FileSystem::ReadBinaryFile( path );
-		if (!resBinaryCode) {
-			LUM_LOG_ERROR( "Failed to create shader: {}!", resBinaryCode.GetError( ) );
-			return false;
-		}
-		auto& binary = resBinaryCode.ValueRef( );
-
-		VkShaderModuleCreateInfo vkInfo{};
-		vkInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
-		vkInfo.pCode = binary.data( );
-		vkInfo.codeSize = binary.size( ) / sizeof( uint32 );
-
-		if (vkCreateShaderModule( m_LogicalDevice, &vkInfo, nullptr, &module ) != VK_SUCCESS) {
-			LUM_LOG_ERROR( "Failed to create shader module! (Vulkan)" );
-			return false;
-		}
-
 	}
 
 	void VulkanDevice::decode_command_buffer( std::span<uint8> rawBuffer, VkCommandBuffer& vkBuffer ) noexcept {

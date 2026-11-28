@@ -27,7 +27,7 @@ namespace lum::rhi {
 
 	}
 
-	auto ShaderCompiler::CreateCompileContext( const CompileContextCreateInfo& info ) -> Result<CompileContext> {
+	auto ShaderCompiler::CreateCompileContext( const CompileContextCreateInfo& info ) const -> Result<CompileContext> {
 
 		LUM_ASSERT(
 			info.m_TargetFormat != ShaderTarget::None,
@@ -63,7 +63,8 @@ namespace lum::rhi {
 		return ctx;
 
 	}
-	auto ShaderCompiler::CompileShader( const CompileShaderFileInfo& info ) -> std::vector<CompiledShader> {
+
+	auto ShaderCompiler::CompileShader( const CompileShaderFileInfo& info ) const -> CompiledShader {
 
 		LUM_ASSERT(
 			info.m_Context.m_Session != nullptr,
@@ -76,10 +77,13 @@ namespace lum::rhi {
 			"CompileShader: ShaderCompiler not initialized"
 		);
 
+		/*
+		const usize entryPointCount = info.m_EntryPoints.size( );
 		LUM_ASSERT(
-			info.m_EntryPoints.size( ) != 0,
+			entryPointCount != 0,
 			"CompileShader: None entry points given"
 		);
+		*/
 
 		auto content = read_shader_file( info.m_ShaderPath );
 
@@ -109,22 +113,32 @@ namespace lum::rhi {
 				info.m_ShaderPath.Filename( ).ToString( ),
 				msg
 			);
-
 		}
 		diagnostics = nullptr;
 
 		if (!module) {
-
 			LUM_LOG_ERROR(
 				"CompileShader: Failed to compile '{}' shader",
 				info.m_ShaderPath.Filename( ).ToString( )
 			);
-
 			return {};
-
 		}
 
+		Slang::ComPtr<slang::IEntryPoint> entryPoint{};
+		auto res = module->findEntryPointByName(
+			info.m_EntryPoint.c_str( ),
+			entryPoint.writeRef( )
+		);
+		if (SLANG_FAILED( res ) || !entryPoint) {
+			LUM_LOG_ERROR(
+				"CompileShader: Failed to find entry point '{}' in shader '{}'",
+				info.m_EntryPoint,
+				info.m_ShaderPath.ToString( )
+			);
+			return {};
+		}
 
+		/*
 		std::vector<Slang::ComPtr<slang::IEntryPoint>> entryPoints{};
 		entryPoints.resize( info.m_EntryPoints.size( ) );
 
@@ -142,7 +156,11 @@ namespace lum::rhi {
 				return {};
 			}
 		}
+		*/
 
+		slang::IComponentType* components[ 2 ]{ module, entryPoint.get( ) };
+
+		/*
 		std::vector<slang::IComponentType*> components{};
 		components.reserve( 1 + entryPoints.size( ) );
 		components.push_back( module );
@@ -150,12 +168,13 @@ namespace lum::rhi {
 		for (auto& ep : entryPoints) {
 			components.push_back( ep.get( ) );
 		}
+		*/
 
 		Slang::ComPtr<slang::IComponentType> program{};
 
-		auto res = session->createCompositeComponentType(
-			components.data( ),
-			static_cast<SlangInt>(components.size( )),
+		res = session->createCompositeComponentType(
+			components,
+			2,
 			program.writeRef( ),
 			diagnostics.writeRef( )
 		);
@@ -179,7 +198,37 @@ namespace lum::rhi {
 		}
 
 		const SlangInt targetIndex = 0;
+		const SlangInt entryPointIndex = 0;
 
+		Slang::ComPtr<slang::IBlob> codeBlob{};
+		diagnostics = nullptr;
+
+		res = linkedProgram->getEntryPointCode(
+			entryPointIndex,
+			targetIndex,
+			codeBlob.writeRef( ),
+			diagnostics.writeRef( )
+		);
+
+		if (SLANG_FAILED( res ) || !codeBlob) {
+			if (diagnostics && diagnostics->getBufferSize( ) > 0) {
+				LUM_LOG_ERROR(
+					"CompileShader: Codegen error for entry point '{}': {}",
+					info.m_EntryPoint,
+					static_cast<const char*>(diagnostics->getBufferPointer( ))
+				);
+			}
+			return {};
+		}
+
+		const uint8* data = static_cast<const uint8*>(codeBlob->getBufferPointer( ));
+		const usize size = codeBlob->getBufferSize( );
+
+		CompiledShader compiledShader{};
+		compiledShader.m_Bytecode = std::vector<uint8>( data, data + size );
+		compiledShader.m_EntryPoint = info.m_EntryPoint;
+
+		/*
 		std::vector<CompiledShader> compiledShaders{};
 		compiledShaders.resize( entryPoints.size( ) );
 
@@ -217,10 +266,13 @@ namespace lum::rhi {
 		}
 
 		return compiledShaders;
+		*/
+
+		return compiledShader;
 
 	}
 
-	Result<String> ShaderCompiler::read_shader_file( const Path& path ) {
+	Result<String> ShaderCompiler::read_shader_file( const Path& path ) const {
 
 		if (!FileSystem::Exists( path )) {
 			return Result<String>::Failure( "Shader file doesn't exists" );

@@ -16,8 +16,12 @@
 
 #include <vulkan/vulkan_core.h>
 
+#include "Core/Utils/FixedVector.hpp"
 #include "Core/Utils/Result.hpp"
+#include "Core/Utils/SafePtr.hpp"
 #include "Rhi/Backends/Vulkan/Core/RhiPipeline_vulkan.hpp"
+#include "Rhi/Interfaces/Core/RhiShader.hpp"
+#include "Rhi/Interfaces/Utils/ShaderCompiler.hpp"
 
 namespace lum {
 
@@ -46,9 +50,16 @@ namespace lum::rhi::vk {
 	class PipelineFactory {
 	public:
 
-		Result<VulkanPipeline> CreatePipeline( VulkanDevice& device, const PipelineCreateInfo& info ) const noexcept;
+		void Initialize( VulkanDevice& device ) noexcept;
+		Result<VulkanPipeline> CreatePipeline( const PipelineCreateInfo& info ) noexcept;
 
 	private:
+
+		SafePtr<VulkanDevice> m_RenderDevice = nullptr;
+		ShaderCompiler m_ShaderCompiler{};
+		CompileContext m_CompileContext{};
+
+		FixedVector<String, t_EnumCount<ShaderStageFlag>> m_EntryPointNames{};
 
 		// Internal PipelineCreator helpers
 		auto setup_rasterizer_info( const RasterizationPass& info ) const noexcept -> VkPipelineRasterizationStateCreateInfo;
@@ -57,9 +68,9 @@ namespace lum::rhi::vk {
 		auto setup_assembly_info( const AssemblyPass& info ) const noexcept -> VkPipelineInputAssemblyStateCreateInfo;
 		auto setup_vertex_input_info( const VertexInputPass& info ) const noexcept -> VkPipelineVertexInputStateCreateInfo;
 		auto setup_depth_stencil_info( const DepthStencilPass& info ) const noexcept -> VkPipelineDepthStencilStateCreateInfo;
-		auto setup_pipeline_layout( const PipelineLayout& info, VulkanDevice& device ) const noexcept -> VkPipelineLayout;
-		auto setup_shader_modules( const VkDevice logicalDevice, const PipelineCreateInfo& info ) const noexcept -> std::vector<VkPipelineShaderStageCreateInfo>;
-		auto create_shader_module( const VkDevice logicalDevice, const Path& path ) const noexcept -> VkShaderModule;
+		auto setup_pipeline_layout( const PipelineLayout& info ) const noexcept -> VkPipelineLayout;
+		auto setup_shader_modules( const PipelineCreateInfo& info ) noexcept -> std::vector<VkPipelineShaderStageCreateInfo>;
+		auto create_shader_module( const std::vector<uint8>& bytecode ) const noexcept -> Result<VkShaderModule>;
 
 	};
 

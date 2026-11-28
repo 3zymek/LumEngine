@@ -78,7 +78,7 @@ namespace lum::rhi::vk {
 			return {};
 		}
 
-		auto pipeline = PipelineFactory{}.CreatePipeline( *this, info );
+		auto pipeline = m_PipelineFactory.CreatePipeline( info );
 		if (!pipeline) {
 			LUM_LOG_ERROR( "Couldn't create RHI Pipeline: {}", pipeline.GetError( ) );
 			return {};

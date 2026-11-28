@@ -29,28 +29,28 @@ namespace lum {
 
 		}
 
-		static Result<std::vector<uint32>> ReadBinaryFile( const Path& path ) {
+		static Result<std::vector<uint8>> ReadBinaryFile( const Path& path ) {
 
 			std::ifstream file( path.m_Path, std::ios::binary | std::ios::ate );
 			if (!file.is_open( )) {
-				return Result<std::vector<uint32>>::Failure( strerror( errno ) );
+				return Result<std::vector<uint8>>::Failure( strerror( errno ) );
 			}
 			
 			const auto end = file.tellg( );
 			if (end < 0) {
-				return Result<std::vector<uint32>>::Failure( "Failed to determine file size" );
+				return Result<std::vector<uint8>>::Failure( "Failed to determine file size" );
 			
 			}
 			usize size = static_cast<usize>( end );
 
-			if (size % sizeof( uint32 ) != 0) {
-				return Result<std::vector<uint32>>::Failure( "Binary file size is not aligned to 4 bytes" );
+			if (size % sizeof( uint8 ) != 0) {
+				return Result<std::vector<uint8>>::Failure( "Binary file size is not aligned to 4 bytes" );
 			}
 			
 			file.seekg( 0 );
-			std::vector<uint32> bytes( size / sizeof( uint32 ) );
+			std::vector<uint8> bytes( size );
 			if (!file.read( reinterpret_cast<char*>(bytes.data( )), static_cast<std::streamsize>(size) )) {
-				return Result<std::vector<uint32>>::Failure( "Failed to read file" );
+				return Result<std::vector<uint8>>::Failure( "Failed to read file" );
 			}
 			
 			file.close( );

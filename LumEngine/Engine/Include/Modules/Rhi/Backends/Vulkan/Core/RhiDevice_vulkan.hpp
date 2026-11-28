@@ -31,6 +31,7 @@
 #include "Rhi/Backends/Vulkan/Core/RhiSampler_vulkan.hpp"
 #include "Rhi/Backends/Vulkan/RhiTypes_vulkan.hpp"
 #include "Rhi/Backends/Vulkan/Utils/CommandProcessor.hpp"
+#include "Rhi/Backends/Vulkan/Utils/PipelineFactory.hpp"
 #include "Rhi/Backends/Vulkan/Utils/VulkanAdapterEvaluator.hpp"
 #include "Rhi/Interfaces/Core/RhiBuffer.hpp"
 #include "Rhi/Interfaces/Core/RhiCommandBuffer.hpp"
@@ -145,6 +146,8 @@ namespace lum::rhi::vk {
 
 		bool m_IsInitialized = false;
 
+		PipelineFactory m_PipelineFactory{};
+
 
 
 		// ===========================================================
@@ -203,7 +206,6 @@ namespace lum::rhi::vk {
 		// ===========================================================
 
 		void assert_device( ) const;
-		bool create_shader_module( const Path& path, VkShaderModule& module ) const noexcept;
 		void decode_command_buffer( std::span<uint8> rawBuffer, VkCommandBuffer& vkBuffer ) noexcept;
 
 		void process_commands( VkCommandBuffer vkCmdBuffer ) noexcept;

@@ -25,13 +25,14 @@
 #include "Core/Utils/TypeUtils.hpp"
 #include "Platform/FileSystem/FileSystem.hpp"
 #include "Platform/FileSystem/Path.hpp"
-#include "Rhi/Backends/Vulkan/Core/RhiPipeline_vulkan.hpp"
 #include "Rhi/Backends/Vulkan/Core/RhiDevice_vulkan.hpp"
+#include "Rhi/Backends/Vulkan/Core/RhiPipeline_vulkan.hpp"
 #include "Rhi/Backends/Vulkan/RhiEnumCast_vulkan.hpp"
 #include "Rhi/Backends/Vulkan/RhiTypes_vulkan.hpp"
 #include "Rhi/Interfaces/Core/RhiPipeline.hpp"
 #include "Rhi/Interfaces/Core/RhiResourceSet.hpp"
 #include "Rhi/Interfaces/Core/RhiShader.hpp"
+#include "Rhi/Interfaces/Utils/ShaderCompiler.hpp"
 
 namespace lum::rhi::vk {
 
@@ -39,7 +40,23 @@ namespace lum::rhi::vk {
 	// Public
 	//=======================================================//
 
-	Result<VulkanPipeline> PipelineFactory::CreatePipeline( VulkanDevice& device, const PipelineCreateInfo& info ) const noexcept {
+	void PipelineFactory::Initialize( VulkanDevice& device ) noexcept {
+
+		m_RenderDevice = device;
+		m_ShaderCompiler.Initialize( );
+
+		CompileContextCreateInfo info{};
+		info.m_TargetFormat = ShaderTarget::SPIRV;
+		auto res = m_ShaderCompiler.CreateCompileContext( info );
+		LUM_ASSERT( res, "PipelineFactory: Failed to initialize compile context" );
+
+		m_CompileContext = res.ValueRef( );
+
+	}
+
+	Result<VulkanPipeline> PipelineFactory::CreatePipeline( const PipelineCreateInfo& info ) noexcept {
+
+		LUM_ASSERT( m_RenderDevice, "CreatePipeline: PipelineFactory not initialized." );
 
 		VulkanPipeline pipeline{};
 
@@ -50,8 +67,8 @@ namespace lum::rhi::vk {
 
 		VkPipelineDynamicStateCreateInfo dynamicState{};
 		dynamicState.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO;
-		dynamicState.dynamicStateCount = SafeCast<uint32>(s_DynamicStates.size());
-		dynamicState.pDynamicStates = s_DynamicStates.data();
+		dynamicState.dynamicStateCount = SafeCast<uint32>( s_DynamicStates.size( ) );
+		dynamicState.pDynamicStates = s_DynamicStates.data( );
 
 		VkPipelineViewportStateCreateInfo viewportState{};
 		viewportState.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO;
@@ -64,7 +81,7 @@ namespace lum::rhi::vk {
 		pipInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
 		pipInfo.pDynamicState = &dynamicState;
 
-		VkSurfaceFormatKHR surfaceFormat = device.m_Adapter.m_SurfaceSupport.SelectSurfaceFormat( );
+		VkSurfaceFormatKHR surfaceFormat = m_RenderDevice( ).m_Adapter.m_SurfaceSupport.SelectSurfaceFormat( );
 		std::vector<VkFormat> colorAttachmentFormats{};
 		if (info.m_ColorAttachmentFormats.empty( )) {
 			colorAttachmentFormats.assign( info.m_ColorBlendPass.m_Attachments.size( ), surfaceFormat.format );
@@ -83,62 +100,62 @@ namespace lum::rhi::vk {
 
 		VkPipelineRenderingCreateInfo renderingInfo{};
 		renderingInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO;
-		renderingInfo.colorAttachmentCount = SafeCast<uint32>(colorAttachmentFormats.size( ));
+		renderingInfo.colorAttachmentCount = SafeCast<uint32>( colorAttachmentFormats.size( ) );
 		renderingInfo.pColorAttachmentFormats = colorAttachmentFormats.empty( ) ? nullptr : colorAttachmentFormats.data( );
 		renderingInfo.depthAttachmentFormat = VK_FORMAT_D32_SFLOAT;
 		renderingInfo.stencilAttachmentFormat = VK_FORMAT_UNDEFINED;
 
-		auto vkLayout = setup_pipeline_layout( info.m_Layout, device );
+		auto vkLayout = setup_pipeline_layout( info.m_Layout );
 
 		if (vkLayout == VK_NULL_HANDLE) {
 			return Result<VulkanPipeline>::Failure(
-				FormatString("vkCreatePipelineLayout failure")
+				FormatString( "vkCreatePipelineLayout failure" )
 			);
 		}
 		pipeline.m_VkLayout = vkLayout;
 
-		auto assemblyState = setup_assembly_info(info.m_AssemblyPass);
+		auto assemblyState = setup_assembly_info( info.m_AssemblyPass );
 		pipInfo.pInputAssemblyState = &assemblyState;
 
-		auto rasterizationState = setup_rasterizer_info(info.m_RasterizationPass);
+		auto rasterizationState = setup_rasterizer_info( info.m_RasterizationPass );
 		pipInfo.pRasterizationState = &rasterizationState;
 
-		auto colorBlendState = setup_color_blend_info(info.m_ColorBlendPass);
+		auto colorBlendState = setup_color_blend_info( info.m_ColorBlendPass );
 		pipInfo.pColorBlendState = &colorBlendState;
 
-		auto msState = setup_multisample_info(info.m_MultisamplePass);
+		auto msState = setup_multisample_info( info.m_MultisamplePass );
 		pipInfo.pMultisampleState = &msState;
 
-		auto vertexInputState = setup_vertex_input_info(info.m_VertexInputPass);
+		auto vertexInputState = setup_vertex_input_info( info.m_VertexInputPass );
 		pipInfo.pVertexInputState = &vertexInputState;
 
 		auto depthState = setup_depth_stencil_info( info.m_DepthStencilPass );
 		pipInfo.pDepthStencilState = &depthState;
 
-		auto shaderStages = setup_shader_modules(device.m_LogicalDevice, info);
+		auto shaderStages = setup_shader_modules( info );
 		const bool hasInvalidShader = std::any_of(
-			shaderStages.begin(), shaderStages.end(),
+			shaderStages.begin( ), shaderStages.end( ),
 			[]( const VkPipelineShaderStageCreateInfo& stage ) { return stage.module == VK_NULL_HANDLE; }
 		);
 		if (hasInvalidShader) {
 			for (const auto& stage : shaderStages) {
 				if (stage.module != VK_NULL_HANDLE)
-					vkDestroyShaderModule( device.m_LogicalDevice, stage.module, nullptr );
+					vkDestroyShaderModule( m_RenderDevice( ).m_LogicalDevice, stage.module, nullptr );
 			}
-			vkDestroyPipelineLayout( device.m_LogicalDevice, pipeline.m_VkLayout, nullptr );
+			vkDestroyPipelineLayout( m_RenderDevice( ).m_LogicalDevice, pipeline.m_VkLayout, nullptr );
 			pipeline.m_VkLayout = VK_NULL_HANDLE;
 			return Result<VulkanPipeline>::Failure( "Failed to load one or more pipeline shaders." );
 		}
-		pipInfo.stageCount = shaderStages.size();
-		pipInfo.pStages = shaderStages.data();
-		
+		pipInfo.stageCount = shaderStages.size( );
+		pipInfo.pStages = shaderStages.data( );
+
 		pipInfo.pNext = &renderingInfo;
 		pipInfo.pViewportState = &viewportState;
 		pipInfo.layout = pipeline.m_VkLayout;
 
 		const VkResult pipResult =
 			vkCreateGraphicsPipelines(
-				device.m_LogicalDevice,
+				m_RenderDevice( ).m_LogicalDevice,
 				VK_NULL_HANDLE,
 				1,
 				&pipInfo,
@@ -148,12 +165,12 @@ namespace lum::rhi::vk {
 
 		if (pipResult != VK_SUCCESS) {
 			return Result<VulkanPipeline>::Failure(
-				FormatString("vkCreateGraphicsPipeline failure (VkResult: {})", static_cast<int32>(pipResult))
+				FormatString( "vkCreateGraphicsPipeline failure (VkResult: {})", static_cast<int32>(pipResult) )
 			);
 		}
 
 		for (auto& shader : shaderStages) {
-			vkDestroyShaderModule( device.m_LogicalDevice, shader.module, nullptr);
+			vkDestroyShaderModule( m_RenderDevice( ).m_LogicalDevice, shader.module, nullptr );
 		}
 
 		return pipeline;
@@ -167,14 +184,14 @@ namespace lum::rhi::vk {
 	// Private
 	//=======================================================//
 
-	auto PipelineFactory::setup_rasterizer_info(const RasterizationPass& info) const noexcept -> VkPipelineRasterizationStateCreateInfo {
+	auto PipelineFactory::setup_rasterizer_info( const RasterizationPass& info ) const noexcept -> VkPipelineRasterizationStateCreateInfo {
 
 		VkPipelineRasterizationStateCreateInfo vkInfo{};
 		vkInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO;
 		vkInfo.rasterizerDiscardEnable = VK_FALSE;
-		vkInfo.cullMode = ToVk(info.m_CullMode);
-		vkInfo.frontFace = ToVk(info.m_FrontFace);
-		vkInfo.polygonMode = ToVk(info.m_PolygonMode);
+		vkInfo.cullMode = ToVk( info.m_CullMode );
+		vkInfo.frontFace = ToVk( info.m_FrontFace );
+		vkInfo.polygonMode = ToVk( info.m_PolygonMode );
 		vkInfo.lineWidth = info.m_WireframeWidth;
 		vkInfo.depthClampEnable = VK_FALSE;
 
@@ -188,57 +205,57 @@ namespace lum::rhi::vk {
 		return vkInfo;
 
 	}
-	auto PipelineFactory::setup_color_blend_info(const ColorBlendPass& info) const noexcept -> VkPipelineColorBlendStateCreateInfo {
+	auto PipelineFactory::setup_color_blend_info( const ColorBlendPass& info ) const noexcept -> VkPipelineColorBlendStateCreateInfo {
 
-		const uint32 numColorAttachments = SafeCast<uint32>(info.m_Attachments.size());
+		const uint32 numColorAttachments = SafeCast<uint32>( info.m_Attachments.size( ) );
 		static std::vector<VkPipelineColorBlendAttachmentState> colorAttachments{};
-		colorAttachments.clear();
-		colorAttachments.resize(numColorAttachments);
+		colorAttachments.clear( );
+		colorAttachments.resize( numColorAttachments );
 
 		for (uint32 i = 0; i < numColorAttachments; i++) {
 
-			auto& attachment = colorAttachments[i];
-			const auto& attachmentInfo = info.m_Attachments[i];
+			auto& attachment = colorAttachments[ i ];
+			const auto& attachmentInfo = info.m_Attachments[ i ];
 			attachment.blendEnable = attachmentInfo.m_BlendEnabled ? VK_TRUE : VK_FALSE;
-			attachment.srcColorBlendFactor = ToVk(attachmentInfo.m_SrcColorBlendFactor);
-			attachment.dstColorBlendFactor = ToVk(attachmentInfo.m_DstColorBlendFactor);
-			attachment.srcAlphaBlendFactor = ToVk(attachmentInfo.m_SrcAlphaBlendFactor);
-			attachment.dstAlphaBlendFactor = ToVk(attachmentInfo.m_DstAlphaBlendFactor);
-			attachment.colorBlendOp = ToVk(attachmentInfo.m_ColorBlendOp);
-			attachment.alphaBlendOp = ToVk(attachmentInfo.m_AlphaBlendOp);
-			attachment.colorWriteMask = ToVk(attachmentInfo.m_ColorMask);
+			attachment.srcColorBlendFactor = ToVk( attachmentInfo.m_SrcColorBlendFactor );
+			attachment.dstColorBlendFactor = ToVk( attachmentInfo.m_DstColorBlendFactor );
+			attachment.srcAlphaBlendFactor = ToVk( attachmentInfo.m_SrcAlphaBlendFactor );
+			attachment.dstAlphaBlendFactor = ToVk( attachmentInfo.m_DstAlphaBlendFactor );
+			attachment.colorBlendOp = ToVk( attachmentInfo.m_ColorBlendOp );
+			attachment.alphaBlendOp = ToVk( attachmentInfo.m_AlphaBlendOp );
+			attachment.colorWriteMask = ToVk( attachmentInfo.m_ColorMask );
 
 		}
 
 		VkPipelineColorBlendStateCreateInfo vkInfo{};
 		vkInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO;
 		vkInfo.attachmentCount = numColorAttachments;
-		vkInfo.pAttachments = numColorAttachments <= 0 ? nullptr : colorAttachments.data();
-		vkInfo.blendConstants[0] = info.m_BlendConstants.m_R;
-		vkInfo.blendConstants[1] = info.m_BlendConstants.m_G;
-		vkInfo.blendConstants[2] = info.m_BlendConstants.m_B;
-		vkInfo.blendConstants[3] = info.m_BlendConstants.m_A;
+		vkInfo.pAttachments = numColorAttachments <= 0 ? nullptr : colorAttachments.data( );
+		vkInfo.blendConstants[ 0 ] = info.m_BlendConstants.m_R;
+		vkInfo.blendConstants[ 1 ] = info.m_BlendConstants.m_G;
+		vkInfo.blendConstants[ 2 ] = info.m_BlendConstants.m_B;
+		vkInfo.blendConstants[ 3 ] = info.m_BlendConstants.m_A;
 		vkInfo.logicOpEnable = VK_FALSE;
 
 		return vkInfo;
 
 	}
-	auto PipelineFactory::setup_multisample_info(const MultisamplePass& info) const noexcept -> VkPipelineMultisampleStateCreateInfo {
+	auto PipelineFactory::setup_multisample_info( const MultisamplePass& info ) const noexcept -> VkPipelineMultisampleStateCreateInfo {
 
 		VkPipelineMultisampleStateCreateInfo vkInfo{};
 		vkInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO;
 		vkInfo.alphaToOneEnable = info.m_AlphaToOne ? VK_TRUE : VK_FALSE;
 		vkInfo.alphaToCoverageEnable = info.m_AlphaToCoverage ? VK_TRUE : VK_FALSE;
-		vkInfo.rasterizationSamples = ToVk(info.m_SampleCount);
+		vkInfo.rasterizationSamples = ToVk( info.m_SampleCount );
 
 		return vkInfo;
 
 	}
-	auto PipelineFactory::setup_assembly_info(const AssemblyPass& info) const noexcept -> VkPipelineInputAssemblyStateCreateInfo {
+	auto PipelineFactory::setup_assembly_info( const AssemblyPass& info ) const noexcept -> VkPipelineInputAssemblyStateCreateInfo {
 
 		VkPipelineInputAssemblyStateCreateInfo vkInfo{};
 		vkInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO;
-		vkInfo.topology = ToVk(info.m_Topology);
+		vkInfo.topology = ToVk( info.m_Topology );
 		vkInfo.primitiveRestartEnable = info.m_PrimitiveRestart;
 
 		return vkInfo;
@@ -312,7 +329,7 @@ namespace lum::rhi::vk {
 			vkState.reference = state.m_Reference;
 
 			return vkState;
-		};
+			};
 
 		vkInfo.front = setupStencilOpState( info.m_FrontStencil );
 		vkInfo.back = setupStencilOpState( info.m_BackStencil );
@@ -324,16 +341,19 @@ namespace lum::rhi::vk {
 		return vkInfo;
 
 	}
-	auto PipelineFactory::setup_pipeline_layout( const PipelineLayout& info, VulkanDevice& device ) const noexcept -> VkPipelineLayout {
+	auto PipelineFactory::setup_pipeline_layout( const PipelineLayout& info ) const noexcept -> VkPipelineLayout {
 
 		std::vector<VkDescriptorSetLayout> vkSets{};
 		if (!info.m_ResourceLayouts.empty( )) {
-			
+
 			vkSets.reserve( info.m_ResourceLayouts.size( ) );
 
 			for (const auto set : info.m_ResourceLayouts) {
-				LUM_ASSERT( device.m_ResourceLayouts.Contains( set ), "Invalid ResourceLayout given while creating pipeline layout" );
-				vkSets.push_back( device.m_ResourceLayouts[ set ].m_VkLayout );
+				LUM_ASSERT(
+					m_RenderDevice( ).m_ResourceLayouts.Contains( set ),
+					"Invalid ResourceLayout given while creating pipeline layout"
+				);
+				vkSets.push_back( m_RenderDevice( ).m_ResourceLayouts[ set ].m_VkLayout );
 			}
 		}
 
@@ -342,7 +362,7 @@ namespace lum::rhi::vk {
 		vkRanges.resize( pushConstantsCount );
 
 		usize maxSize = 0;
-		for(usize i = 0; i < pushConstantsCount; i++) {
+		for (usize i = 0; i < pushConstantsCount; i++) {
 
 			auto& vkInfo = vkRanges[ i ];
 			const auto& nativeInfo = info.m_PushConstantRanges[ i ];
@@ -360,67 +380,116 @@ namespace lum::rhi::vk {
 
 		}
 
-		LUM_ASSERT( 
-			maxSize <= device.m_Adapter.m_Properties.limits.maxPushConstantsSize, 
-			"Push constants buffer overflow" 
+		LUM_ASSERT(
+			maxSize <= m_RenderDevice( ).m_Adapter.m_Properties.limits.maxPushConstantsSize,
+			"Push constants buffer overflow"
 		);
 
-		
+
 
 		VkPipelineLayoutCreateInfo vkInfo{};
 		vkInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO;
 		vkInfo.pushConstantRangeCount = pushConstantsCount;
 		vkInfo.pPushConstantRanges = pushConstantsCount > 0 ? vkRanges.data( ) : nullptr;
 		vkInfo.setLayoutCount = vkSets.size( );
-		vkInfo.pSetLayouts = vkSets.size( ) > 0 ? vkSets.data() : nullptr;
-		
+		vkInfo.pSetLayouts = vkSets.size( ) > 0 ? vkSets.data( ) : nullptr;
+
 		VkPipelineLayout layout = VK_NULL_HANDLE;
 
 		const VkResult result = vkCreatePipelineLayout(
-			device.m_LogicalDevice,
+			m_RenderDevice( ).m_LogicalDevice,
 			&vkInfo,
 			nullptr,
 			&layout
 		);
 
 		if (result != VK_SUCCESS) {
-			LUM_LOG_ERROR( "Failed to create Vulkan Pipeline Layout: {}", static_cast<int32>( result ) );
+			LUM_LOG_ERROR( "Failed to create Vulkan Pipeline Layout: {}", static_cast<int32>(result) );
 			return VK_NULL_HANDLE;
 		}
 
 		return layout;
 
 	}
-	auto PipelineFactory::setup_shader_modules(const VkDevice logicalDevice, const PipelineCreateInfo& info) const noexcept -> std::vector<VkPipelineShaderStageCreateInfo> {
 
-		usize numShaderInfos = info.m_ShaderInfos.size();
-		LUM_ASSERT(numShaderInfos <= t_EnumCount<ShaderStageFlag>, "Too much shader create infos in PipelineCreateInfo (MAX IS 5)");
+	auto PipelineFactory::setup_shader_modules( const PipelineCreateInfo& info ) noexcept -> std::vector<VkPipelineShaderStageCreateInfo> {
+
+		usize numShaderInfos = info.m_ShaderInfos.size( );
+		LUM_ASSERT( numShaderInfos <= t_EnumCount<ShaderStageFlag>, "Too much shader create infos in PipelineCreateInfo (MAX IS 5)" );
 
 		if (numShaderInfos == 0) {
-			LUM_LOG_WARN("Couldn't create shader modules: There are 0 shader infos in pipeline.");
+			LUM_LOG_WARN( "Couldn't create shader modules: There are 0 shader infos in pipeline." );
 			return {};
 		}
 
-		std::array<bool, t_EnumCount<ShaderStageFlag>> shaderSlots{};
 		std::vector<VkPipelineShaderStageCreateInfo> shaderStages{};
 
+		m_EntryPointNames.Clear( );
+
+		std::array<bool, t_EnumCount<ShaderStageFlag>> shaderSlots{};
 		for (auto& shaderInfo : info.m_ShaderInfos) {
 
-			auto shaderIndex = ToUnderlyingEnum(shaderInfo.m_Stage);
-			auto isOccupied = shaderSlots[shaderIndex];
+			auto shaderIndex = ToUnderlyingEnum( shaderInfo.m_Stage );
+			auto isOccupied = shaderSlots[ shaderIndex ];
 
 			if (isOccupied) {
-				LUM_LOG_WARN("Shader stage slot {} is already occupied, skipping shader '{}'", shaderIndex, shaderInfo.m_Path.ToString());
+				LUM_LOG_WARN( "Shader stage slot {} is already occupied, skipping shader '{}'", shaderIndex, shaderInfo.m_Path.ToString( ) );
 				continue;
 			}
 
+			VkShaderModule vkModule = VK_NULL_HANDLE;
+			String entryPointName{};
+
+			if (ToLower( shaderInfo.m_Path.Extension( ) ).ends_with( ".spv" )) {
+
+				auto binary = FileSystem::ReadBinaryFile( shaderInfo.m_Path );
+				if (!binary) {
+					LUM_LOG_WARN( "Failed to read SPIR-V file: {}", binary.GetError( ) );
+					continue;
+				}
+
+				auto res = create_shader_module( binary.ValueRef( ) );
+				if (!res) {
+					LUM_LOG_WARN( "Shader creation failed: {}, skipping shader.", res.GetError( ) );
+					continue;
+				}
+
+				vkModule = res.ValueRef( );
+				entryPointName = shaderInfo.m_EntryPoint;
+			}
+			else {
+
+				// Compile shader if it isn't SPIR-V binary
+				CompileShaderFileInfo compileInfo{};
+				compileInfo.m_Context = m_CompileContext;
+				compileInfo.m_EntryPoint = shaderInfo.m_EntryPoint;
+				compileInfo.m_ShaderPath = shaderInfo.m_Path;
+
+				auto compiledShader = m_ShaderCompiler.CompileShader( compileInfo );
+				if (compiledShader.m_Bytecode.empty( )) {
+					continue;
+				}
+
+				auto res = create_shader_module( compiledShader.m_Bytecode );
+				if (!res) {
+					LUM_LOG_WARN( "Shader creation failed: {}, skipping shader.", res.GetError( ) );
+					continue;
+				}
+
+				vkModule = res.ValueRef( );
+				entryPointName = std::move( compiledShader.m_EntryPoint );
+			}
+
+			m_EntryPointNames.PushBack( std::move( entryPointName ) );
+
 			VkPipelineShaderStageCreateInfo vkInfo{};
 			vkInfo.sType = VK_STRUCTURE_TYPE_PIPELINE_SHADER_STAGE_CREATE_INFO;
-			vkInfo.pName = shaderInfo.m_EntryPoint.data();
-			vkInfo.stage = ToVk(shaderInfo.m_Stage);
-			vkInfo.module = create_shader_module(logicalDevice, shaderInfo.m_Path);
+			vkInfo.pName = m_EntryPointNames.Back( ).c_str( );
+			vkInfo.module = vkModule;
+			vkInfo.stage = ToVk( shaderInfo.m_Stage );
 
-			shaderStages.push_back(vkInfo);
+			shaderStages.push_back( vkInfo );
+			shaderSlots[ shaderIndex ] = true;
 
 		}
 
@@ -428,26 +497,25 @@ namespace lum::rhi::vk {
 
 	}
 
-	auto PipelineFactory::create_shader_module(const VkDevice logicalDevice, const Path& path) const noexcept -> VkShaderModule {
+	auto PipelineFactory::create_shader_module( const std::vector<uint8>& bytecode ) const noexcept -> Result<VkShaderModule> {
 
-		auto binaryCodeResult = FileSystem::ReadBinaryFile(path);
-		if (!binaryCodeResult) {
-			LUM_LOG_ERROR("Couldn't create shader: {}!", binaryCodeResult.GetError());
-			return VK_NULL_HANDLE;
+		if (bytecode.empty( )) {
+			return Result<VkShaderModule>::Failure( "Bytecode is empty" );
 		}
-		auto& binary = binaryCodeResult.ValueRef();
-
 
 		VkShaderModuleCreateInfo vkInfo{};
 		vkInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
-		vkInfo.pCode = reinterpret_cast<const uint32*>(binary.data());
-		vkInfo.codeSize = binary.size() * sizeof(uint32);
+		vkInfo.pCode = reinterpret_cast<const uint32*>(bytecode.data( ));
+		vkInfo.codeSize = bytecode.size( );
 
 		VkShaderModule module = VK_NULL_HANDLE;
 
-		if (vkCreateShaderModule(logicalDevice, &vkInfo, nullptr, &module) != VK_SUCCESS) {
-			LUM_LOG_ERROR("Couldn't create shader module! (Vulkan)");
-			return VK_NULL_HANDLE;
+		auto result = vkCreateShaderModule( m_RenderDevice( ).m_LogicalDevice, &vkInfo, nullptr, &module );
+
+		if (result != VK_SUCCESS) {
+			return Result<VkShaderModule>::Failure(
+				FormatString( "VkResult: {}", static_cast<int32>(result) )
+			);
 		}
 
 		return module;
