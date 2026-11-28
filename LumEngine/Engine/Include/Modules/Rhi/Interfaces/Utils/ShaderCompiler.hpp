@@ -24,6 +24,7 @@ namespace lum::rhi {
 
 	struct CompiledShader {
 		std::vector<uint8> m_Bytecode{};
+		String m_EntryPoint{};
 	};
 
 	struct CompileContext {
@@ -44,10 +45,11 @@ namespace lum::rhi {
 
 	};
 
-	struct CompileShaderInfo {
+	struct CompileShaderFileInfo {
 
 		CompileContext m_Context{};
-		Path m_SourceFile{};
+		std::vector<String> m_EntryPoints{};
+		Path m_ShaderPath{};
 
 	};
 
@@ -56,7 +58,7 @@ namespace lum::rhi {
 
 		void Initialize();
 		auto CreateCompileContext(const CompileContextCreateInfo& info) -> Result<CompileContext>;
-		auto CompileShader(const CompileShaderInfo& info) -> std::vector<CompiledShader>;
+		auto CompileShader(const CompileShaderFileInfo& info) -> std::vector<CompiledShader>;
 
 	private:
 

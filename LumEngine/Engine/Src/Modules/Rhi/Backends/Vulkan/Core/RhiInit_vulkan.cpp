@@ -324,8 +324,6 @@ namespace lum::rhi::vk {
 			DestroyImage( depthHandle );
 		}
 
-		LUM_LOG_INFO( "New swapchain extent: {}x{}", m_SwapchainExtent.width, m_SwapchainExtent.height );
-
 		m_DepthImages.resize( numImages );
 		m_SwapchainImageHandles.resize( numImages );
 
