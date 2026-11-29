@@ -52,10 +52,7 @@ namespace lum {
 
 		bus.SubscribePermanently<EWindowResized>(
 			[ & ]( const EWindowResized& ev ) {
-				create_screen_quad_primitives( );
-				m_DeferredBuffer.RefreshResources( );
-				m_LightPass.RefreshResources( );
-				update_resource_set( );
+				m_RefreshResources = true;
 			}
 		);
 
@@ -83,15 +80,20 @@ namespace lum {
 	}
 
 	void Renderer::BeginFrame( ) {
-
-
-
 	}
 
 	void Renderer::EndFrame( ) {
 
 		if (!m_Ctx.m_RenderDevice( ).BeginFrame( ))
 			return;
+
+		if (m_RefreshResources) {
+			create_screen_quad_primitives( );
+			m_DeferredBuffer.RefreshResources( );
+			m_LightPass.RefreshResources( );
+			update_resource_set( );
+			m_RefreshResources = false;
+		}
 
 
 		// DEBUG ///////////////////////////////////////////////////////////
@@ -169,7 +171,7 @@ namespace lum {
 		cmdBuffer.Push( swapchainAsAttachment );
 
 		rhi::cmd::TransitionImage sampledAlbedo{};
-		sampledAlbedo.m_Image = m_DeferredBuffer.GetAttachment( DeferredAttachment::Lit );
+		sampledAlbedo.m_Image = m_DeferredBuffer.GetAttachment( DeferredAttachment::Albedo );
 		sampledAlbedo.m_NewUse = rhi::ImageUse::Sampled;
 		sampledAlbedo.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
 		cmdBuffer.Push( sampledAlbedo );
@@ -281,7 +283,7 @@ namespace lum {
 			rhi::UpdateImageInfo imageInfo{};
 			imageInfo.m_ArrayIndex = 0;
 			imageInfo.m_Binding = 0;
-			imageInfo.m_ImageHandle = m_DeferredBuffer.GetAttachment( DeferredAttachment::Lit );
+			imageInfo.m_ImageHandle = m_DeferredBuffer.GetAttachment( DeferredAttachment::Albedo );
 			
 			rhi::UpdateSamplerInfo samplerInfo{};
 			samplerInfo.m_ArrayIndex = 0;
@@ -351,17 +353,17 @@ namespace lum {
 			info.m_VertexInputPass = VertexLayoutConfiguration::GetStatic( ).GetDefaultConfiguration( );
 
 			rhi::ShaderInfo vertexInfo{};
-			vertexInfo.m_EntryPoint = "main";
+			vertexInfo.m_EntryPoint = "VertexMain";
 			vertexInfo.m_Path = ResourceLoader::ResolveResourcePath(
-				ResourceRoot::Internal, "Shaders/ScreenQuad.vert.spv"
+				ResourceRoot::Internal, "Shaders/ScreenQuad.slang"
 			);
 			vertexInfo.m_Stage = rhi::ShaderStageFlag::Vertex;
 			info.m_ShaderInfos.push_back( vertexInfo );
 
 			rhi::ShaderInfo fragmentInfo{};
-			fragmentInfo.m_EntryPoint = "main";
+			fragmentInfo.m_EntryPoint = "FragmentMain";
 			fragmentInfo.m_Path = ResourceLoader::ResolveResourcePath(
-				ResourceRoot::Internal, "Shaders/ScreenQuad.frag.spv"
+				ResourceRoot::Internal, "Shaders/ScreenQuad.slang"
 			);
 			fragmentInfo.m_Stage = rhi::ShaderStageFlag::Fragment;
 			info.m_ShaderInfos.push_back( fragmentInfo );

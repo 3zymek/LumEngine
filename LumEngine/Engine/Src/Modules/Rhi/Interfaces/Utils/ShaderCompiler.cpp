@@ -39,14 +39,29 @@ namespace lum::rhi {
 			"CreateCompileContext: ShaderCompiler not initialized."
 		);
 
+		std::vector<slang::CompilerOptionEntry> entries{};
 		slang::TargetDesc targetDesc{};
-		if (info.m_TargetFormat == ShaderTarget::DXIL) {
+
+		if (info.m_TargetFormat == ShaderTarget::SPIRV) {
+			
 			targetDesc.format = SLANG_SPIRV;
 			targetDesc.profile = m_Session->findProfile( "spirv_1_5" );
+
+			slang::CompilerOptionEntry entry{};
+			entry.name = slang::CompilerOptionName::VulkanUseEntryPointName;
+			entry.value.kind = slang::CompilerOptionValueKind::Int;
+			entry.value.intValue0 = 1;
+			entries.push_back( entry );
+
 		}
-		else if (info.m_TargetFormat == ShaderTarget::SPIRV) {
-			targetDesc.format = SLANG_DXIL;
+		else if (info.m_TargetFormat == ShaderTarget::DXIL) {
+			targetDesc.format = SLANG_SPIRV;
 			targetDesc.profile = m_Session->findProfile( "sm_6_0" );
+		}
+
+		if (!entries.empty( )) {
+			targetDesc.compilerOptionEntries = entries.data( );
+			targetDesc.compilerOptionEntryCount = entries.size( );
 		}
 
 		slang::SessionDesc desc{};

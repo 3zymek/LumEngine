@@ -49,6 +49,7 @@ namespace lum {
 	private:
 
 		RendererContext m_Ctx{};
+		bool m_RefreshResources = false;
 
 		DeferredBuffer m_DeferredBuffer{};
 		GeometryPass m_GeometryPass{};
