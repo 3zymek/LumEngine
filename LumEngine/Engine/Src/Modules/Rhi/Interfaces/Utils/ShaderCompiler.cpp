@@ -67,6 +67,8 @@ namespace lum::rhi {
 		slang::SessionDesc desc{};
 		desc.targets = &targetDesc;
 		desc.targetCount = 1;
+		// Engine Matrix4 data is stored column-major; match it in shader buffers.
+		desc.defaultMatrixLayoutMode = SLANG_MATRIX_LAYOUT_COLUMN_MAJOR;
 
 		CompileContext ctx{};
 		auto result = m_Session->createSession( desc, ctx.m_Session.writeRef( ) );

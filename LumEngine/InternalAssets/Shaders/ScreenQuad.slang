@@ -18,8 +18,11 @@ VertexOutput VertexMain(VertexInput input) {
 }
 
 
-[vk_binding(0, 0)] Texture2D in_FrameTexture;
-[vk_binding(1, 0)] SamplerState in_Sampler;
+
+
+
+[vk_binding(0, 0)] Texture2D in_FrameTexture : register(t0, space0);
+[vk_binding(1, 0)] SamplerState in_Sampler : register(s0, space0);
 
 struct FragmentInput {
     [vk_location(1)] float2 m_UV : TEXCOORD1;

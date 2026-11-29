@@ -16,19 +16,19 @@
 #include "Rendering/Passes/GeometryPass.hpp"
 
 #include "Core/Limits.hpp"
-#include "Core/Math/MatrixOperations.hpp"
 #include "Core/Math/MathUtils.hpp"
+#include "Core/Math/MatrixOperations.hpp"
+#include "Entity/Components/Material.hpp"
+#include "Entity/Components/Mesh.hpp"
+#include "Entity/Components/Transform.hpp"
+#include "Rendering/DeferredBuffer.hpp"
 #include "Rendering/RenderingTypes.hpp"
+#include "Rendering/VertexLayoutConfig.hpp"
 #include "Rhi/Interfaces/Core/RhiBuffer.hpp"
-#include "Rhi/Interfaces/Core/RhiDevice.hpp"
-#include "Rhi/Interfaces/Core/RhiPipeline.hpp"
 #include "Rhi/Interfaces/Core/RhiCommandBuffer.hpp"
 #include "Rhi/Interfaces/Core/RhiCommandTypes.hpp"
-#include "Rendering/DeferredBuffer.hpp"
-#include "Entity/Components/Mesh.hpp"
-#include "Entity/Components/Material.hpp"
-#include "Entity/Components/Transform.hpp"
-#include "Rendering/VertexLayoutConfig.hpp"
+#include "Rhi/Interfaces/Core/RhiDevice.hpp"
+#include "Rhi/Interfaces/Core/RhiPipeline.hpp"
 
 namespace lum {
 
@@ -102,24 +102,24 @@ namespace lum {
 			depth.m_DepthWriteEnabled = true;
 
 			auto& rast = info.m_RasterizationPass;
-			rast.m_CullMode = rhi::CullMode::Back;
+			rast.m_CullMode = rhi::CullMode::None;
 			rast.m_DepthBiasEnabled = false;
 			rast.m_PolygonMode = rhi::PolygonMode::Fill;
 			rast.m_FrontFace = rhi::FrontFace::CounterClockwise;
 			rast.m_RasterizerEnabled = true;
 
 			rhi::ShaderInfo vertexShader{};
-			vertexShader.m_EntryPoint = "main";
+			vertexShader.m_EntryPoint = "VertexMain";
 			vertexShader.m_Path = ResourceLoader::ResolveResourcePath(
-				ResourceRoot::Internal, "Shaders/GeometryPass.vert.spv"
+				ResourceRoot::Internal, "Shaders/GeometryPass.slang"
 			);
 			vertexShader.m_Stage = rhi::ShaderStageFlag::Vertex;
 			info.m_ShaderInfos.push_back( vertexShader );
 
 			rhi::ShaderInfo fragmentShader{};
-			fragmentShader.m_EntryPoint = "main";
+			fragmentShader.m_EntryPoint = "FragmentMain";
 			fragmentShader.m_Path = ResourceLoader::ResolveResourcePath(
-				ResourceRoot::Internal, "Shaders/GeometryPass.frag.spv"
+				ResourceRoot::Internal, "Shaders/GeometryPass.slang"
 			);
 			fragmentShader.m_Stage = rhi::ShaderStageFlag::Fragment;
 			info.m_ShaderInfos.push_back( fragmentShader );
