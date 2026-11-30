@@ -1,9 +1,15 @@
-//========= Copyright (C) 2025-present 3zymek, MIT License ============//
-//
-// Purpose: Dense buffer + sparse index map. O(1) insert/erase without holes.
-//          Perfect for ECS component storage (fast random access by entity ID).
-//
-//=============================================================================//
+/*******************************************************/
+/* /                                                 \ */
+/*|-------------------|LumEngine|---------------------|*/
+/*|            Cross-Platform Game Engine             |*/
+/*|===================================================|*/
+/*|                    GitHub:                        |*/
+/*|       https://github.com/3zymek/LumEngine         |*/
+/*|                                                   |*/
+/*|        Copyright (c) 2025-present 3zymek          |*/
+/*|          Licensed under the MIT License           |*/
+/* \                                                 / */
+/*******************************************************/
 #pragma once
 
 #include "Core/CoreTypes.hpp"
@@ -123,7 +129,7 @@ namespace lum {
 
 		}
 
-		inline constexpr SparseT MaxSize( )	const noexcept { return k_MaxSize; }   // Maximum sparse capacity.
+		inline constexpr SparseT MaxSize( )		const noexcept { return k_MaxSize; }   // Maximum sparse capacity.
 		inline constexpr SparseT DenseSize( )	const noexcept { return m_Dense.size( ); } // Number of stored elements.
 		inline constexpr bool    DenseEmpty( )	const noexcept { return m_Dense.empty( ); }
 
