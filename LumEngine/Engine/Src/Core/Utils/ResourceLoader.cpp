@@ -25,19 +25,19 @@ namespace lum {
 	// Public
 	//=======================================================//
 
-	Result<ImageData> ResourceLoader::LoadImageFromFile( const Path& filepath, ImageChannels expectedFormat ) {
+	Result<ImageData> ResourceLoader::LoadImageFromFile(const Path& filepath, ImageChannels expectedFormat) {
 
-		String strPath = filepath.ToString( );
-		uint8 formatCast = ToUnderlyingEnum( expectedFormat );
+		String strPath = filepath.ToString();
+		uint8 formatCast = ToUnderlyingEnum(expectedFormat);
 
-		if (!FileSystem::Exists( filepath )) {
-			return Result<ImageData>::Failure( 
-				FormatString( "File {} doesn't exist", filepath.ToString() ) 
+		if (!FileSystem::Exists(filepath)) {
+			return Result<ImageData>::Failure(
+				FormatString("File {} doesn't exist", filepath.ToString())
 			);
 		}
 
 		ImageData texture{};
-		texture.m_IsHdr = filepath.EndsWith( ".hdr" );
+		texture.m_IsHdr = filepath.EndsWith(".hdr");
 
 		int32 width = 0;
 		int32 height = 0;
@@ -46,40 +46,40 @@ namespace lum {
 
 		if (texture.m_IsHdr) {
 
-			float32* data = stbi_loadf( strPath.c_str( ), &width, &height, &format, formatCast );
+			float32* data = stbi_loadf(strPath.c_str(), &width, &height, &format, formatCast);
 			texture.m_Width = static_cast<uint32>(width);
 			texture.m_Height = static_cast<uint32>(height);
 
 			if (!data) {
-				return Result<ImageData>::Failure( stbi_failure_reason( ) );
+				return Result<ImageData>::Failure(stbi_failure_reason());
 			}
 			texture.m_Channels = (formatCast != 0) ? formatCast : format;
-			texture.m_FloatPixels.assign( data, data + texture.m_Width * texture.m_Height * texture.m_Channels );
-			stbi_image_free( data );
+			texture.m_FloatPixels.assign(data, data + texture.m_Width * texture.m_Height * texture.m_Channels);
+			stbi_image_free(data);
 
 		}
 		else {
 
-			unsigned char* data = stbi_load( strPath.c_str( ), &width, &height, &format, formatCast );
+			unsigned char* data = stbi_load(strPath.c_str(), &width, &height, &format, formatCast);
 			texture.m_Width = static_cast<uint32>(width);
 			texture.m_Height = static_cast<uint32>(height);
 
 			if (!data) {
-				return Result<ImageData>::Failure( stbi_failure_reason( ) );
+				return Result<ImageData>::Failure(stbi_failure_reason());
 			}
 			texture.m_Channels = (formatCast != 0) ? formatCast : format;
-			texture.m_Pixels.assign( data, data + texture.m_Width * texture.m_Height * texture.m_Channels );
-			stbi_image_free( data );
+			texture.m_Pixels.assign(data, data + texture.m_Width * texture.m_Height * texture.m_Channels);
+			stbi_image_free(data);
 
 		}
 
 		return texture;
 	}
 
-	Result<MeshGeometry> ResourceLoader::LoadMeshFromFile( const Path& filepath ) {
+	Result<MeshGeometry> ResourceLoader::LoadMeshFromFile(const Path& filepath) {
 
-		if (!FileSystem::Exists( filepath )) {
-			return Result<MeshGeometry>::Failure( "File doesn't exist" );
+		if (!FileSystem::Exists(filepath)) {
+			return Result<MeshGeometry>::Failure("File doesn't exist");
 		}
 
 		Assimp::Importer importer;
@@ -87,10 +87,10 @@ namespace lum {
 		flags |= aiProcess_FlipUVs;
 		flags |= aiProcess_Triangulate;
 		flags |= aiProcess_CalcTangentSpace;
-		const aiScene* scene = importer.ReadFile( filepath.ToString( ), flags );
+		const aiScene* scene = importer.ReadFile(filepath.ToString(), flags);
 
 		if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) {
-			return Result<MeshGeometry>::Failure( importer.GetErrorString( ) );
+			return Result<MeshGeometry>::Failure(importer.GetErrorString());
 		}
 
 		MeshGeometry finalData{};
@@ -99,29 +99,29 @@ namespace lum {
 
 		for (uint32 meshIndex = 0; meshIndex < scene->mNumMeshes; ++meshIndex) {
 
-			aiMesh* mesh = scene->mMeshes[ meshIndex ];
+			aiMesh* mesh = scene->mMeshes[meshIndex];
 
 			for (uint32 vertexIndex = 0; vertexIndex < mesh->mNumVertices; ++vertexIndex) {
 				rhi::Vertex vert{};
-				
+
 				vert.m_Position = {
-					mesh->mVertices[ vertexIndex ].x,
-					mesh->mVertices[ vertexIndex ].y,
-					mesh->mVertices[ vertexIndex ].z
+					mesh->mVertices[vertexIndex].x,
+					mesh->mVertices[vertexIndex].y,
+					mesh->mVertices[vertexIndex].z
 				};
 
-				if (mesh->HasNormals( )) {
-					/*
-					vert.m_Normal = {
-						mesh->mNormals[ vertexIndex ].x,
-						mesh->mNormals[ vertexIndex ].y,
-						mesh->mNormals[ vertexIndex ].z
-					};
-					*/
-				}
-				//else vert.m_Normal = { 0.0f, 0.0f, 0.0f };
+				if (mesh->HasNormals()) {
 
-				if (mesh->HasTangentsAndBitangents( )) {
+					vert.m_Normal = {
+						mesh->mNormals[vertexIndex].x,
+						mesh->mNormals[vertexIndex].y,
+						mesh->mNormals[vertexIndex].z
+					};
+
+				}
+				else vert.m_Normal = { 0.0f, 0.0f, 0.0f };
+
+				if (mesh->HasTangentsAndBitangents()) {
 					/*
 					vert.m_Tangent = {
 						mesh->mTangents[ vertexIndex ].x,
@@ -140,24 +140,24 @@ namespace lum {
 					//vert.m_Bitangent = { 0.0f, 0.0f, 0.0f };
 				}
 
-				if (mesh->mTextureCoords[ 0 ]) {
+				if (mesh->mTextureCoords[0]) {
 					vert.m_UV = {
-						mesh->mTextureCoords[ 0 ][ vertexIndex ].x,
-						mesh->mTextureCoords[ 0 ][ vertexIndex ].y
+						mesh->mTextureCoords[0][vertexIndex].x,
+						mesh->mTextureCoords[0][vertexIndex].y
 					};
 
 				}
 				else vert.m_UV = { 0.0f, 0.0f };
 
-				finalData.m_Vertices.push_back( vert );
+				finalData.m_Vertices.push_back(vert);
 
 			}
 
 			for (uint32 faceIndex = 0; faceIndex < mesh->mNumFaces; ++faceIndex) {
-				aiFace face = mesh->mFaces[ faceIndex ];
+				aiFace face = mesh->mFaces[faceIndex];
 
 				for (uint32 elementIndex = 0; elementIndex < face.mNumIndices; ++elementIndex) {
-					finalData.m_Indices.push_back( face.mIndices[ elementIndex ] + elementOffset );
+					finalData.m_Indices.push_back(face.mIndices[elementIndex] + elementOffset);
 				}
 
 
@@ -170,47 +170,47 @@ namespace lum {
 	}
 
 
-	Result<String> ResourceLoader::BuildShaderSource( ResourceRoot root, const Path& filepath ) {
+	Result<String> ResourceLoader::BuildShaderSource(ResourceRoot root, const Path& filepath) {
 
-		Path path = ResolveResourcePath( root, filepath );
+		Path path = ResolveResourcePath(root, filepath);
 
-		auto shaderSourceResut = FileSystem::ReadAllText( path );
+		auto shaderSourceResut = FileSystem::ReadAllText(path);
 		if (!shaderSourceResut) {
 			return shaderSourceResut;
 		}
-		auto& src = shaderSourceResut.ValueRef( );
+		auto& src = shaderSourceResut.ValueRef();
 
-		auto definesResult = FileSystem::ReadAllText( s_ShaderDefineFile );
+		auto definesResult = FileSystem::ReadAllText(s_ShaderDefineFile);
 		if (!definesResult) {
 			return definesResult;
 		}
-		auto& defines = definesResult.ValueRef( );
+		auto& defines = definesResult.ValueRef();
 
 		String version{};
 		String clippedSource{};
-		usize versionIdx = src.find( "#version" );
+		usize versionIdx = src.find("#version");
 		if (versionIdx != String::npos) {
 
-			usize end = src.find( '\n', versionIdx );
-			version = src.substr( versionIdx, end - versionIdx );
-			clippedSource = src.substr( end );
+			usize end = src.find('\n', versionIdx);
+			version = src.substr(versionIdx, end - versionIdx);
+			clippedSource = src.substr(end);
 
 		}
 
 		std::stringstream ss;
 		ss << version << '\n';
-		ss << definesResult.ValueRef( ) << '\n';
+		ss << definesResult.ValueRef() << '\n';
 		ss << clippedSource;
 
-		return ss.str( );
+		return ss.str();
 	}
 
-	Path ResourceLoader::ResolveResourcePath( ResourceRoot root, const Path& filepath ) {
+	Path ResourceLoader::ResolveResourcePath(ResourceRoot root, const Path& filepath) {
 		if (root == ResourceRoot::External)
-			return (s_ProjectRoot / filepath).LexicallyNormal( );
+			return (s_ProjectRoot / filepath).LexicallyNormal();
 		else if (root == ResourceRoot::Internal)
-			return (s_InternalAssetsRoot / filepath).LexicallyNormal( );
-		return Path( );
+			return (s_InternalAssetsRoot / filepath).LexicallyNormal();
+		return Path();
 	}
 
 }

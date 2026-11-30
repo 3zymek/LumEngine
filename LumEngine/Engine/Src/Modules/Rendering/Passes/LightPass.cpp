@@ -38,35 +38,42 @@ namespace lum {
 			rhi::ResourceLayoutCreateInfo info{};
 
 			rhi::ResourceSetBinding cameraBinding{};
-			cameraBinding.m_Binding = 0;
+			cameraBinding.m_Binding = 5;
 			cameraBinding.m_ResourceCount = 1;
 			cameraBinding.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
 			cameraBinding.m_Type = rhi::ResourceType::UniformBuffer;
 			info.m_Bindings.push_back(cameraBinding);
 
 			rhi::ResourceSetBinding albedoBinding{};
-			albedoBinding.m_Binding = 1;
+			albedoBinding.m_Binding = 0;
 			albedoBinding.m_ResourceCount = 1;
 			albedoBinding.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
 			albedoBinding.m_Type = rhi::ResourceType::SampledImage;
 			info.m_Bindings.push_back(albedoBinding);
 
 			rhi::ResourceSetBinding depthBinding{};
-			depthBinding.m_Binding = 2;
+			depthBinding.m_Binding = 1;
 			depthBinding.m_ResourceCount = 1;
 			depthBinding.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
 			depthBinding.m_Type = rhi::ResourceType::SampledImage;
 			info.m_Bindings.push_back(depthBinding);
 
+			rhi::ResourceSetBinding normalBinding{};
+			normalBinding.m_Binding = 2;
+			normalBinding.m_ResourceCount = 1;
+			normalBinding.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
+			normalBinding.m_Type = rhi::ResourceType::SampledImage;
+			info.m_Bindings.push_back(normalBinding);
+
 			rhi::ResourceSetBinding samplerBinding{};
-			samplerBinding.m_Binding = 5;
+			samplerBinding.m_Binding = 3;
 			samplerBinding.m_ResourceCount = 1;
 			samplerBinding.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
 			samplerBinding.m_Type = rhi::ResourceType::Sampler;
 			info.m_Bindings.push_back(samplerBinding);
 
 			rhi::ResourceSetBinding dirLightBinding{};
-			dirLightBinding.m_Binding = 3;
+			dirLightBinding.m_Binding = 4;
 			dirLightBinding.m_ResourceCount = 1;
 			dirLightBinding.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
 			dirLightBinding.m_Type = rhi::ResourceType::UniformBuffer;
@@ -173,7 +180,7 @@ namespace lum {
 		lightUpdate.m_DataSize = sizeof(m_DirLight);
 		cmdBuffer.Push(lightUpdate);
 
-		for (const auto attachment : { DeferredAttachment::Albedo, DeferredAttachment::Depth }) {
+		for (const auto attachment : { DeferredAttachment::Albedo, DeferredAttachment::Depth, DeferredAttachment::Normal }) {
 			rhi::cmd::TransitionImage sampled{};
 			sampled.m_Image = m_DeferredBuffer().GetAttachment(attachment);
 			sampled.m_NewUse = rhi::ImageUse::Sampled;
@@ -243,28 +250,33 @@ namespace lum {
 		rhi::cmd::UpdateResourceSet update{};
 		update.m_SetHandle = m_ResourceSet;
 
-		for (const auto binding : { 1U, 2U }) {
+		auto addUpdateInfo = [&](DeferredAttachment attachment, uint32 binding) {
 			rhi::UpdateImageInfo image{};
-			image.m_ImageHandle = m_DeferredBuffer().GetAttachment(binding == 1 ? DeferredAttachment::Albedo : DeferredAttachment::Depth);
+			image.m_ArrayIndex = 0;
+			image.m_ImageHandle = m_DeferredBuffer().GetAttachment(attachment);
 			image.m_Binding = binding;
 			update.m_ImageInfos.PushBack(image);
-		}
+			};
+
+		addUpdateInfo(DeferredAttachment::Albedo, 0);
+		addUpdateInfo(DeferredAttachment::Depth, 1);
+		addUpdateInfo(DeferredAttachment::Normal, 2);
 
 		rhi::UpdateBufferInfo camera{};
 		camera.m_BufferHandle = m_CameraUbo;
 		camera.m_Range = sizeof(m_Camera);
-		camera.m_Binding = 0;
+		camera.m_Binding = 5;
 		update.m_BufferInfos.PushBack(camera);
 
 		rhi::UpdateBufferInfo light{};
 		light.m_BufferHandle = m_DirLightUbo;
 		light.m_Range = sizeof(m_DirLight);
-		light.m_Binding = 3;
+		light.m_Binding = 4;
 		update.m_BufferInfos.PushBack(light);
 
 		rhi::UpdateSamplerInfo sampler{};
 		sampler.m_ArrayIndex = 0;
-		sampler.m_Binding = 5;
+		sampler.m_Binding = 3;
 		sampler.m_SamplerHandle = m_FrameSampler;
 		update.m_SamplerInfos.PushBack(sampler);
 
