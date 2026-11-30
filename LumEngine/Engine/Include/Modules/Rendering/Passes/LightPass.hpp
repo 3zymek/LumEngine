@@ -28,8 +28,8 @@ namespace lum {
 
     struct LUM_API DirectionalLight {
 
-        Vector4 m_Direction = Vector4( 0.0f, 0.0f, -1.0f, 0.0f );
-        Vector4 m_Color = Vector4( 1.0f );
+        Vector4 m_Direction = Vector4(0.0f, 0.0f, -1.0f, 0.0f);
+        Vector4 m_Color = Vector4(1.0f);
         float32 m_Intensity = 1.0f;
 
     };
@@ -52,10 +52,10 @@ namespace lum {
 
         void Initialize(RendererContext& ctx, DeferredBuffer& buffer);
         void RefreshResources();
-        void SubmitCameraData( const CameraData& data );
+        void SubmitCameraData(const CameraData& data);
         void DrawScene();
 
-        void SetDirectionalLight( const DirectionalLight& light ) noexcept;
+        void SetDirectionalLight(const DirectionalLight& light) noexcept;
 
     private:
 
@@ -63,12 +63,14 @@ namespace lum {
         SafePtr<DeferredBuffer> m_DeferredBuffer = nullptr;
 
         DirectionalLight m_DirLight{};
+
         struct CameraGPU {
             Matrix4 m_View{};
             Matrix4 m_Projection{};
             Matrix4 m_InvertedProjection{};
             Vector4 m_Position{};
         } m_Camera{};
+
         rhi::BufferHandle m_DirLightUbo{};
         rhi::BufferHandle m_CameraUbo{};
         rhi::SamplerHandle m_FrameSampler{};
@@ -76,7 +78,7 @@ namespace lum {
         rhi::PipelineHandle m_LightsPipeline{};
         rhi::ResourceLayoutHandle m_ResourceLayout{};
         rhi::ResourceSetHandle m_ResourceSet{};
-        void update_resource_set( rhi::CommandBuffer& cmdBuffer ) noexcept;
+        void update_resource_set(rhi::CommandBuffer& cmdBuffer) noexcept;
 
     };
 
