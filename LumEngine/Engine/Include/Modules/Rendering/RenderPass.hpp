@@ -17,10 +17,12 @@
 
 namespace lum::render {
 
+	class RendererContext;
+
 	class RenderPassBuilder {
 	public:
 
-		void RegisterImage(const rhi::ImageCreateInfo& info, Flags<ResourceAccess> access);
+		void RegisterImage( const rhi::ImageCreateInfo& info, ResourceAccessFlags access );
 
 	private:
 
@@ -31,11 +33,11 @@ namespace lum::render {
 	class IRenderPass {
 	public:
 
-		virtual ~IRenderPass() {};
+		virtual ~IRenderPass( ) {};
 
-		virtual void Setup(const String& name, RenderPassBuilder& builder) = 0;
+		virtual void Setup( const String& name, render::RendererContext& ctx, RenderPassBuilder& builder ) = 0;
 		virtual void RefreshResources( ) = 0;
-		virtual void Execute() = 0;
+		virtual void Execute( ) = 0;
 
 	protected:
 

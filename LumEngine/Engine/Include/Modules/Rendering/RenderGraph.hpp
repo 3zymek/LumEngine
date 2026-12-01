@@ -31,10 +31,11 @@ namespace lum::render {
 		Read = 0U,
 		Write
 	};
+	using ResourceAccessFlags = Flags<ResourceAccess>;
 
 	struct GraphResource {
 		GraphID m_Id = 0;
-		ResourceAccess m_Access{};
+		ResourceAccessFlags m_Access{};
 	};
 
 	struct GraphImage : public GraphResource {

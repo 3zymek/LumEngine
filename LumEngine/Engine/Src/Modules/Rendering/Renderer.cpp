@@ -26,22 +26,38 @@
 #include "Rendering/DeferredBuffer.hpp"
 #include "Rendering/Passes/GeometryPass.hpp"
 #include "Rendering/RenderingTypes.hpp"
-#include "Rhi/Interfaces/Core/RhiBuffer.hpp"
-#include "Rhi/Interfaces/Core/RhiCommandBuffer.hpp"
-#include "Rhi/Interfaces/Core/RhiCommandTypes.hpp"
-#include "Rhi/Interfaces/Core/RhiDevice.hpp"
-#include "Rhi/Interfaces/Core/RhiImage.hpp"
-#include "Rhi/Interfaces/Core/RhiPipeline.hpp"
-#include "Rhi/Interfaces/Core/RhiResourceSet.hpp"
-#include "Rhi/Interfaces/Core/RhiSampler.hpp"
+#include "Rendering/RenderGraph.hpp"
+#include "Rendering/RenderPass.hpp"
 
 namespace lum::render {
+
+	class TonemappingPass : public IRenderPass {
+	public:
+
+		void Setup( const String& name, render::RendererContext& ctx, RenderPassBuilder& builder ) override {
+
+		}
+
+		void RefreshResources( ) override {
+
+		}
+
+		void Execute( ) override {
+
+		}
+
+	};
+
 
 	void Renderer::Initialize( const RendererContext& ctx, ev::EventBus& bus ) {
 
 		m_Ctx = ctx;
 
-		rhi::Extent2D swapchainExt = m_Ctx.m_RenderDevice( ).GetSwapchainExtent( );
+		RenderPassBuilder builder{};
+
+		TonemappingPass tonemapping{};
+		tonemapping.Setup( "Tonemapping", m_Ctx, builder );
+
 		m_DeferredBuffer.Initialize( m_Ctx.m_RenderDevice.Ref( ) );
 		m_Ctx.m_DeferredBuffer = m_DeferredBuffer;
 
@@ -151,7 +167,7 @@ namespace lum::render {
 		m_GeometryPass.Execute( );
 		m_LightPass.Execute( );
 		m_ScreenPass.Execute( );
-		
+
 
 		m_Ctx.m_RenderDevice( ).EndFrame( );
 
