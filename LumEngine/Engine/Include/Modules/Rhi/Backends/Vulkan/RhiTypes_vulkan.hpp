@@ -25,6 +25,7 @@ namespace lum::rhi::vk {
 
 	namespace detail {
 
+		// Provides the Vulkan feature chain required by this backend.
 		class LogicalDeviceFeatures {
 		public:
 
@@ -64,6 +65,7 @@ namespace lum::rhi::vk {
 
 		};
 
+		// Transition request carrying the desired state and command buffer.
 		struct TransitionImageInfo {
 
 			SafePtr<VulkanImage> m_Image = nullptr;
@@ -76,6 +78,7 @@ namespace lum::rhi::vk {
 
 		};
 
+		// Logs a failed Vulkan result and reports whether the call succeeded.
 		LUM_NODISCARD inline bool ResultValidation(const VkResult res, const char* fnName, const std::source_location loc = std::source_location::current()) noexcept {
 			if (res != VK_SUCCESS) {
 				LUM_LOG_ERROR(
@@ -90,6 +93,7 @@ namespace lum::rhi::vk {
 			return true;
 		}
 
+		// Asserts that a Vulkan call completed successfully.
 		inline void ResultAssert(const VkResult res, const char* fnName, const std::source_location loc = std::source_location::current()) noexcept {
 			LUM_ASSERT(
 				res == VK_SUCCESS,

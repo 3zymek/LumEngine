@@ -28,6 +28,7 @@ namespace lum::rhi::vk {
 
 	class VulkanDevice;
 
+	// Builds Vulkan descriptor layouts and allocates descriptor sets for the device.
 	class ResourceSetFactory {
 	public:
 

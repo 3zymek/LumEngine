@@ -12,6 +12,7 @@
 
 namespace lum::rhi::vk {
 
+	// Checks physical devices against adapter requirements and scores compatible candidates.
 	class VulkanAdapterEvaluator {
 	public:
 

@@ -25,6 +25,7 @@ namespace lum::rhi::vk {
 
 	class VulkanAdapter;
 
+	// Creates Vulkan images, views and samplers from RHI descriptions.
 	class ImageResourceFactory {
 	public:
 

@@ -12,14 +12,29 @@
 /*******************************************************/
 #pragma once
 
+#include "Rendering/RenderGraph.hpp"
+#include "Core/Utils/Flags.hpp"
+
 namespace lum::render {
 
-	class RenderPass {
+	class RenderPassBuilder {
 	public:
+
+		void RegisterImage(GraphImage image, Flags<ResourceAccess> access);
 
 	private:
 
 
+
+	};
+
+	class IRenderPass {
+	public:
+
+		virtual ~IRenderPass() {};
+
+		virtual void Setup(RenderPassBuilder& builder) = 0;
+		virtual void Execute() = 0;
 
 	};
 

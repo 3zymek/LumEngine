@@ -31,12 +31,13 @@ namespace lum::rhi {
 
 	using PipelineHandle = BaseHandle<detail::PipelineTag, PipelineID>;
 
+	// Rule used to assemble submitted vertices into primitives.
 	enum class PrimitiveTopology : uint8 {
-		TriangleList = 0U,
-		TriangleStrip,
-		PointList,
-		LineList,
-		LineStrip,
+		TriangleList = 0U, // Each group of three vertices forms an independent triangle.
+		TriangleStrip,      // Each new vertex extends a triangle strip.
+		PointList,          // Each vertex forms an independent point.
+		LineList,           // Each pair of vertices forms an independent line.
+		LineStrip,          // Each new vertex extends a connected line strip.
 	};
 
 	struct AssemblyPass {
@@ -47,19 +48,19 @@ namespace lum::rhi {
 	};
 
 	enum class CullMode : uint8 {
-		None = 0U,
-		Front,
-		Back,
+		None = 0U, // Keep both front-facing and back-facing primitives.
+		Front,     // Discard front-facing primitives.
+		Back,      // Discard back-facing primitives.
 	};
 
 	enum class PolygonMode : uint8 {
-		Fill = 0U,
-		Wireframe,
+		Fill = 0U, // Rasterize polygon interiors.
+		Wireframe, // Rasterize polygon edges as lines.
 	};
 
 	enum class FrontFace : uint8 {
-		CounterClockwise = 0U,
-		Clockwise
+		CounterClockwise = 0U, // Counter-clockwise vertex order identifies front faces.
+		Clockwise             // Clockwise vertex order identifies front faces.
 	};
 
 	struct RasterizationPass {
@@ -80,46 +81,47 @@ namespace lum::rhi {
 	};
 
 	enum class BlendFactor : uint8 {
-		Zero = 0U,
-		One,
+		Zero = 0U,                 // Blend contribution is zero.
+		One,                       // Blend contribution is one.
 
-		SrcColor,
-		OneMinusSrcColor,
+		SrcColor,                  // Use the source color as the factor.
+		OneMinusSrcColor,          // Use one minus the source color as the factor.
 
-		DstColor,
-		OneMinusDstColor,
+		DstColor,                  // Use the destination color as the factor.
+		OneMinusDstColor,          // Use one minus the destination color as the factor.
 
-		SrcAlpha,
-		OneMinusSrcAlpha,
+		SrcAlpha,                  // Use the source alpha as the factor.
+		OneMinusSrcAlpha,          // Use one minus the source alpha as the factor.
 
-		DstAlpha,
-		OneMinusDstAlpha,
+		DstAlpha,                  // Use the destination alpha as the factor.
+		OneMinusDstAlpha,          // Use one minus the destination alpha as the factor.
 
-		ConstantColor,
-		OneMinusConstantColor,
+		ConstantColor,             // Use the configured blend constant color as the factor.
+		OneMinusConstantColor,     // Use one minus the blend constant color as the factor.
 
-		ConstantAlpha,
-		OneMinusConstantAlpha,
+		ConstantAlpha,             // Use the configured blend constant alpha as the factor.
+		OneMinusConstantAlpha,     // Use one minus the blend constant alpha as the factor.
 	};
 
 	enum class BlendOp : uint8 {
-		Add = 0U,
-		Substract,
-		ReverseSubstract,
-		Min,
-		Max
+		Add = 0U,           // Add the factored source and destination values.
+		Substract,          // Subtract the factored destination from the source.
+		ReverseSubstract,   // Subtract the factored source from the destination.
+		Min,                // Keep the component-wise minimum of source and destination.
+		Max                 // Keep the component-wise maximum of source and destination.
 	};
 
+	// Color channels enabled for writes to a color attachment.
 	enum class ColorComponentFlag : bitfield {
 
-		None = 1 << 0,
-		Red = 1 << 1,
-		Green = 1 << 2,
-		Blue = 1 << 3,
-		Alpha = 1 << 4,
+		None = 1 << 0, // No color channel is writable.
+		Red = 1 << 1,  // Red channel is writable.
+		Green = 1 << 2,// Green channel is writable.
+		Blue = 1 << 3, // Blue channel is writable.
+		Alpha = 1 << 4,// Alpha channel is writable.
 
-		RGB = Red | Green | Blue,
-		RGBA = Red | Green | Blue | Alpha,
+		RGB = Red | Green | Blue,          // Red, green and blue channels are writable.
+		RGBA = Red | Green | Blue | Alpha, // All color channels are writable.
 
 	};
 	LUM_ENABLE_ENUM_BITFLAG_OPERATIONS( lum::rhi::ColorComponentFlag );
@@ -184,25 +186,25 @@ namespace lum::rhi {
 	};
 	
 	enum class CompareOp : uint8 {
-		Never = 0U,
-		Less,
-		Equal,
-		LessOrEqual,
-		Greater,
-		NotEqual,
-		GreaterOrEqual,
-		Always
+		Never = 0U,     // Comparison always fails.
+		Less,           // Pass when the incoming value is less than the reference.
+		Equal,          // Pass when the incoming value equals the reference.
+		LessOrEqual,    // Pass when the incoming value is less than or equal to the reference.
+		Greater,        // Pass when the incoming value is greater than the reference.
+		NotEqual,       // Pass when the incoming value differs from the reference.
+		GreaterOrEqual, // Pass when the incoming value is greater than or equal to the reference.
+		Always          // Comparison always passes.
 	};
 
 	enum class StencilOp : uint8 {
-		Keep = 0U,
-		Zero,
-		Replace,
-		IncrementAndClamp,
-		DecrementAndClamp,
-		Invert,
-		IncrementAndWrap,
-		DecrementAndWrap
+		Keep = 0U,        // Preserve the current stencil value.
+		Zero,             // Replace the stencil value with zero.
+		Replace,          // Replace the stencil value with the reference value.
+		IncrementAndClamp,// Increment and clamp at the largest representable value.
+		DecrementAndClamp,// Decrement and clamp at zero.
+		Invert,           // Bitwise invert the stencil value.
+		IncrementAndWrap, // Increment and wrap around on overflow.
+		DecrementAndWrap  // Decrement and wrap around on underflow.
 	};
 
 	struct StencilOpState {
@@ -249,6 +251,7 @@ namespace lum::rhi {
 
 	};
 
+	// Complete fixed-function, shader and attachment configuration for a pipeline.
 	struct PipelineCreateInfo {
 
 		std::vector<ShaderInfo> m_ShaderInfos{};

@@ -19,10 +19,10 @@
 
 namespace lum::rhi::vk {
 
-	Result<VulkanBuffer> BufferFactory::CreateBuffer( VkDevice logicalDevice, VulkanAdapter& adapter, const BufferCreateInfo& info ) const noexcept {
-		
-		auto usage = ToVk( info.m_Usage );
-		LUM_ASSERT( usage != 0, "Invalid usage flags in BufferCreateInfo" );
+	Result<VulkanBuffer> BufferFactory::CreateBuffer(VkDevice logicalDevice, VulkanAdapter& adapter, const BufferCreateInfo& info) const noexcept {
+
+		auto usage = ToVk(info.m_Usage);
+		LUM_ASSERT(usage != 0, "Invalid usage flags in BufferCreateInfo");
 
 		VkBufferCreateInfo vkInfo{};
 		vkInfo.sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO;
@@ -31,17 +31,17 @@ namespace lum::rhi::vk {
 		vkInfo.usage = usage;
 
 		VulkanBuffer buffer{};
-		buffer.m_Info.m_Usage = info.m_Usage;
-		buffer.m_Info.m_Size = info.m_BufferSize;
+		buffer.m_RuntimeInfo.m_Usage = info.m_Usage;
+		buffer.m_RuntimeInfo.m_Size = info.m_BufferSize;
 
-		const VkResult result = vkCreateBuffer( logicalDevice, &vkInfo, nullptr, &buffer.m_VkBuffer );
+		const VkResult result = vkCreateBuffer(logicalDevice, &vkInfo, nullptr, &buffer.m_VkBuffer);
 		if (result != VK_SUCCESS) {
 			return Result<VulkanBuffer>::Failure(
-				FormatString( "(VkResult: {})", static_cast<int32>(result) )
+				FormatString("(VkResult: {})", static_cast<int32>(result))
 			);
 		}
 
-		vkGetBufferMemoryRequirements( logicalDevice, buffer.m_VkBuffer, &buffer.m_VkMemoryRequirements );
+		vkGetBufferMemoryRequirements(logicalDevice, buffer.m_VkBuffer, &buffer.m_VkMemoryRequirements);
 
 		uint32 memoryTypeIndex = adapter.FindMemoryType(
 			buffer.m_VkMemoryRequirements.memoryTypeBits, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT
@@ -52,32 +52,32 @@ namespace lum::rhi::vk {
 		allocInfo.memoryTypeIndex = memoryTypeIndex;
 		allocInfo.allocationSize = buffer.m_VkMemoryRequirements.size;
 
-		if (vkAllocateMemory( logicalDevice, &allocInfo, nullptr, &buffer.m_VkMemory ) != VK_SUCCESS) {
-			vkDestroyBuffer( logicalDevice, buffer.m_VkBuffer, nullptr );
-			return Result<VulkanBuffer>::Failure( "Buffer memory allocation failed" );
+		if (vkAllocateMemory(logicalDevice, &allocInfo, nullptr, &buffer.m_VkMemory) != VK_SUCCESS) {
+			vkDestroyBuffer(logicalDevice, buffer.m_VkBuffer, nullptr);
+			return Result<VulkanBuffer>::Failure("Buffer memory allocation failed");
 		}
 
-		if (vkBindBufferMemory( logicalDevice, buffer.m_VkBuffer, buffer.m_VkMemory, 0 ) != VK_SUCCESS) {
-			vkDestroyBuffer( logicalDevice, buffer.m_VkBuffer, nullptr );
-			return Result<VulkanBuffer>::Failure( "Binding buffer memory failed" );
+		if (vkBindBufferMemory(logicalDevice, buffer.m_VkBuffer, buffer.m_VkMemory, 0) != VK_SUCCESS) {
+			vkDestroyBuffer(logicalDevice, buffer.m_VkBuffer, nullptr);
+			return Result<VulkanBuffer>::Failure("Binding buffer memory failed");
 		}
 
 		// Data insertion
 		if (info.m_Data != nullptr) {
 
-			LUM_ASSERT( info.m_DataSize > 0, "Invalid RHI Buffer data size" );
+			LUM_ASSERT(info.m_DataSize > 0, "Invalid RHI Buffer data size");
 
 			void* memory = nullptr;
-			VkResult res = vkMapMemory( logicalDevice, buffer.m_VkMemory, 0, info.m_DataSize, 0, &memory );
+			VkResult res = vkMapMemory(logicalDevice, buffer.m_VkMemory, 0, info.m_DataSize, 0, &memory);
 			if (res != VK_SUCCESS) {
-				LUM_LOG_WARN( "Couldn't map buffer memory!" );
+				LUM_LOG_WARN("Couldn't map buffer memory!");
 			}
-			memcpy( memory, info.m_Data, info.m_DataSize );
-			vkUnmapMemory( logicalDevice, buffer.m_VkMemory );
+			memcpy(memory, info.m_Data, info.m_DataSize);
+			vkUnmapMemory(logicalDevice, buffer.m_VkMemory);
 		}
-		
-		
-		
+
+
+
 		return buffer;
 
 	}

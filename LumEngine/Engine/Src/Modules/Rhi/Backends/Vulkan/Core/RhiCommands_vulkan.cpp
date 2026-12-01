@@ -371,31 +371,31 @@ namespace lum::rhi::vk {
 					);
 					if (bufferInfo.m_ArrayIndex >= it->m_ResourceCount) continue;
 					LUM_ASSERT(
-						bufferInfo.m_Offset <= buffer.m_Info.m_Size,
+						bufferInfo.m_Offset <= buffer.m_RuntimeInfo.m_Size,
 						"UpdateResourceSet: Buffer id {} binding {} offset {} "
 						"exceeds buffer size {}.",
 						bufferInfo.m_BufferHandle.m_Id,
 						bufferInfo.m_Binding,
 						bufferInfo.m_Offset,
-						buffer.m_Info.m_Size
+						buffer.m_RuntimeInfo.m_Size
 					);
-					if (bufferInfo.m_Offset > buffer.m_Info.m_Size) continue;
+					if (bufferInfo.m_Offset > buffer.m_RuntimeInfo.m_Size) continue;
 
 					const VkDeviceSize range = bufferInfo.m_Range == 0 ? VK_WHOLE_SIZE : bufferInfo.m_Range;
 
 					LUM_ASSERT(
 						range == VK_WHOLE_SIZE ||
-						range <= buffer.m_Info.m_Size - bufferInfo.m_Offset,
+						range <= buffer.m_RuntimeInfo.m_Size - bufferInfo.m_Offset,
 						"UpdateResourceSet: Buffer id {} binding {} range {} at offset {} "
 						"exceeds buffer size {}.",
 						bufferInfo.m_BufferHandle.m_Id,
 						bufferInfo.m_Binding,
 						range,
 						bufferInfo.m_Offset,
-						buffer.m_Info.m_Size
+						buffer.m_RuntimeInfo.m_Size
 					);
 					if (range != VK_WHOLE_SIZE &&
-						range > buffer.m_Info.m_Size - bufferInfo.m_Offset) continue;
+						range > buffer.m_RuntimeInfo.m_Size - bufferInfo.m_Offset) continue;
 
 					VkDescriptorBufferInfo vkBufferInfo{};
 					vkBufferInfo.buffer = buffer.m_VkBuffer;
@@ -632,8 +632,8 @@ namespace lum::rhi::vk {
 
 				auto& image = m_Images[cmd.m_Image];
 
-				if (data.m_Width != image.m_Info.m_Extent.m_Width ||
-					data.m_Height != image.m_Info.m_Extent.m_Height) {
+				if (data.m_Width != image.m_RuntimeInfo.m_Extent.m_Width ||
+					data.m_Height != image.m_RuntimeInfo.m_Extent.m_Height) {
 					LUM_LOG_WARN("TransferImage: Pixel dimensions do not match image dimensions.");
 					return;
 				}
@@ -677,7 +677,7 @@ namespace lum::rhi::vk {
 					);
 
 					if (mapResult != VK_SUCCESS || mapped == nullptr) {
-						LUM_LOG_ERROR("TransferImage: vkMapMemory failed (VkResult={}, frame={}, requestedBytes={}, stagingSize={}, imageId={}).", static_cast<int>(mapResult), m_CurrentFrameIndex, dataSize, stagingBuffer.m_Info.m_Size, cmd.m_Image.m_Id);
+						LUM_LOG_ERROR("TransferImage: vkMapMemory failed (VkResult={}, frame={}, requestedBytes={}, stagingSize={}, imageId={}).", static_cast<int>(mapResult), m_CurrentFrameIndex, dataSize, stagingBuffer.m_RuntimeInfo.m_Size, cmd.m_Image.m_Id);
 						return;
 					}
 
@@ -708,7 +708,7 @@ namespace lum::rhi::vk {
 				region.bufferRowLength = 0;
 				region.bufferImageHeight = 0;
 
-				region.imageSubresource.aspectMask = GetAspectMask(image.m_Info.m_Format);
+				region.imageSubresource.aspectMask = GetAspectMask(image.m_RuntimeInfo.m_Format);
 				region.imageSubresource.mipLevel = 0;
 				region.imageSubresource.baseArrayLayer = 0;
 				region.imageSubresource.layerCount = 1;
@@ -790,21 +790,21 @@ namespace lum::rhi::vk {
 
 				switch (cmd.m_NewUse) {
 				case ImageUse::ColorAttachment:
-					LUM_ASSERT(image.m_Info.m_UsageFlags.Has(ImageUsageFlag::ColorAttachment),
+					LUM_ASSERT(image.m_RuntimeInfo.m_UsageFlags.Has(ImageUsageFlag::ColorAttachment),
 						"TransitionImage: Image lacks ColorAttachment usage");
 					transitionInfo.m_NewLayout = ImageLayout::ColorAttachment;
 					transitionInfo.m_NewStage = VK_PIPELINE_STAGE_2_COLOR_ATTACHMENT_OUTPUT_BIT;
 					transitionInfo.m_NewAccess = VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
 					break;
 				case ImageUse::DepthStencilAttachment:
-					LUM_ASSERT(image.m_Info.m_UsageFlags.Has(ImageUsageFlag::DepthStencilAttachment),
+					LUM_ASSERT(image.m_RuntimeInfo.m_UsageFlags.Has(ImageUsageFlag::DepthStencilAttachment),
 						"TransitionImage: Image lacks DepthStencilAttachment usage");
 					transitionInfo.m_NewLayout = ImageLayout::DepthStencilAttachment;
 					transitionInfo.m_NewStage = VK_PIPELINE_STAGE_2_EARLY_FRAGMENT_TESTS_BIT | VK_PIPELINE_STAGE_2_LATE_FRAGMENT_TESTS_BIT;
 					transitionInfo.m_NewAccess = VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT | VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
 					break;
 				case ImageUse::Sampled:
-					LUM_ASSERT(image.m_Info.m_UsageFlags.Has(ImageUsageFlag::ShaderSampled),
+					LUM_ASSERT(image.m_RuntimeInfo.m_UsageFlags.Has(ImageUsageFlag::ShaderSampled),
 						"TransitionImage: Image lacks ShaderSampled usage");
 					LUM_ASSERT(!cmd.m_ShaderStages.IsEmpty(), "TransitionImage: Sampled use requires shader stages");
 					transitionInfo.m_NewLayout = ImageLayout::ShaderReadOnly;
@@ -817,7 +817,7 @@ namespace lum::rhi::vk {
 				case ImageUse::StorageRead:
 				case ImageUse::StorageWrite:
 				case ImageUse::StorageReadWrite:
-					LUM_ASSERT(image.m_Info.m_UsageFlags.Has(ImageUsageFlag::ShaderStorage),
+					LUM_ASSERT(image.m_RuntimeInfo.m_UsageFlags.Has(ImageUsageFlag::ShaderStorage),
 						"TransitionImage: Image lacks ShaderStorage usage");
 					LUM_ASSERT(!cmd.m_ShaderStages.IsEmpty(), "TransitionImage: Storage use requires shader stages");
 					transitionInfo.m_NewLayout = ImageLayout::General;
@@ -831,14 +831,14 @@ namespace lum::rhi::vk {
 						transitionInfo.m_NewAccess |= VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT;
 					break;
 				case ImageUse::TransferSource:
-					LUM_ASSERT(image.m_Info.m_UsageFlags.Has(ImageUsageFlag::TransferSource),
+					LUM_ASSERT(image.m_RuntimeInfo.m_UsageFlags.Has(ImageUsageFlag::TransferSource),
 						"TransitionImage: Image lacks TransferSource usage");
 					transitionInfo.m_NewLayout = ImageLayout::TransferSource;
 					transitionInfo.m_NewStage = VK_PIPELINE_STAGE_2_COPY_BIT;
 					transitionInfo.m_NewAccess = VK_ACCESS_2_TRANSFER_READ_BIT;
 					break;
 				case ImageUse::TransferDestination:
-					LUM_ASSERT(image.m_Info.m_UsageFlags.Has(ImageUsageFlag::TransferDestination),
+					LUM_ASSERT(image.m_RuntimeInfo.m_UsageFlags.Has(ImageUsageFlag::TransferDestination),
 						"TransitionImage: Image lacks TransferDestination usage");
 					transitionInfo.m_NewLayout = ImageLayout::TransferDestination;
 					transitionInfo.m_NewStage = VK_PIPELINE_STAGE_2_COPY_BIT;
@@ -889,7 +889,7 @@ namespace lum::rhi::vk {
 					LUM_ASSERT(m_Images.Contains(attachment.m_Image), "BeginRendering: Invalid color attachment image");
 
 					auto& image = m_Images[attachment.m_Image];
-					LUM_ASSERT(image.m_Info.m_CurrentLayout == ImageLayout::ColorAttachment,
+					LUM_ASSERT(image.m_RuntimeInfo.m_CurrentLayout == ImageLayout::ColorAttachment,
 						"BeginRendering: Color attachment was not declared for ColorAttachment use");
 
 					VkRenderingAttachmentInfo vkAttachment{};
@@ -905,7 +905,7 @@ namespace lum::rhi::vk {
 						}
 					};
 					vkAttachment.imageView = image.m_VkView;
-					vkAttachment.imageLayout = ToVk(image.m_Info.m_CurrentLayout);
+					vkAttachment.imageLayout = ToVk(image.m_RuntimeInfo.m_CurrentLayout);
 
 					vkColorAttachments.PushBack(vkAttachment);
 
@@ -921,7 +921,7 @@ namespace lum::rhi::vk {
 
 						LUM_ASSERT(m_Images.Contains(attachment.m_Image), "BeginRendering: Invalid DepthAttachment image");
 						auto& imageInfo = m_Images[attachment.m_Image];
-						LUM_ASSERT(imageInfo.m_Info.m_CurrentLayout == ImageLayout::DepthStencilAttachment,
+						LUM_ASSERT(imageInfo.m_RuntimeInfo.m_CurrentLayout == ImageLayout::DepthStencilAttachment,
 							"BeginRendering: Depth attachment was not declared for DepthStencilAttachment use");
 
 						vkDepthAttachment.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
@@ -953,7 +953,7 @@ namespace lum::rhi::vk {
 
 						LUM_ASSERT(m_Images.Contains(attachment.m_Image), "BeginRendering: Invalid StencilAttachment image");
 						auto& imageInfo = m_Images[attachment.m_Image];
-						LUM_ASSERT(imageInfo.m_Info.m_CurrentLayout == ImageLayout::DepthStencilAttachment,
+						LUM_ASSERT(imageInfo.m_RuntimeInfo.m_CurrentLayout == ImageLayout::DepthStencilAttachment,
 							"BeginRendering: Stencil attachment was not declared for DepthStencilAttachment use");
 
 						vkStencilAttachment.sType = VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO;
@@ -1017,9 +1017,9 @@ namespace lum::rhi::vk {
 				VkCopyImageToImageInfo info{};
 				info.sType = VK_STRUCTURE_TYPE_COPY_IMAGE_TO_IMAGE_INFO;
 				info.srcImage = src.m_VkImage;
-				info.srcImageLayout = ToVk(src.m_Info.m_CurrentLayout);
+				info.srcImageLayout = ToVk(src.m_RuntimeInfo.m_CurrentLayout);
 				info.dstImage = dst.m_VkImage;
-				info.dstImageLayout = ToVk(dst.m_Info.m_CurrentLayout);
+				info.dstImageLayout = ToVk(dst.m_RuntimeInfo.m_CurrentLayout);
 
 				const VkResult res = vkCopyImageToImage(m_LogicalDevice, &info);
 				if (res != VK_SUCCESS) {
@@ -1044,8 +1044,8 @@ namespace lum::rhi::vk {
 				}
 
 				auto& buffer = m_Buffers[cmd.m_Buffer];
-				if (buffer.m_VkBuffer == VK_NULL_HANDLE || cmd.m_Offset > buffer.m_Info.m_Size || cmd.m_DataSize > buffer.m_Info.m_Size - cmd.m_Offset) {
-					LUM_LOG_ERROR("UpdateBuffer: Invalid destination range; bufferId={}, VkBufferNull={}, offset={}, size={}, bufferSize={}.", cmd.m_Buffer.m_Id, static_cast<uint32>(buffer.m_VkBuffer == VK_NULL_HANDLE), cmd.m_Offset, cmd.m_DataSize, buffer.m_Info.m_Size);
+				if (buffer.m_VkBuffer == VK_NULL_HANDLE || cmd.m_Offset > buffer.m_RuntimeInfo.m_Size || cmd.m_DataSize > buffer.m_RuntimeInfo.m_Size - cmd.m_Offset) {
+					LUM_LOG_ERROR("UpdateBuffer: Invalid destination range; bufferId={}, VkBufferNull={}, offset={}, size={}, bufferSize={}.", cmd.m_Buffer.m_Id, static_cast<uint32>(buffer.m_VkBuffer == VK_NULL_HANDLE), cmd.m_Offset, cmd.m_DataSize, buffer.m_RuntimeInfo.m_Size);
 					return;
 				}
 

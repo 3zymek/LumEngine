@@ -3,6 +3,7 @@
 
 namespace lum::rhi::vk {
 
+	// Native graphics pipeline and its compatible Vulkan pipeline layout.
 	struct VulkanPipeline {
 
 		VkPipeline m_VkPipeline = VK_NULL_HANDLE;

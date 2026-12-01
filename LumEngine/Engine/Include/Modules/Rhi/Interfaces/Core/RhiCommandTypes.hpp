@@ -40,16 +40,16 @@ namespace lum::rhi::cmd {
 
 		LUM_RHI_CMD_TYPE( CommandType::DrawIndexed );
 
-		/* @brief Number of indices to read from the index buffer. */
+		// Number of indices to read from the index buffer.
 		uint32 m_IndexCount = 0;
 
-		/* @brief Number of instances to render. */
+		// Number of instances to render.
 		uint32 m_InstanceCount = 0;
 
-		/* @brief Index of the first index to read from the index buffer. */
+		// Index of the first index to read from the index buffer.
 		uint32 m_FirstIndex = 0;
 
-		/* @brief Index of the first instance to render. */
+		// Index of the first instance to render.
 		uint32 m_FirstInstance = 0;
 
 		/* @brief Value added to each index before accessing the vertex buffer.
@@ -67,16 +67,16 @@ namespace lum::rhi::cmd {
 
 		LUM_RHI_CMD_TYPE( CommandType::Draw );
 
-		/* @brief Number of vertices to render. */
+		// Number of vertices to render.
 		uint32 m_VertexCount = 0;
 
-		/* @brief Number of instances to render. */
+		// Number of instances to render.
 		uint32 m_InstanceCount = 0;
 
-		/* @brief Index of the first vertex to render. */
+		// Index of the first vertex to render.
 		uint32 m_FirstVertex = 0;
 
-		/* @brief Index of the first instance to render. */
+		// Index of the first instance to render.
 		uint32 m_FirstInstance = 0;
 
 	};
@@ -88,7 +88,7 @@ namespace lum::rhi::cmd {
 
 		LUM_RHI_CMD_TYPE( CommandType::BindPipeline );
 
-		/* @brief Handle of the graphics pipeline to bind. */
+		// Handle of the graphics pipeline to bind.
 		PipelineHandle m_Handle{};
 	};
 
@@ -99,10 +99,10 @@ namespace lum::rhi::cmd {
 
 		LUM_RHI_CMD_TYPE( CommandType::BindElementBuffer );
 
-		/* @brief Handle of the index buffer to bind. */
+		// Handle of the index buffer to bind.
 		BufferHandle m_BufferHandle{};
 
-		/* @brief Byte offset from the beginning of the buffer. */
+		// Byte offset from the beginning of the buffer.
 		uint32 m_StartingOffset = 0;
 	};
 
@@ -113,10 +113,10 @@ namespace lum::rhi::cmd {
 
 		LUM_RHI_CMD_TYPE( CommandType::BindVertexBuffers );
 
-		/* @brief Handles of the vertex buffers to bind. MAX 5 */
+		// Handles of the vertex buffers to bind. MAX 5
 		FixedVector<BufferHandle, k_MaxVertexBufferBindCount> m_BufferHandles{};
 
-		/* @brief Index of the first vertex buffer binding. */
+		// Index of the first vertex buffer binding.
 		uint32 m_FirstBinding = 0;
 	};
 
@@ -128,16 +128,16 @@ namespace lum::rhi::cmd {
 
 		LUM_RHI_CMD_TYPE( CommandType::SetViewport );
 
-		/* @brief Position of the viewport origin. */
+		// Position of the viewport origin.
 		Vector2 m_Position = Vector2( 0.0f, 0.0f );
 
-		/* @brief Width and height of the viewport. */
+		// Width and height of the viewport.
 		Vector2u m_Size = Vector2u( 0, 0 );
 
-		/* @brief Minimum depth value of the viewport. */
+		// Minimum depth value of the viewport.
 		float32 m_MinDepth = 0.0f;
 
-		/* @brief Maximum depth value of the viewport. */
+		// Maximum depth value of the viewport.
 		float32 m_MaxDepth = 1.0f;
 	};
 
@@ -149,10 +149,10 @@ namespace lum::rhi::cmd {
 
 		LUM_RHI_CMD_TYPE( CommandType::SetScissors );
 
-		/* @brief Offset of the scissor rectangle from the framebuffer origin. */
+		// Offset of the scissor rectangle from the framebuffer origin.
 		Vector2i m_Offset = Vector2i( 0, 0 );
 
-		/* @brief Width and height of the scissor rectangle. */
+		// Width and height of the scissor rectangle.
 		Vector2u m_Extent = Vector2u( 0, 0 );
 	};
 
@@ -165,16 +165,16 @@ namespace lum::rhi::cmd {
 
 		LUM_RHI_CMD_TYPE( CommandType::UpdateResourceSet );
 
-		/* @brief Handle of the resource set to update. */
+		// Handle of the resource set to update.
 		ResourceSetHandle m_SetHandle{};
 
-		/* @brief Image resources to associate with the resource set. (max is 4) */
+		// Image resources to associate with the resource set. (max is 4)
 		FixedVector<UpdateImageInfo, 4> m_ImageInfos{};
 
-		/* @brief Buffer resources to associate with the resource set. (max is 4) */
+		// Buffer resources to associate with the resource set. (max is 4)
 		FixedVector<UpdateBufferInfo, 4> m_BufferInfos{};
 
-		/* @brief Sampler resources to associate with the resource set. (max is 4) */
+		// Sampler resources to associate with the resource set. (max is 4)
 		FixedVector<UpdateSamplerInfo, 4> m_SamplerInfos{};
 
 	};
@@ -187,7 +187,7 @@ namespace lum::rhi::cmd {
 
 		LUM_RHI_CMD_TYPE( CommandType::BindResourceSet );
 
-		/* @brief Handle of the resource set to bind. */
+		// Handle of the resource set to bind.
 		ResourceSetHandle m_SetHandle{};
 	};
 
@@ -201,10 +201,10 @@ namespace lum::rhi::cmd {
 		LUM_RHI_CMD_TYPE( CommandType::TransferImage );
 		LUM_RHI_CMD_RENDERING_INACTIVE( );
 
-		/* @brief Image data to upload. */
+		// Image data to upload.
 		ResourceImageHandle m_DataHandle{};
 
-		/* @brief Handle of the destination image resource. */
+		// Handle of the destination image resource.
 		ImageHandle m_Image{};
 
 	};
@@ -219,16 +219,16 @@ namespace lum::rhi::cmd {
 
 		LUM_RHI_CMD_TYPE( CommandType::PushConstants );
 
-		/* @brief Pointer to the data to upload. */
+		// Pointer to the data to upload.
 		const void* m_Data = nullptr;
 
-		/* @brief Size of the data in bytes. */
+		// Size of the data in bytes.
 		usize m_Size = 0;
 
-		/* @brief Offset into the push constant storage in bytes. */
+		// Offset into the push constant storage in bytes.
 		usize m_Offset = 0;
 
-		/* @brief Shader stages that can access the specified push constants. */
+		// Shader stages that can access the specified push constants.
 		ShaderStageFlags m_ShaderStageFlags{};
 	};
 

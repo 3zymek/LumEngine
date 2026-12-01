@@ -20,6 +20,7 @@
 
 namespace lum::rhi::vk {
 
+	// Compiled shader stage represented by its source metadata and Vulkan module.
 	struct VulkanShader {
 
 		ShaderInfo m_Info{};
@@ -27,6 +28,7 @@ namespace lum::rhi::vk {
 
 	};
 
+	// Collection of optional shader stages indexed by RHI stage flags.
 	struct VulkanShaderProgram {
 
 		std::array<Optional<VulkanShader>, t_EnumCount<ShaderStageFlag>> m_Shaders{};

@@ -27,25 +27,27 @@ namespace lum::rhi {
 
 	class IRenderDevice;
 
+	// Base marker for command payloads serialized into a CommandBuffer.
 	struct Command {};
+	// Serialized command tags used by the backend to decode each command payload.
 	enum class CommandType : uint8 {
-		DrawIndexed = 0U,
-		Draw,
-		BindPipeline,
-		BindTexture,
-		BindVertexBuffers,
-		BindElementBuffer,
-		BindResourceSet,
-		SetViewport,
-		SetScissors,
-		UpdateResourceSet,
-		TransferImage,
-		PushConstants,
-		BeginRendering,
-		EndRendering,
-		CopyImage,
-		UpdateBuffer,
-		TransitionImage
+		DrawIndexed = 0U,   // Issue an indexed draw.
+		Draw,               // Issue a non-indexed draw.
+		BindPipeline,       // Bind a graphics or compute pipeline.
+		BindTexture,        // Bind a texture resource.
+		BindVertexBuffers,  // Bind vertex buffers for subsequent draws.
+		BindElementBuffer,  // Bind the index buffer for indexed draws.
+		BindResourceSet,    // Bind a shader resource set.
+		SetViewport,        // Set viewport coordinates and depth range.
+		SetScissors,        // Set the framebuffer scissor region.
+		UpdateResourceSet,  // Write resource handles into a resource set.
+		TransferImage,      // Upload image data to a GPU image.
+		PushConstants,      // Update shader push constant data.
+		BeginRendering,     // Begin rendering with the declared attachments.
+		EndRendering,       // End the active rendering operation.
+		CopyImage,          // Copy image contents between image resources.
+		UpdateBuffer,       // Write data into a GPU buffer.
+		TransitionImage     // Request an image state transition for a declared use.
 	};
 
 	template<typename tType>
@@ -58,6 +60,7 @@ namespace lum::rhi {
 #	define LUM_RHI_CMD_RENDERING_INACTIVE( ) \
 		static inline constexpr bool s_RenderingInactive = true
 
+	// Stores typed RHI commands as a byte stream for backend decoding.
 	class CommandBuffer {
 	public:
 
@@ -67,6 +70,7 @@ namespace lum::rhi {
 			append_command( tCommand::s_Type, data );
 		}
 
+		// Exposes the serialized commands to the render backend.
 		std::span<uint8> GetByteStream( ) {
 			return m_Buffer;
 		}

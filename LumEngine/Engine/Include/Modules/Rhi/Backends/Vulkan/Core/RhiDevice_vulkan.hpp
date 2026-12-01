@@ -57,15 +57,25 @@ namespace lum::rhi::vk {
 
 	} // namespace detail
 
+	/* @brief Vulkan implementation of the API-independent render device.
+	* Owns the logical device, swapchain, queues and native resource pools, and
+	* translates RHI command buffers into Vulkan commands for each frame.
+	*/
 	class LUM_API VulkanDevice : public IRenderDevice {
 	public:
 
+		// Creates the Vulkan instance, selects an adapter and initializes device resources.
 		void Initialize( const RenderDeviceCreateInfo& info ) noexcept override;
+		// Releases resources owned by the Vulkan render device.
 		void Finalize( ) noexcept override;
+		// Returns the handle for the swapchain image acquired for the current frame.
 		ImageHandle GetCurrentSwapchainImage( ) const noexcept override;
+		// Returns the current swapchain dimensions in pixels.
 		Extent2D GetSwapchainExtent( ) const noexcept override;
 
+		// Acquires a swapchain image and prepares synchronization for frame recording.
 		bool BeginFrame( ) override;
+		// Submits pending work and presents the acquired swapchain image.
 		void EndFrame( ) override;
 
 		BufferHandle CreateBuffer( const BufferCreateInfo& info ) noexcept override;
@@ -130,10 +140,11 @@ namespace lum::rhi::vk {
 			ResourceLayoutID> m_ResourceLayouts{ s_MaxResourceSets };
 
 
-
+		// Decodes RHI commands and queues command buffers until they can be submitted.
 		VulkanCommandProcessor m_CommandProcessor{};
 		std::deque<CommandBuffer> m_CommandBuffersToFlush{};
 
+		// Cached window size and adapter/swapchain state used by frame management.
 		Vector2u m_WindowSize{};
 
 		VulkanAdapterEvaluator m_AdapterEvaluator{};
@@ -150,8 +161,7 @@ namespace lum::rhi::vk {
 
 
 
-		// ===========================================================
-		// VULKAN SPECIFIC 
+		// Native Vulkan instance, logical device, surface and presentation chain.
 		// ===========================================================
 
 		VkInstance m_Instance = VK_NULL_HANDLE;
@@ -160,23 +170,29 @@ namespace lum::rhi::vk {
 		VkSwapchainKHR m_Swapchain = VK_NULL_HANDLE;
 
 		uint32 m_CurrentSwapchainImageIndex = 0;
+		// RHI handles wrapping swapchain color images and owned depth targets.
 		std::vector<ImageHandle> m_SwapchainImageHandles{};
 		std::vector<ImageHandle> m_DepthImages{};
 
+		// Command pool and per-frame command buffers used to record GPU work.
 		VkCommandPool m_CmdPool = VK_NULL_HANDLE;
 		detail::InFlightArray<VkCommandBuffer> m_CmdBuffers{};
 
+		// Queues selected for rendering, compute dispatch and image presentation.
 		VkQueue m_GraphicsQueue = VK_NULL_HANDLE;
 		VkQueue m_ComputeQueue = VK_NULL_HANDLE;
 		VkQueue m_PresentQueue = VK_NULL_HANDLE;
 
+		// Semaphores and fences coordinate image acquisition, submission and frame reuse.
 		std::vector<VkSemaphore> m_ImageAvailableSemaphores{};
 		std::vector<VkSemaphore> m_RenderFinishedSemaphores{};
 
 		detail::InFlightArray<VkFence> m_InFlightFences{};
+		// Per-frame upload buffers and deferred temporary staging-buffer releases.
 		detail::InFlightArray<VulkanBuffer> m_StagingBuffers{};
 		detail::InFlightArray<std::queue<BufferHandle>> m_TemporaryStagingBuffers{};
 
+		// Pipeline layout tracked to apply compatible push constant updates.
 		VkPipelineLayout m_BoundPipelineLayout = VK_NULL_HANDLE;
 
 		bool m_RenderingActive = false;

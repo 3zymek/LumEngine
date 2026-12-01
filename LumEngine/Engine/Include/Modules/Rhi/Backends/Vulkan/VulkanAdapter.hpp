@@ -11,6 +11,7 @@
 
 namespace lum::rhi::vk {
 
+	// Surface capabilities and presentation modes queried for a Vulkan adapter.
 	class VulkanSurfaceSupport {
 	public:
 
@@ -18,11 +19,14 @@ namespace lum::rhi::vk {
 		std::vector<VkSurfaceFormatKHR> m_Formats{};
 		std::vector<VkPresentModeKHR>	m_PresentModes{};
 
+		// Selects a supported format for swapchain images.
 		LUM_NODISCARD VkSurfaceFormatKHR SelectSurfaceFormat( ) const noexcept;
+		// Selects a presentation mode from those supported by the surface.
 		LUM_NODISCARD VkPresentModeKHR SelectPresentMode( ) const noexcept;
 
 	};
 
+	// Queue-family indices selected for graphics, presentation and compute work.
 	class VulkanQueueFamilies {
 	public:
 
@@ -40,6 +44,7 @@ namespace lum::rhi::vk {
 
 	};
 
+	// Physical-device properties retained after Vulkan adapter evaluation.
 	class VulkanAdapter {
 	public:
 

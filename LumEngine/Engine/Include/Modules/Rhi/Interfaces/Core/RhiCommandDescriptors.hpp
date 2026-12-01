@@ -25,19 +25,19 @@ namespace lum::rhi {
     */
     struct LUM_API UpdateBufferInfo {
 
-        /* @brief Handle of the buffer to bind. */
+        // Handle of the buffer to bind.
         BufferHandle m_BufferHandle{};
 
-        /* @brief Byte offset into the buffer. */
+        // Byte offset into the buffer.
         uint64 m_Offset = 0;
 
-        /* @brief Size of the buffer range in bytes. */
+        // Size of the buffer range in bytes.
         uint64 m_Range = 0;
 
-        /* @brief Array element index within the descriptor binding. */
+        // Array element index within the descriptor binding.
         uint32 m_ArrayIndex = 0;
 
-        /* @brief Descriptor binding index. */
+        // Descriptor binding index.
         uint32 m_Binding = 0;
 
     };
@@ -47,13 +47,13 @@ namespace lum::rhi {
     */
     struct LUM_API UpdateImageInfo {
 
-        /* @brief Handle of the image to bind. */
+        // Handle of the image to bind.
         ImageHandle m_ImageHandle{};
 
-        /* @brief Array element index within the descriptor binding. */
+        // Array element index within the descriptor binding.
         uint32 m_ArrayIndex = 0;
 
-        /* @brief Descriptor binding index. */
+        // Descriptor binding index.
         uint32 m_Binding = 0;
 
     };
@@ -61,7 +61,7 @@ namespace lum::rhi {
     struct LUM_API UpdateSamplerInfo {
 
         SamplerHandle m_SamplerHandle{};
-        
+
         uint32 m_ArrayIndex = 0;
 
         uint32 m_Binding = 0;
@@ -73,25 +73,18 @@ namespace lum::rhi {
     * at the beginning of a rendering operation.
     */
     enum class LUM_API LoadOp : uint8 {
-        /* @brief Preserve the existing attachment contents. */
-        Load = 0U,
-
-        /* @brief Clear the attachment using the specified clear value. */
-        Clear,
-
-        /* @brief Discard the existing attachment contents. */
-        DontCare,
+        Load = 0U, // Preserve the existing attachment contents.
+        Clear, // Clear the attachment using the specified clear value.
+        DontCare, // Discard the existing attachment contents.
     };
 
     /* @brief Specifies whether attachment contents are preserved
     * after a rendering operation finishes.
     */
     enum class LUM_API StoreOp : uint8 {
-        /* @brief Preserve the rendered attachment contents. */
-        Store = 0U,
+        Store = 0U, // Preserve the rendered attachment contents.
 
-        /* @brief Discard the attachment contents after rendering. */
-        DontCare
+        DontCare // Discard the attachment contents after rendering.
     };
 
     /* @brief Describes an image attachment used during a rendering operation.
@@ -99,13 +92,13 @@ namespace lum::rhi {
     */
     struct LUM_API RenderingAttachment {
 
-        /* @brief Handle of the image used as the rendering attachment. */
+        // Handle of the image used as the rendering attachment.
         ImageHandle m_Image{};
 
-        /* @brief Operation performed on the attachment before rendering begins. */
+        // Operation performed on the attachment before rendering begins.
         LoadOp m_LoadOp = LoadOp::DontCare;
 
-        /* @brief Operation performed on the attachment after rendering finishes. */
+        // Operation performed on the attachment after rendering finishes.
         StoreOp m_StoreOp = StoreOp::DontCare;
 
         /* @brief Union containing the value used to clear the attachment.
@@ -113,26 +106,26 @@ namespace lum::rhi {
         */
         union ClearValue {
 
-            /* @brief RGBA color used when clearing a color attachment. */
+            // RGBA color used when clearing a color attachment.
             struct {
                 Vector4 m_RGBA{};
             } m_Color;
 
-            /* @brief Depth and stencil values used when clearing a depth/stencil attachment. */
+            // Depth and stencil values used when clearing a depth/stencil attachment.
             struct {
                 float32 m_Depth{};
                 uint32 m_Stencil{};
             } m_DepthStencil;
 
-            /* @brief Creates a clear value for a color attachment. */
-            static constexpr ClearValue Color( Vector4 color ) noexcept {
+            // Creates a clear value for a color attachment.
+            static constexpr ClearValue Color(Vector4 color) noexcept {
                 return ClearValue{
                     .m_Color = { color }
                 };
             }
 
-            /* @brief Creates a clear value for a depth/stencil attachment. */
-            static constexpr ClearValue DepthStencil( float32 depth, uint32 stencil ) {
+            // Creates a clear value for a depth/stencil attachment.
+            static constexpr ClearValue DepthStencil(float32 depth, uint32 stencil) {
                 return ClearValue{
                     .m_DepthStencil = { depth, stencil }
                 };

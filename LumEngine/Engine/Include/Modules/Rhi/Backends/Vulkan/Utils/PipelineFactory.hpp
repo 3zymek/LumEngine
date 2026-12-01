@@ -47,6 +47,7 @@ namespace lum::rhi::vk {
 	class VulkanAdapter;
 	class VulkanDevice;
 
+	// Compiles shader stages and creates Vulkan pipelines from RHI descriptions.
 	class PipelineFactory {
 	public:
 

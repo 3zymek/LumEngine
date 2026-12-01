@@ -18,6 +18,7 @@
 
 namespace lum::rhi::vk {
 
+	// Vulkan descriptor set together with the pool that owns its allocation.
 	struct VulkanResourceSet {
 
 		VkDescriptorSet m_VkResourceSet = VK_NULL_HANDLE;
@@ -27,6 +28,7 @@ namespace lum::rhi::vk {
 
 	};
 
+	// Vulkan descriptor set layout and the RHI declaration it implements.
 	struct VulkanResourceLayout {
 
 		VkDescriptorSetLayout m_VkLayout = VK_NULL_HANDLE;

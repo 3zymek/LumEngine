@@ -22,6 +22,7 @@
 
 namespace lum::rhi {
 
+	// Compiled shader bytecode and the entry point used to produce it.
 	struct CompiledShader {
 		std::vector<uint8> m_Bytecode{};
 		String m_EntryPoint{};
@@ -33,10 +34,11 @@ namespace lum::rhi {
 		Slang::ComPtr<slang::ISession> m_Session{};
 	};
 
+	// Output format requested from the shader compiler.
 	enum class ShaderTarget : uint8 {
-		None = 0U,
-		SPIRV,
-		DXIL
+		None = 0U, // No target format has been selected.
+		SPIRV, // Portable intermediate representation used by Vulkan.
+		DXIL // DirectX intermediate language used by Direct3D.
 	};
 
 	struct CompileContextCreateInfo {
@@ -53,6 +55,7 @@ namespace lum::rhi {
 
 	};
 
+	// Compiles shader source files for a selected backend target.
 	class ShaderCompiler {
 	public:
 

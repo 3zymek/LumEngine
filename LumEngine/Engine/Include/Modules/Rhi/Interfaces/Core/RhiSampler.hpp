@@ -12,19 +12,21 @@ namespace lum::rhi {
 
     using SamplerHandle = BaseHandle<detail::SamplerTag, SamplerID>;
 
+    // Texel selection rule used when sampling a texture.
     enum class SamplerFilter {
-        Linear,
-        Nearest
+        Linear,  // Interpolate neighboring texels or mip levels.
+        Nearest  // Select the closest texel or mip level without interpolation.
     };
 
-    // Defines what will happen to texture when out of bounds
+    // Addressing behavior applied when texture coordinates leave the image bounds.
     enum class SamplerWrap {
-        Repeat,				// Texture will repeat
-        RepeatMirrored,		// Texture will repeat and every second repeat is mirrored
-        ClampEdge,			// Last texture pixel will be streched
-        ClampBorder			// Sets color border outside bounds
+        Repeat,         // Wrap coordinates to repeat the image periodically.
+        RepeatMirrored, // Repeat the image while mirroring every other period.
+        ClampEdge,      // Clamp coordinates to the nearest edge texel.
+        ClampBorder     // Return the configured border color outside the image.
     };
 
+    // Sampling and addressing parameters for a GPU sampler.
     struct SamplerCreateInfo {
 
         // Filter that applies to texture, when texture is magnified ( scaled up )

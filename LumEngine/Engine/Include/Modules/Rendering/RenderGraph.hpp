@@ -19,11 +19,21 @@
 #include "Core/Utils/TypeID.hpp"
 #include "Rhi/Interfaces/Core/RhiBuffer.hpp"
 #include "Rhi/Interfaces/Core/RhiImage.hpp"
+#include "Core/Utils/SafePtr.hpp"
 
 namespace lum::render {
 
+	class IRenderPass;
+
+	using GraphID = uint32;
+
 	struct GraphResource {
-		uint32 m_Id = 0;
+		GraphID m_Id = 0;
+	};
+
+	enum class ResourceAccess : bitfield {
+		Read = 0U,
+		Write
 	};
 
 	struct GraphImage : public GraphResource {
@@ -34,44 +44,32 @@ namespace lum::render {
 		rhi::BufferHandle m_Buffer{};
 	};
 
-	class RenderPass {
-	public:
-
-		RenderPass( const String& name ) : m_Name( name ), m_HashedName( HashString( m_Name ) ) {}
-
-		void AppendImage( GraphImage image ) {
-
-		}
-
-	private:
-
-		friend class RenderGraph;
-
-		String m_Name{};
-		HashedString m_HashedName{};
-
-	};
-
 	class RenderGraph {
 	public:
 
-		GraphImage RegisterImage( rhi::ImageHandle image ) {
+		GraphImage RegisterImage(rhi::ImageHandle image) {
 
-			uint32 id = UniqueID<GraphImage>::Get( );
+			auto id = UniqueID<GraphImage, GraphID>::Get();
 
+			GraphImage graphImg{};
+			graphImg.m_Image = image;
+			graphImg.m_Id = id;
+
+			m_Images.Append(graphImg, id);
 
 		}
 
-		void RegisterPass( const RenderPass& pass ) {
+		void Execute() {
+			for (auto& pass : m_Passes) {
+				//LUM_LOG_INFO("Executing pass: {}", pass().m_Name);
 
-
-
+			}
 		}
 
 	private:
 
-		SparseSet<uint32, GraphImage> m_Images = SparseSet<uint32, GraphImage>( 1024 );
-		std::deque<RenderPass> m_Passes{};
+		SparseSet<uint32, GraphImage> m_Images = SparseSet<uint32, GraphImage>(1024);
+		std::deque<SafePtr<IRenderPass>> m_Passes{};
 
 	};
 

@@ -31,14 +31,16 @@ namespace lum::rhi {
 	using ResourceSetHandle = BaseHandle<detail::ResourceSetTag, ResourceSetID>;
 	using ResourceLayoutHandle = BaseHandle<detail::ResourceLayoutTag, ResourceLayoutID>;
 
+	// Resource categories that may be declared at a shader binding.
 	enum class ResourceType : uint8 {
-		Sampler = 0U,
-		SampledImage,
-		StorageImage,
-		UniformBuffer,
-		StorageBuffer
+		Sampler = 0U,   // Sampler state used when reading an image.
+		SampledImage,   // Image exposed for shader sampling.
+		StorageImage,   // Image exposed for shader reads, writes or both.
+		UniformBuffer,  // Read-only buffer data exposed as uniforms.
+		StorageBuffer   // Buffer data exposed for shader reads or writes.
 	};
 
+	// One binding declaration in a resource layout.
 	struct ResourceSetBinding {
 
 		uint32 m_Binding{};
@@ -48,12 +50,14 @@ namespace lum::rhi {
 
 	};
 
+	// Binding declarations used to create a resource layout.
 	struct ResourceLayoutCreateInfo {
 
 		std::vector<ResourceSetBinding> m_Bindings{};
 
 	};
 
+	// Layout required to allocate a resource set.
 	struct ResourceSetCreateInfo {
 
 		ResourceLayoutHandle m_Layout{};

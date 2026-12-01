@@ -41,22 +41,22 @@ namespace lum::rhi {
 	*/
 	struct RenderDeviceCreateInfo {
 
-		/* @brief Instance extensions required during render device initialization. */
+		// Instance extensions required during render device initialization.
 		std::vector<const char*> m_InstanceExtensions{};
 
-		/* @brief Native window handle used for surface creation. */
+		// Native window handle used for surface creation.
 		void* m_NativeWindowHandle = nullptr;
 
-		/* @brief Enables validation layers and debug checks when supported. */
+		// Enables validation layers and debug checks when supported.
 		bool m_EnableValidation = false;
 
-		/* @brief Requirements used to select a compatible graphics adapter. */
+		// Requirements used to select a compatible graphics adapter.
 		AdapterRequirements	m_AdapterRequirements{};
 
-		/* @brief Provides the native rendering surface. REQUIRED */
+		// Provides the native rendering surface. REQUIRED
 		SafePtr<ISurfaceProvider> m_SurfaceProvider = nullptr;
 
-		/* @brief Event bus used for render device events. REQUIRED */
+		// Event bus used for render device events. REQUIRED
 		SafePtr<ev::EventBus> m_EventBus = nullptr;
 
 	};
@@ -79,16 +79,21 @@ namespace lum::rhi {
 		*/
 		virtual void Initialize( const RenderDeviceCreateInfo& info ) noexcept = 0;
 
-		/* @brief Releases all resources owned by the render device. */
+		// Releases all resources owned by the render device.
 		virtual void Finalize( ) noexcept = 0;
 		 
+		/* @brief Begins frame work and acquires a swapchain image when available.
+		* @return True when rendering can proceed for this frame.
+		*/
 		virtual bool BeginFrame( ) = 0;
+
+		// Finishes the current frame and presents its rendered image.
 		virtual void EndFrame( ) = 0;
 
-		/* @brief Returns swapchain image handle of current frame. */
+		// Returns swapchain image handle of current frame.
 		virtual ImageHandle GetCurrentSwapchainImage( ) const noexcept = 0;
 
-		/* @brief Returns swapchain's extent. */
+		// Returns swapchain's extent.
 		virtual Extent2D GetSwapchainExtent( ) const noexcept = 0;
 
 

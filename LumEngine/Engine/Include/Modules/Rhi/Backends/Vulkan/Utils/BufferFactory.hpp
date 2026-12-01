@@ -20,6 +20,7 @@ namespace lum::rhi::vk {
 
 	class VulkanAdapter;
 
+	// Creates Vulkan buffers and allocates compatible device memory for them.
 	class BufferFactory {
 	public:
 
