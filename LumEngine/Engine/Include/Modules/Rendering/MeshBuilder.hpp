@@ -20,7 +20,7 @@
 #include "Rendering/RenderingTypes.hpp"
 #include "Core/Utils/SafePtr.hpp"
 
-namespace lum {
+namespace lum::render {
 
 	struct MeshRenderResources {
 		rhi::BufferHandle m_VertexBuffer{};
@@ -46,7 +46,7 @@ namespace std {
 
 } // namespace std
 
-namespace lum {
+namespace lum::render {
 
 	class MeshBuilder {
 	public:

@@ -6,7 +6,8 @@
 
 namespace lum::editor {
 
-	void EditorCamera::Update(float64 deltaTime, Renderer& renderer) {
+	void EditorCamera::Update(float64 deltaTime, render::Renderer& renderer) {
+
 		const bool looking = input::KeyPressed(Key::MouseRight);
 		if (looking) {
 			const Vector2 mousePosition = input::GetMousePosition();
@@ -40,7 +41,7 @@ namespace lum::editor {
 		if (input::KeyPressed(Key::Space)) m_Position += worldUp * moveDistance;
 		if (input::KeyPressed(Key::LeftControl)) m_Position -= worldUp * moveDistance;
 
-		CameraData data{};
+		render::CameraData data{};
 		data.m_Position = m_Position;
 		data.m_Front = forward;
 		data.m_Right = right;

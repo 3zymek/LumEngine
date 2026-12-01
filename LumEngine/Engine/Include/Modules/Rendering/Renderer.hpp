@@ -15,6 +15,11 @@
 #include <vector>
 
 #include "Core/CoreDefines.hpp"
+#include "Rendering/DeferredBuffer.hpp"
+#include "Rendering/Passes/GeometryPass.hpp"
+#include "Rendering/Passes/ScreenPass.hpp"
+#include "Rendering/Passes/LightPass.hpp"
+#include "Rendering/RenderGraph.hpp"
 #include "Rendering/RenderingTypes.hpp"
 #include "Rhi/Interfaces/Core/RhiBuffer.hpp"
 #include "Rhi/Interfaces/Core/RhiCommandBuffer.hpp"
@@ -22,9 +27,6 @@
 #include "Rhi/Interfaces/Core/RhiPipeline.hpp"
 #include "Rhi/Interfaces/Core/RhiResourceSet.hpp"
 #include "Rhi/Interfaces/Core/RhiSampler.hpp"
-#include "Rendering/Passes/GeometryPass.hpp"
-#include "Rendering/Passes/LightPass.hpp"
-#include "Rendering/DeferredBuffer.hpp"
 #include "Rhi/RhiTypes.hpp"
 
 namespace lum {
@@ -33,59 +35,33 @@ namespace lum {
 		class EventBus;
 	} // namespace ev
 
-	class LUM_API Renderer {
-	public:
+	namespace render {
 
-		Renderer() = default;
+		class LUM_API Renderer {
+		public:
 
-		void Initialize(const RendererContext& ctx, ev::EventBus& bus);
-		const rhi::ImageHandle GetFrameTexture() const noexcept;
-		void SubmitInstance(const RenderInstance& instance) noexcept;
-		void SubmitCameraData(const CameraData& data) noexcept;
+			Renderer( ) = default;
 
-		void BeginFrame();
-		void EndFrame();
+			void Initialize( const RendererContext& ctx, ev::EventBus& bus );
+			const rhi::ImageHandle GetFrameTexture( ) const noexcept;
+			void SubmitInstance( const RenderInstance& instance ) noexcept;
+			void SubmitCameraData( const CameraData& data ) noexcept;
 
-	private:
+			void BeginFrame( );
+			void EndFrame( );
 
-		RendererContext m_Ctx{};
-		bool m_RefreshResources = false;
+		private:
 
-		DeferredBuffer m_DeferredBuffer{};
-		GeometryPass m_GeometryPass{};
-		LightPass m_LightPass{};
+			RendererContext m_Ctx{};
+			bool m_RefreshResources = false;
 
-		struct ScreenQuad {
+			DeferredBuffer m_DeferredBuffer{};
+			GeometryPass m_GeometryPass{};
+			LightPass m_LightPass{};
+			ScreenPass m_ScreenPass{};
 
-			rhi::ImageHandle m_FrameImage{};
-			rhi::SamplerHandle m_FrameSampler{};
+		};
 
-			rhi::PipelineHandle m_Pipeline{};
-			rhi::BufferHandle m_VertexBuffer{};
-			rhi::BufferHandle m_ElementBuffer{};
-
-			rhi::ResourceLayoutHandle m_ResourceLayout{};
-			rhi::ResourceSetHandle m_ResourceSet{};
-
-			static inline const std::vector<rhi::Vertex> s_Vertices = {
-				{ { -1.0f, -1.0f, 0.0f },{ 1.0f, 1.0f, 1.0f },{ 0.0f, 0.0f } },
-				{ { 1.0f, -1.0f, 0.0f },{ 1.0f, 1.0f, 1.0f },{ 1.0f, 0.0f } },
-				{ { 1.0f,  1.0f, 0.0f },{ 1.0f, 1.0f, 1.0f },{ 1.0f, 1.0f } },
-				{ { -1.0f,  1.0f, 0.0f },{ 1.0f, 1.0f, 1.0f },{ 0.0f, 1.0f } }
-			};
-
-			static inline const std::vector<uint32> s_Indices = {
-				0, 1, 2,
-				2, 3, 0
-			};
-
-		} m_ScreenQuad;
-
-		void create_screen_quad_primitives();
-		void setup_resources(rhi::CommandBuffer& cmdBuffer);
-		void update_resource_set();
-		void create_main_pipeline();
-
-	};
+	} // namespace render
 
 } // namespace lum

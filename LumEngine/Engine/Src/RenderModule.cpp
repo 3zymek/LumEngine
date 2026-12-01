@@ -25,7 +25,7 @@ namespace lum {
 
 	void RenderModule::Initialize(const RenderModuleCreateInfo& info) {
 
-		RendererContext ctx{};
+		render::RendererContext ctx{};
 		ctx.m_RenderDevice = info.m_RenderDevice;
 		ctx.m_EventBus = info.m_EventBus;
 

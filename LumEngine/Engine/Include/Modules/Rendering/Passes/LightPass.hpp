@@ -22,9 +22,12 @@
 #include "Rhi/Interfaces/Core/RhiSampler.hpp"
 
 namespace lum {
+    namespace rhi { class CommandBuffer; }
+} // namespace lum
+
+namespace lum::render {
 
     class DeferredBuffer;
-    namespace rhi { class CommandBuffer; }
 
     struct LUM_API DirectionalLight {
 
@@ -50,17 +53,16 @@ namespace lum {
     class LightPass {
     public:
 
-        void Initialize(RendererContext& ctx, DeferredBuffer& buffer);
+        void Initialize(RendererContext& ctx);
         void RefreshResources();
         void SubmitCameraData(const CameraData& data);
-        void DrawScene();
+        void Execute();
 
         void SetDirectionalLight(const DirectionalLight& light) noexcept;
 
     private:
 
         SafePtr<RendererContext> m_Ctx = nullptr;
-        SafePtr<DeferredBuffer> m_DeferredBuffer = nullptr;
 
         DirectionalLight m_DirLight{};
 

@@ -19,7 +19,7 @@
 #include "Rhi/Interfaces/Core/RhiBuffer.hpp"
 #include "Rhi/Interfaces/Core/RhiDevice.hpp"
 
-namespace lum {
+namespace lum::render {
 
 	void MeshBuilder::Initialize( SafePtr<RendererContext> ctx ) {
 

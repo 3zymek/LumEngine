@@ -27,13 +27,14 @@ namespace lum::render {
 
 	using GraphID = uint32;
 
-	struct GraphResource {
-		GraphID m_Id = 0;
-	};
-
 	enum class ResourceAccess : bitfield {
 		Read = 0U,
 		Write
+	};
+
+	struct GraphResource {
+		GraphID m_Id = 0;
+		ResourceAccess m_Access{};
 	};
 
 	struct GraphImage : public GraphResource {
@@ -61,12 +62,17 @@ namespace lum::render {
 
 		void Execute() {
 			for (auto& pass : m_Passes) {
-				//LUM_LOG_INFO("Executing pass: {}", pass().m_Name);
+				
+				//pass( ).Execute( );
 
 			}
 		}
 
 	private:
+
+		void generate_barrier( IRenderPass& pass ) {
+
+		}
 
 		SparseSet<uint32, GraphImage> m_Images = SparseSet<uint32, GraphImage>(1024);
 		std::deque<SafePtr<IRenderPass>> m_Passes{};

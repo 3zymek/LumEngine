@@ -30,16 +30,14 @@
 #include "Rhi/Interfaces/Core/RhiDevice.hpp"
 #include "Rhi/Interfaces/Core/RhiPipeline.hpp"
 
-namespace lum {
+namespace lum::render {
 
-	void GeometryPass::Initialize( RendererContext& ctx, DeferredBuffer& deferredBuffer ) {
+	void GeometryPass::Initialize( RendererContext& ctx ) {
 
 		ctx.Assert( );
 		m_Ctx = ctx;
 
 		m_MeshBuilder.Initialize( m_Ctx );
-
-		m_DeferredBuffer = deferredBuffer;
 
 		{ // Material buffer
 			rhi::BufferCreateInfo info{};
@@ -193,7 +191,7 @@ namespace lum {
 
 	}
 
-	void GeometryPass::DrawScene( ) {
+	void GeometryPass::Execute( ) {
 
 		rhi::CommandBuffer cmdBuffer{};
 
@@ -201,19 +199,19 @@ namespace lum {
 		send_materials( cmdBuffer );
 
 		rhi::RenderingAttachment colorAttachment{};
-		colorAttachment.m_Image = m_DeferredBuffer( ).GetAttachment( DeferredAttachment::Albedo );
+		colorAttachment.m_Image = m_Ctx().m_DeferredBuffer( ).GetAttachment( DeferredAttachment::Albedo );
 		colorAttachment.m_StoreOp = rhi::StoreOp::Store;
 		colorAttachment.m_LoadOp = rhi::LoadOp::Clear;
 		colorAttachment.m_ClearValue = colorAttachment.m_ClearValue.Color( { 0.0f, 0.0f, 0.0f, 0.0f } );
 
 		rhi::RenderingAttachment depthAttachment{};
-		depthAttachment.m_Image = m_DeferredBuffer( ).GetAttachment( DeferredAttachment::Depth );
+		depthAttachment.m_Image = m_Ctx( ).m_DeferredBuffer( ).GetAttachment( DeferredAttachment::Depth );
 		depthAttachment.m_StoreOp = rhi::StoreOp::Store;
 		depthAttachment.m_LoadOp = rhi::LoadOp::Clear;
 		depthAttachment.m_ClearValue = rhi::RenderingAttachment::ClearValue::DepthStencil( 1.0f, 0 );
 
 		rhi::RenderingAttachment normalAttachment{};
-		normalAttachment.m_Image = m_DeferredBuffer( ).GetAttachment( DeferredAttachment::Normal );
+		normalAttachment.m_Image = m_Ctx( ).m_DeferredBuffer( ).GetAttachment( DeferredAttachment::Normal );
 		normalAttachment.m_StoreOp = rhi::StoreOp::Store;
 		normalAttachment.m_LoadOp = rhi::LoadOp::Clear;
 		normalAttachment.m_ClearValue = rhi::RenderingAttachment::ClearValue::Color( { 0.0f, 0.0f, 0.0f, 0.0f } );

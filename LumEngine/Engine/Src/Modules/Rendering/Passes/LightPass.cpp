@@ -24,14 +24,12 @@
 #include "Rendering/DeferredBuffer.hpp"
 #include "Rendering/VertexLayoutConfig.hpp"
 
-namespace lum {
+namespace lum::render {
 
-	void LightPass::Initialize(RendererContext& ctx, DeferredBuffer& buffer) {
+	void LightPass::Initialize(RendererContext& ctx) {
 
 		ctx.Assert();
 		m_Ctx = ctx;
-
-		m_DeferredBuffer = buffer;
 
 		{ // Resource layout
 
@@ -164,7 +162,7 @@ namespace lum {
 		m_Ctx().m_RenderDevice().SendCommandBuffer(cmdBuffer);
 	}
 
-	void LightPass::DrawScene() {
+	void LightPass::Execute() {
 
 		rhi::CommandBuffer cmdBuffer{};
 
@@ -182,14 +180,14 @@ namespace lum {
 
 		for (const auto attachment : { DeferredAttachment::Albedo, DeferredAttachment::Depth, DeferredAttachment::Normal }) {
 			rhi::cmd::TransitionImage sampled{};
-			sampled.m_Image = m_DeferredBuffer().GetAttachment(attachment);
+			sampled.m_Image = m_Ctx( ).m_DeferredBuffer().GetAttachment(attachment);
 			sampled.m_NewUse = rhi::ImageUse::Sampled;
 			sampled.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
 			cmdBuffer.Push(sampled);
 		}
 
 		rhi::RenderingAttachment litAttachment{};
-		litAttachment.m_Image = m_DeferredBuffer().GetAttachment(DeferredAttachment::Lit);
+		litAttachment.m_Image = m_Ctx( ).m_DeferredBuffer().GetAttachment(DeferredAttachment::Lit);
 		litAttachment.m_StoreOp = rhi::StoreOp::Store;
 		litAttachment.m_LoadOp = rhi::LoadOp::Clear;
 		litAttachment.m_ClearValue = litAttachment.m_ClearValue.Color({ 0.0f, 0.0f, 0.0f, 0.0f });
@@ -200,7 +198,7 @@ namespace lum {
 		beginRendering.m_RenderArea = m_Ctx().m_RenderDevice().GetSwapchainExtent();
 
 		rhi::cmd::TransitionImage litAsAttachment{};
-		litAsAttachment.m_Image = m_DeferredBuffer().GetAttachment(DeferredAttachment::Lit);
+		litAsAttachment.m_Image = m_Ctx( ).m_DeferredBuffer().GetAttachment(DeferredAttachment::Lit);
 		litAsAttachment.m_NewUse = rhi::ImageUse::ColorAttachment;
 		cmdBuffer.Push(litAsAttachment);
 
@@ -253,7 +251,7 @@ namespace lum {
 		auto addUpdateInfo = [&](DeferredAttachment attachment, uint32 binding) {
 			rhi::UpdateImageInfo image{};
 			image.m_ArrayIndex = 0;
-			image.m_ImageHandle = m_DeferredBuffer().GetAttachment(attachment);
+			image.m_ImageHandle = m_Ctx( ).m_DeferredBuffer().GetAttachment(attachment);
 			image.m_Binding = binding;
 			update.m_ImageInfos.PushBack(image);
 			};

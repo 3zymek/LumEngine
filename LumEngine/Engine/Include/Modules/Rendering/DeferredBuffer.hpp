@@ -17,7 +17,7 @@
 #include "Rhi/Interfaces/Core/RhiImage.hpp"
 #include "Rendering/RenderingTypes.hpp"
 
-namespace lum {
+namespace lum::render {
 
 	enum class DeferredAttachment {
 		Albedo,
@@ -44,6 +44,5 @@ namespace lum {
 		void create_assets();
 
 	};
-
 
 } // namespace lum

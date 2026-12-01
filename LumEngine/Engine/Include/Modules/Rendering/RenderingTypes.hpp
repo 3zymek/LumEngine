@@ -33,35 +33,44 @@ namespace lum {
 		class EventBus;
 	} // namespace ev
 
-	class RendererContext {
-	public:
+	namespace render {
 
-		SafePtr<rhi::IRenderDevice> m_RenderDevice = nullptr;
-		SafePtr<ev::EventBus> m_EventBus = nullptr;
+		class DeferredBuffer;
 
-		void Assert() const {
-			LUM_ASSERT(m_RenderDevice, "RendererContext: IRenderDevice is nullptr");
-		}
+		class RendererContext {
+		public:
 
-	};
+			SafePtr<rhi::IRenderDevice> m_RenderDevice = nullptr;
+			SafePtr<DeferredBuffer> m_DeferredBuffer = nullptr;
+			SafePtr<ev::EventBus> m_EventBus = nullptr;
 
-	struct CameraData {
+			void Assert( ) const {
+				LUM_ASSERT( m_RenderDevice, "RendererContext: IRenderDevice is nullptr" );
+				LUM_ASSERT( m_EventBus, "RendererContext: EventBus is nullptr" );
+				LUM_ASSERT( m_DeferredBuffer, "RendererContext: DeferredBuffer is nullptr" );
+			}
 
-		Vector3 m_Position{};
-		Vector3 m_Front{};
-		Vector3 m_Up{};
-		Vector3 m_Right{};
-		float32 m_Fov = 60.0f; // In degrees
+		};
 
-	};
+		struct CameraData {
 
-	struct LUM_API RenderInstance {
+			Vector3 m_Position{};
+			Vector3 m_Front{};
+			Vector3 m_Up{};
+			Vector3 m_Right{};
+			float32 m_Fov = 60.0f; // In degrees
 
-		SafePtr<CTransform> m_Transform = nullptr;
-		SafePtr<CStaticMesh> m_StaticMesh = nullptr;
-		SafePtr<CMaterialInstance> m_Material = nullptr;
+		};
 
-	};
+		struct LUM_API RenderInstance {
+
+			SafePtr<CTransform> m_Transform = nullptr;
+			SafePtr<CStaticMesh> m_StaticMesh = nullptr;
+			SafePtr<CMaterialInstance> m_Material = nullptr;
+
+		};
+
+	} // namespace render
 
 
 } // namespace lum

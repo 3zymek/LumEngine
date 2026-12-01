@@ -4,7 +4,7 @@
 #include "Core/Math/Vec2.hpp"
 #include "Core/Math/Vec3.hpp"
 
-namespace lum {
+namespace lum::render {
 	class Renderer;
 }
 
@@ -13,7 +13,7 @@ namespace lum::editor {
 	class EditorCamera {
 	public:
 		// Hold the right mouse button to look around and use WASD to move.
-		void Update(float64 deltaTime, Renderer& renderer);
+		void Update(float64 deltaTime, render::Renderer& renderer);
 
 		void SetAspectRatio(float32 ratio) noexcept { m_AspectRatio = ratio; }
 

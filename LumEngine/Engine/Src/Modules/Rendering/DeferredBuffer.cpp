@@ -20,7 +20,7 @@
 #include "Rhi/Interfaces/Core/RhiDevice.hpp"
 #include "Core/CoreTypes.hpp"
 
-namespace lum {
+namespace lum::render {
 
 	void DeferredBuffer::Initialize( rhi::IRenderDevice& device ) {
 		m_RenderDevice = device;

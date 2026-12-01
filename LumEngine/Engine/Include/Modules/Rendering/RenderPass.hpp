@@ -20,7 +20,7 @@ namespace lum::render {
 	class RenderPassBuilder {
 	public:
 
-		void RegisterImage(GraphImage image, Flags<ResourceAccess> access);
+		void RegisterImage(const rhi::ImageCreateInfo& info, Flags<ResourceAccess> access);
 
 	private:
 
@@ -33,8 +33,13 @@ namespace lum::render {
 
 		virtual ~IRenderPass() {};
 
-		virtual void Setup(RenderPassBuilder& builder) = 0;
+		virtual void Setup(const String& name, RenderPassBuilder& builder) = 0;
+		virtual void RefreshResources( ) = 0;
 		virtual void Execute() = 0;
+
+	protected:
+
+		String m_Name{};
 
 	};
 

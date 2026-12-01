@@ -35,6 +35,10 @@ namespace lum {
 		class CommandBuffer;
 	} // namespace rhi
 
+} // namespace lum
+
+namespace lum::render {
+
 	struct alignas(16) MaterialGPU {
 
 		Vector4 m_BaseColor = Vector4( 1.0f );
@@ -63,19 +67,19 @@ namespace lum {
 
 		GeometryPass( ) = default;
 
-		void Initialize( RendererContext& ctx, DeferredBuffer& deferredBuffer );
+		void Initialize( RendererContext& ctx );
 		void SubmitInstance( const RenderInstance& instance );
 		void SubmitCameraData( const CameraData& data );
-		void DrawScene( );
+		void Execute( );
 
 	private:
+
+		SafePtr<RendererContext> m_Ctx = nullptr;
 
 		CameraGPU m_PendingCamera{};
 		std::array<MaterialGPU, limits::k_MaxDrawCallsPerFrame + 1> m_MaterialData{};
 		std::array<DrawPushConstants, limits::k_MaxDrawCallsPerFrame> m_DrawPushConstants{};
 		std::unordered_map<const CMaterialInstance*, uint32> m_MaterialIndices{};
-		SafePtr<DeferredBuffer> m_DeferredBuffer = nullptr;
-		SafePtr<RendererContext> m_Ctx = nullptr;
 		MeshBuilder m_MeshBuilder{};
 
 		constexpr inline static usize s_TempSize = 64;
@@ -96,4 +100,4 @@ namespace lum {
 
 	};
 
-} // namespace lum
+} // namespace lum::render
