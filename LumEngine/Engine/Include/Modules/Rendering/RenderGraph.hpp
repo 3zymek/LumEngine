@@ -24,6 +24,9 @@
 namespace lum::render {
 
 	class IRenderPass;
+	class RenderPassBuilder;
+	class RendererContext;
+
 
 	using GraphID = uint32;
 
@@ -42,41 +45,25 @@ namespace lum::render {
 		rhi::ImageHandle m_Image{};
 	};
 
-	struct GraphBuffer : public GraphResource {
-		rhi::BufferHandle m_Buffer{};
-	};
-
 	class RenderGraph {
 	public:
 
-		GraphImage RegisterImage(rhi::ImageHandle image) {
-
-			auto id = UniqueID<GraphImage, GraphID>::Get();
-
-			GraphImage graphImg{};
-			graphImg.m_Image = image;
-			graphImg.m_Id = id;
-
-			m_Images.Append(graphImg, id);
-
-		}
-
-		void Execute() {
-			for (auto& pass : m_Passes) {
-				
-				//pass( ).Execute( );
-
-			}
-		}
+		void RegisterPass( RenderPassBuilder& builder, IRenderPass& pass ) noexcept;
+		void Execute( );
 
 	private:
 
-		void generate_barrier( IRenderPass& pass ) {
+		struct GraphPass {
 
-		}
+			SafePtr<IRenderPass> m_Pass{};
+			std::vector<GraphImage> m_Images{};
+		};
 
-		SparseSet<uint32, GraphImage> m_Images = SparseSet<uint32, GraphImage>(1024);
-		std::deque<SafePtr<IRenderPass>> m_Passes{};
+		SparseSet<uint32, GraphImage> m_Images = SparseSet<uint32, GraphImage>( 1024 );
+		std::deque<GraphPass> m_Passes{};
+		SafePtr<RendererContext> m_Ctx = nullptr;
+
+		void generate_barrier( IRenderPass& pass );
 
 	};
 

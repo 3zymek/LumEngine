@@ -59,7 +59,76 @@ namespace lum::render {
 
 	void DeferredBuffer::create_assets() {
 
-		auto extent = m_RenderDevice().GetSwapchainExtent();
+		auto extent = m_RenderDevice( ).GetSwapchainExtent( );
+
+		{ // Albedo attachment
+			m_RenderDevice( ).DestroyImage( m_AlbedoAttachment );
+
+			rhi::ImageCreateInfo info{};
+			info.m_ArrayLayers = 1;
+			info.m_MipmapLevels = 1;
+			info.m_Extent = { extent.m_Width, extent.m_Height, 1 };
+			info.m_Dimension = rhi::ImageDimension::Image2D;
+			info.m_Format = rhi::ImageFormat::RGBA16_FLOAT;
+			info.m_SampleCount = rhi::SampleCount::Sample1;
+			info.m_ViewType = rhi::ImageViewType::Default;
+			info.m_UsageFlags = rhi::ImageUsageFlag::ColorAttachment | rhi::ImageUsageFlag::ShaderSampled;
+
+			m_AlbedoAttachment = m_RenderDevice( ).CreateImage( info );
+			LUM_ASSERT( m_AlbedoAttachment, "Invalid albedo attachment in DeferredBuffer" );
+		}
+
+		{ // Depth attachment
+			m_RenderDevice( ).DestroyImage( m_DepthAttachment );
+
+			rhi::ImageCreateInfo info{};
+			info.m_ArrayLayers = 1;
+			info.m_MipmapLevels = 1;
+			info.m_Extent = { extent.m_Width, extent.m_Height, 1 };
+			info.m_Dimension = rhi::ImageDimension::Image2D;
+			info.m_Format = rhi::ImageFormat::D32_FLOAT;
+			info.m_SampleCount = rhi::SampleCount::Sample1;
+			info.m_ViewType = rhi::ImageViewType::Default;
+			info.m_UsageFlags = rhi::ImageUsageFlag::DepthStencilAttachment | rhi::ImageUsageFlag::ShaderSampled;
+
+			m_DepthAttachment = m_RenderDevice( ).CreateImage( info );
+			LUM_ASSERT( m_DepthAttachment, "Invalid depth attachment in DeferredBuffer" );
+		}
+
+		{ // Lit attachment
+			m_RenderDevice( ).DestroyImage( m_LitAttachment );
+
+			rhi::ImageCreateInfo info{};
+			info.m_ArrayLayers = 1;
+			info.m_MipmapLevels = 1;
+			info.m_Extent = { extent.m_Width, extent.m_Height, 1 };
+			info.m_Dimension = rhi::ImageDimension::Image2D;
+			info.m_Format = rhi::ImageFormat::RGBA16_FLOAT;
+			info.m_SampleCount = rhi::SampleCount::Sample1;
+			info.m_ViewType = rhi::ImageViewType::Default;
+			info.m_UsageFlags = rhi::ImageUsageFlag::ColorAttachment | rhi::ImageUsageFlag::ShaderSampled;
+
+			m_LitAttachment = m_RenderDevice( ).CreateImage( info );
+			LUM_ASSERT( m_LitAttachment, "Invalid lit attachment in DeferredBuffer" );
+		}
+		{ // Normal attachment
+			m_RenderDevice( ).DestroyImage( m_NormalAttachment );
+
+			rhi::ImageCreateInfo info{};
+			info.m_ArrayLayers = 1;
+			info.m_MipmapLevels = 1;
+			info.m_Extent = { extent.m_Width, extent.m_Height, 1 };
+			info.m_Dimension = rhi::ImageDimension::Image2D;
+			info.m_Format = rhi::ImageFormat::RGBA16_FLOAT;
+			info.m_SampleCount = rhi::SampleCount::Sample1;
+			info.m_ViewType = rhi::ImageViewType::Default;
+			info.m_UsageFlags = rhi::ImageUsageFlag::ColorAttachment | rhi::ImageUsageFlag::ShaderSampled;
+
+			m_NormalAttachment = m_RenderDevice( ).CreateImage( info );
+			LUM_ASSERT( m_NormalAttachment, "Invalid normal attachment in DeferredBuffer" );
+
+
+		}
 
 
 	}

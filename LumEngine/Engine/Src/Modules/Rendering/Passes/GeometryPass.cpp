@@ -32,6 +32,237 @@
 
 namespace lum::render {
 
+	void NGeometryPass::Setup( const RenderPassSetupInfo& info, RenderPassBuilder& builder ) {
+
+		m_Ctx = info.m_RenderContext;
+		builder.SetPassName( "Geometry" );
+
+		auto extent = m_Ctx( ).m_RenderDevice( ).GetSwapchainExtent( );
+
+		{ // Albedo attachment
+
+			rhi::ImageCreateInfo info{};
+			info.m_ArrayLayers = 1;
+			info.m_MipmapLevels = 1;
+			info.m_Extent = { extent.m_Width, extent.m_Height, 1 };
+			info.m_Dimension = rhi::ImageDimension::Image2D;
+			info.m_Format = rhi::ImageFormat::RGBA16_FLOAT;
+			info.m_SampleCount = rhi::SampleCount::Sample1;
+			info.m_ViewType = rhi::ImageViewType::Default;
+			info.m_UsageFlags = rhi::ImageUsageFlag::ColorAttachment | rhi::ImageUsageFlag::ShaderSampled;
+
+			m_Outputs.m_Albedo = builder.CreateImage( info, ResourceAccess::Write );
+
+		}
+
+		{ // Depth attachment
+
+			rhi::ImageCreateInfo info{};
+			info.m_ArrayLayers = 1;
+			info.m_MipmapLevels = 1;
+			info.m_Extent = { extent.m_Width, extent.m_Height, 1 };
+			info.m_Dimension = rhi::ImageDimension::Image2D;
+			info.m_Format = rhi::ImageFormat::D32_FLOAT;
+			info.m_SampleCount = rhi::SampleCount::Sample1;
+			info.m_ViewType = rhi::ImageViewType::Default;
+			info.m_UsageFlags = rhi::ImageUsageFlag::DepthStencilAttachment | rhi::ImageUsageFlag::ShaderSampled;
+
+			m_Outputs.m_Depth = builder.CreateImage( info, ResourceAccess::Write );
+
+		}
+
+		{ // Normal attachment
+
+			rhi::ImageCreateInfo info{};
+			info.m_ArrayLayers = 1;
+			info.m_MipmapLevels = 1;
+			info.m_Extent = { extent.m_Width, extent.m_Height, 1 };
+			info.m_Dimension = rhi::ImageDimension::Image2D;
+			info.m_Format = rhi::ImageFormat::RGBA16_FLOAT;
+			info.m_SampleCount = rhi::SampleCount::Sample1;
+			info.m_ViewType = rhi::ImageViewType::Default;
+			info.m_UsageFlags = rhi::ImageUsageFlag::ColorAttachment | rhi::ImageUsageFlag::ShaderSampled;
+
+			m_Outputs.m_Normal = builder.CreateImage( info, ResourceAccess::Write );
+
+		}
+
+	}
+
+	void NGeometryPass::Execute( ) {
+
+		rhi::CommandBuffer cmdBuffer{};
+
+		send_camera( cmdBuffer );
+		send_materials( cmdBuffer );
+
+		rhi::RenderingAttachment colorAttachment{};
+		colorAttachment.m_Image = m_Ctx( ).m_DeferredBuffer( ).GetAttachment( DeferredAttachment::Albedo );
+		colorAttachment.m_StoreOp = rhi::StoreOp::Store;
+		colorAttachment.m_LoadOp = rhi::LoadOp::Clear;
+		colorAttachment.m_ClearValue = colorAttachment.m_ClearValue.Color( { 0.0f, 0.0f, 0.0f, 0.0f } );
+
+		rhi::RenderingAttachment depthAttachment{};
+		depthAttachment.m_Image = m_Ctx( ).m_DeferredBuffer( ).GetAttachment( DeferredAttachment::Depth );
+		depthAttachment.m_StoreOp = rhi::StoreOp::Store;
+		depthAttachment.m_LoadOp = rhi::LoadOp::Clear;
+		depthAttachment.m_ClearValue = rhi::RenderingAttachment::ClearValue::DepthStencil( 1.0f, 0 );
+
+		rhi::RenderingAttachment normalAttachment{};
+		normalAttachment.m_Image = m_Ctx( ).m_DeferredBuffer( ).GetAttachment( DeferredAttachment::Normal );
+		normalAttachment.m_StoreOp = rhi::StoreOp::Store;
+		normalAttachment.m_LoadOp = rhi::LoadOp::Clear;
+		normalAttachment.m_ClearValue = rhi::RenderingAttachment::ClearValue::Color( { 0.0f, 0.0f, 0.0f, 0.0f } );
+
+		rhi::cmd::BeginRendering beginRendering{};
+		beginRendering.m_LayerCount = 1;
+		beginRendering.m_ColorAttachments.PushBack( colorAttachment );
+		beginRendering.m_ColorAttachments.PushBack( normalAttachment );
+		beginRendering.m_DepthAttachment = depthAttachment;
+		beginRendering.m_RenderArea = m_Ctx( ).m_RenderDevice( ).GetSwapchainExtent( );
+
+		rhi::cmd::TransitionImage albedoAsAttachment{};
+		albedoAsAttachment.m_Image = colorAttachment.m_Image;
+		albedoAsAttachment.m_NewUse = rhi::ImageUse::ColorAttachment;
+		cmdBuffer.Push( albedoAsAttachment );
+
+		rhi::cmd::TransitionImage depthAsAttachment{};
+		depthAsAttachment.m_Image = depthAttachment.m_Image;
+		depthAsAttachment.m_NewUse = rhi::ImageUse::DepthStencilAttachment;
+		cmdBuffer.Push( depthAsAttachment );
+
+		rhi::cmd::TransitionImage normalAsAttachment{};
+		normalAsAttachment.m_Image = normalAttachment.m_Image;
+		normalAsAttachment.m_NewUse = rhi::ImageUse::ColorAttachment;
+		cmdBuffer.Push( normalAsAttachment );
+
+		cmdBuffer.Push( beginRendering );
+
+		rhi::cmd::BindGraphicsPipeline bindPip{
+			.m_Handle = m_GeometryPipeline
+		};
+		cmdBuffer.Push( bindPip );
+
+		cmdBuffer.Push( rhi::cmd::SetScissors{} );
+		cmdBuffer.Push( rhi::cmd::SetViewport{} );
+
+		uint32 drawIndex = 0;
+		for (auto& instance : m_PendingInstances) {
+			draw_instance( instance, drawIndex++, cmdBuffer );
+		}
+		m_PendingInstances.Clear( );
+
+		cmdBuffer.Push( rhi::cmd::EndRendering{} );
+
+		m_Ctx( ).m_RenderDevice( ).SendCommandBuffer( cmdBuffer );
+
+	}
+
+	void NGeometryPass::draw_instance( const RenderInstance& instance, uint32 drawIndex, rhi::CommandBuffer& cmdBuffer ) noexcept {
+
+		rhi::cmd::BindResourceSet bindSet{ .m_SetHandle = m_ResourceSet };
+		cmdBuffer.Push( bindSet );
+
+		auto& pushData = m_DrawPushConstants[ drawIndex ];
+		pushData.m_Model = instance.m_Transform( ).m_WorldMatrix;
+		pushData.m_MaterialIndex = 0;
+		if (instance.m_Material) {
+			auto it = m_MaterialIndices.find( &instance.m_Material( ) );
+			if (it != m_MaterialIndices.end( ))
+				pushData.m_MaterialIndex = it->second;
+		}
+		rhi::cmd::PushConstants modelConstant{
+			.m_Data = &pushData,
+			.m_Size = sizeof( DrawPushConstants ),
+			.m_Offset = 0,
+			.m_ShaderStageFlags = rhi::ShaderStageFlag::Vertex | rhi::ShaderStageFlag::Fragment
+		};
+
+		cmdBuffer.Push( modelConstant );
+
+		draw_mesh( instance, cmdBuffer );
+
+	}
+
+	void NGeometryPass::draw_mesh( const RenderInstance& instance, rhi::CommandBuffer& cmdBuffer ) noexcept {
+
+		const auto& renderResources = m_MeshBuilder.GetOrCreateMeshRenderResources( instance.m_StaticMesh( ).m_ResourceHandle );
+
+		rhi::cmd::BindVertexBuffers bindVertexBuffers{};
+		bindVertexBuffers.m_BufferHandles.PushBack( renderResources.m_VertexBuffer );
+		bindVertexBuffers.m_FirstBinding = 0;
+		cmdBuffer.Push( bindVertexBuffers );
+
+		rhi::cmd::BindElementBuffer bindElementBuffer{};
+		bindElementBuffer.m_BufferHandle = renderResources.m_ElementBuffer;
+		bindElementBuffer.m_StartingOffset = 0;
+		cmdBuffer.Push( bindElementBuffer );
+
+		rhi::cmd::DrawIndexed drawIndexed{};
+		drawIndexed.m_FirstIndex = 0;
+		drawIndexed.m_FirstInstance = 0;
+		drawIndexed.m_IndexCount = renderResources.m_IndicesCount;
+		drawIndexed.m_InstanceCount = 1;
+		drawIndexed.m_VertexOffset = 0;
+		cmdBuffer.Push( drawIndexed );
+
+	}
+
+	void NGeometryPass::send_materials( rhi::CommandBuffer& cmdBuffer ) noexcept {
+
+		m_MaterialIndices.clear( );
+		m_MaterialData[ 0 ] = MaterialGPU{};
+		uint32 nextMaterialIndex = 1;
+		for (auto& instance : m_PendingInstances) {
+			if (!instance.m_Material)
+				continue;
+			const CMaterialInstance* material = instance.m_Material.Ptr( );
+			if (m_MaterialIndices.contains( material ))
+				continue;
+			if (nextMaterialIndex >= m_MaterialData.size( )) {
+				LUM_LOG_WARN( "GeometryPass: Material capacity reached; using default material for additional instances." );
+				continue;
+			}
+			m_MaterialIndices.emplace( material, nextMaterialIndex );
+			auto& gpuMaterial = m_MaterialData[ nextMaterialIndex++ ];
+			gpuMaterial.m_BaseColor = Vector4( material->m_BaseColor.m_X, material->m_BaseColor.m_Y, material->m_BaseColor.m_Z, 1.0f );
+			gpuMaterial.m_Roughness = material->m_Roughness;
+			gpuMaterial.m_Metalness = material->m_Metalness;
+		}
+
+		rhi::cmd::UpdateBuffer updateMaterials{};
+		updateMaterials.m_Buffer = m_MaterialUbo;
+		updateMaterials.m_DataSize = sizeof( m_MaterialData );
+		updateMaterials.m_NewData = m_MaterialData.data( );
+		cmdBuffer.Push( updateMaterials );
+
+	}
+	void NGeometryPass::send_camera( rhi::CommandBuffer& cmdBuffer ) noexcept {
+
+		rhi::cmd::UpdateBuffer updateBuffer{};
+		updateBuffer.m_Buffer = m_CameraUbo;
+		updateBuffer.m_DataSize = sizeof( CameraGPU );
+		updateBuffer.m_NewData = &m_PendingCamera;
+		updateBuffer.m_Offset = 0;
+		cmdBuffer.Push( updateBuffer );
+
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 	void GeometryPass::Initialize( RendererContext& ctx ) {
 
 		ctx.Assert( );

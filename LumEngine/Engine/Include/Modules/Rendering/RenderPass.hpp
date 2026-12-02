@@ -22,16 +22,19 @@ namespace lum::render {
 	class RenderPassBuilder {
 	public:
 
-		GraphImage CreateImage(const rhi::ImageCreateInfo& info, ResourceAccessFlags access);
+		GraphImage CreateImage( const rhi::ImageCreateInfo& info, ResourceAccessFlags access );
+		void SetPassName( const String& name );
 
 	private:
 
+		friend class RenderGraph;
 
+		std::vector<std::pair<GraphImage, rhi::ImageCreateInfo>> m_RegisteredImages{};
+		String m_Name{};
 
 	};
 
 	struct RenderPassSetupInfo {
-		String m_Name{};
 		SafePtr<render::RendererContext> m_RenderContext = nullptr;
 	};
 
@@ -49,5 +52,8 @@ namespace lum::render {
 		String m_Name{};
 
 	};
+
+#	define LUM_DEFAULT_SETUP_IRENDER_PASS( info ) \
+		m_Name = info.m_Name
 
 } // namespace lum::render

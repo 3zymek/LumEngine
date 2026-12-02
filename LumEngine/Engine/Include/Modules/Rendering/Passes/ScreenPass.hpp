@@ -19,9 +19,37 @@
 #include "Rhi/Interfaces/Core/RhiSampler.hpp"
 #include "Core/Utils/SafePtr.hpp"
 
+#include "Rendering/RenderGraph.hpp"
+#include "Rendering/RenderPass.hpp"
+
 namespace lum::render {
 
 	class RendererContext;
+
+
+	class NScreenPass : public IRenderPass {
+	public:
+
+		void Setup( const RenderPassSetupInfo& info, RenderPassBuilder& builder ) override;
+		void Execute( ) override;
+
+		/* TODO:
+		1. Finish ScreenPass as Interface derived
+		2. Chain it with GeometryPass in renderer using RenderGraph
+		3. Try to make it fast and work
+		*/
+
+
+	private:
+
+
+	};
+
+
+
+
+
+
 
 	class ScreenPass {
 	public:

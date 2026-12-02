@@ -23,8 +23,20 @@ namespace lum::render {
 
 	GraphImage RenderPassBuilder::CreateImage(const rhi::ImageCreateInfo& info, Flags<ResourceAccess> access) {
 
+		auto id = UniqueID<GraphID>::Get( );
 
+		GraphImage image{};
+		image.m_Access = access;
+		image.m_Id = id;
 
+		m_RegisteredImages.push_back( { image, info } );
+
+		return image;
+
+	}
+
+	void RenderPassBuilder::SetPassName( const String& name ) {
+		m_Name = name;
 	}
 
 } // namespace lum::render

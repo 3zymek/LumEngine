@@ -17,8 +17,8 @@
 #include "Rendering/RenderingTypes.hpp"
 #include "Core/Utils/SafePtr.hpp"
 #include "Rhi/Interfaces/Core/RhiResourceSet.hpp"
-#include "Rhi/Interfaces/Core/RhiPipeline.hpp"
 #include "Rhi/Interfaces/Core/RhiBuffer.hpp"
+#include "Rhi/Interfaces/Core/RhiPipeline.hpp"
 #include "Rhi/Interfaces/Core/RhiSampler.hpp"
 
 namespace lum {
@@ -26,6 +26,26 @@ namespace lum {
 } // namespace lum
 
 namespace lum::render {
+
+    /*
+    class NLightPass : public IRenderPass {
+    public:
+
+
+    private:
+
+
+    };
+    */
+
+
+
+
+
+
+
+
+
 
     class DeferredBuffer;
 
