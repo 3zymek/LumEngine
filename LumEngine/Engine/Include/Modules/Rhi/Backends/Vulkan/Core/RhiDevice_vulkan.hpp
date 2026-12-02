@@ -65,38 +65,44 @@ namespace lum::rhi::vk {
 	public:
 
 		// Creates the Vulkan instance, selects an adapter and initializes device resources.
-		void Initialize( const RenderDeviceCreateInfo& info ) noexcept override;
+		void Initialize(const RenderDeviceCreateInfo& info) noexcept override;
+
 		// Releases resources owned by the Vulkan render device.
-		void Finalize( ) noexcept override;
+		void Finalize() noexcept override;
+
 		// Returns the handle for the swapchain image acquired for the current frame.
-		ImageHandle GetCurrentSwapchainImage( ) const noexcept override;
+		ImageHandle GetCurrentSwapchainImage() const noexcept override;
+
 		// Returns the current swapchain dimensions in pixels.
-		Extent2D GetSwapchainExtent( ) const noexcept override;
+		Extent2D GetSwapchainExtent() const noexcept override;
 
 		// Acquires a swapchain image and prepares synchronization for frame recording.
-		bool BeginFrame( ) override;
+		bool BeginFrame() override;
 		// Submits pending work and presents the acquired swapchain image.
-		void EndFrame( ) override;
+		void EndFrame() override;
 
-		BufferHandle CreateBuffer( const BufferCreateInfo& info ) noexcept override;
-		void DestroyBuffer( BufferHandle& handle ) noexcept override;
+		BufferHandle CreateBuffer(const BufferCreateInfo& info) noexcept override;
+		void DestroyBuffer(BufferHandle& handle) noexcept override;
 
-		PipelineHandle CreatePipeline( const PipelineCreateInfo& info ) noexcept override;
-		void DestroyPipeline( PipelineHandle& handle ) noexcept override;
+		PipelineHandle CreatePipeline(const PipelineCreateInfo& info) noexcept override;
+		void DestroyPipeline(PipelineHandle& handle) noexcept override;
 
-		ImageHandle CreateImage( const ImageCreateInfo& info ) noexcept override;
-		void DestroyImage( ImageHandle& handle ) noexcept override;
+		ImageHandle CreateImage(const ImageCreateInfo& info) noexcept override;
+		void DestroyImage(ImageHandle& handle) noexcept override;
 
-		SamplerHandle CreateSampler( const SamplerCreateInfo& info ) noexcept override;
-		void DestroySampler( SamplerHandle& handle ) noexcept override;
+		SamplerHandle CreateSampler(const SamplerCreateInfo& info) noexcept override;
+		void DestroySampler(SamplerHandle& handle) noexcept override;
 
-		ResourceLayoutHandle CreateResourceLayout( const ResourceLayoutCreateInfo& info ) noexcept override;
-		void DestroyResourceLayout( ResourceLayoutHandle& handle ) noexcept override;
+		ResourceLayoutHandle CreateResourceLayout(const ResourceLayoutCreateInfo& info) noexcept override;
+		void DestroyResourceLayout(ResourceLayoutHandle& handle) noexcept override;
 
-		ResourceSetHandle CreateResourceSet( const ResourceSetCreateInfo& info ) noexcept override;
-		void DestroyResourceSet( ResourceSetHandle& handle ) noexcept override;
+		ResourceSetHandle CreateResourceSet(const ResourceSetCreateInfo& info) noexcept override;
+		void DestroyResourceSet(ResourceSetHandle& handle) noexcept override;
 
-		void SendCommandBuffer( CommandBuffer& buffer ) noexcept override;
+		void SendCommandBuffer(CommandBuffer& buffer) noexcept override;
+
+		ImageInfo GetImageRuntimeInfo(const ImageHandle handle) const noexcept override;
+		BufferInfo GetBufferRuntimeInfo(const BufferHandle handle) const noexcept override;
 
 	private:
 
@@ -202,30 +208,30 @@ namespace lum::rhi::vk {
 		// INITIALIZATION HELPERS
 		// ===========================================================
 
-		void create_vk_instance( const RenderDeviceCreateInfo& info ) noexcept;
-		void choose_adapter( ) noexcept;
-		void create_logical_device( ) noexcept;
-		void acquire_queues( ) noexcept;
-		void create_main_surface( ) noexcept;
-		void recreate_swapchain( ) noexcept;
-		void recreate_swapchain_primitives( ) noexcept;
-		void create_command_pool( ) noexcept;
-		void allocate_command_buffers( ) noexcept;
-		void create_sync_primitives( ) noexcept;
-		void handle_resize( ) noexcept;
-		void bind_commands_implementations( ) noexcept;
-		void create_staging_buffers( ) noexcept;
+		void create_vk_instance(const RenderDeviceCreateInfo& info) noexcept;
+		void choose_adapter() noexcept;
+		void create_logical_device() noexcept;
+		void acquire_queues() noexcept;
+		void create_main_surface() noexcept;
+		void recreate_swapchain() noexcept;
+		void recreate_swapchain_primitives() noexcept;
+		void create_command_pool() noexcept;
+		void allocate_command_buffers() noexcept;
+		void create_sync_primitives() noexcept;
+		void handle_resize() noexcept;
+		void bind_commands_implementations() noexcept;
+		void create_staging_buffers() noexcept;
 
 
 		// ===========================================================
 		// RUNTIME HELPERS
 		// ===========================================================
 
-		void assert_device( ) const;
-		void decode_command_buffer( std::span<uint8> rawBuffer, VkCommandBuffer& vkBuffer ) noexcept;
+		void assert_device() const;
+		void decode_command_buffer(std::span<uint8> rawBuffer, VkCommandBuffer& vkBuffer) noexcept;
 
-		void process_commands( VkCommandBuffer vkCmdBuffer ) noexcept;
-		void transition_image_layout( const detail::TransitionImageInfo& info ) noexcept;
+		void process_commands(VkCommandBuffer vkCmdBuffer) noexcept;
+		void transition_image_layout(const detail::TransitionImageInfo& info) noexcept;
 
 
 	};

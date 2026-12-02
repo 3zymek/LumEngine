@@ -21,7 +21,7 @@
 
 namespace lum::render {
 
-	void RenderPassBuilder::RegisterImage( const rhi::ImageCreateInfo& info, Flags<ResourceAccess> access ) {
+	GraphImage RenderPassBuilder::CreateImage(const rhi::ImageCreateInfo& info, Flags<ResourceAccess> access) {
 
 
 

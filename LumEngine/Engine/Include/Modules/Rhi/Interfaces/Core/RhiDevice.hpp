@@ -77,24 +77,24 @@ namespace lum::rhi {
 		/* @brief Initializes the render device using the provided configuration.
 		* @param info Configuration containing device requirements and initialization settings.
 		*/
-		virtual void Initialize( const RenderDeviceCreateInfo& info ) noexcept = 0;
+		virtual void Initialize(const RenderDeviceCreateInfo& info) noexcept = 0;
 
 		// Releases all resources owned by the render device.
-		virtual void Finalize( ) noexcept = 0;
-		 
+		virtual void Finalize() noexcept = 0;
+
 		/* @brief Begins frame work and acquires a swapchain image when available.
 		* @return True when rendering can proceed for this frame.
 		*/
-		virtual bool BeginFrame( ) = 0;
+		virtual bool BeginFrame() = 0;
 
 		// Finishes the current frame and presents its rendered image.
-		virtual void EndFrame( ) = 0;
+		virtual void EndFrame() = 0;
 
 		// Returns swapchain image handle of current frame.
-		virtual ImageHandle GetCurrentSwapchainImage( ) const noexcept = 0;
+		virtual ImageHandle GetCurrentSwapchainImage() const noexcept = 0;
 
 		// Returns swapchain's extent.
-		virtual Extent2D GetSwapchainExtent( ) const noexcept = 0;
+		virtual Extent2D GetSwapchainExtent() const noexcept = 0;
 
 
 		//=========================================================================
@@ -105,12 +105,12 @@ namespace lum::rhi {
 		* @param info Buffer creation parameters.
 		* @return Handle identifying the created buffer.
 		*/
-		virtual BufferHandle CreateBuffer( const BufferCreateInfo& info ) noexcept = 0;
+		virtual BufferHandle CreateBuffer(const BufferCreateInfo& info) noexcept = 0;
 
 		/* @brief Destroys a GPU buffer and invalidates its handle.
 		* @param handle Handle of the buffer to destroy.
 		*/
-		virtual void DestroyBuffer( BufferHandle& handle ) noexcept = 0;
+		virtual void DestroyBuffer(BufferHandle& handle) noexcept = 0;
 
 
 
@@ -122,12 +122,12 @@ namespace lum::rhi {
 		* @param info Pipeline creation parameters.
 		* @return Handle identifying the created pipeline.
 		*/
-		virtual PipelineHandle CreatePipeline( const PipelineCreateInfo& info ) noexcept = 0;
+		virtual PipelineHandle CreatePipeline(const PipelineCreateInfo& info) noexcept = 0;
 
 		/* @brief Destroys a pipeline and invalidates its handle.
 		* @param handle Handle of the pipeline to destroy.
 		*/
-		virtual void DestroyPipeline( PipelineHandle& handle ) noexcept = 0;
+		virtual void DestroyPipeline(PipelineHandle& handle) noexcept = 0;
 
 
 
@@ -139,12 +139,12 @@ namespace lum::rhi {
 		* @param info Image creation parameters.
 		* @return Handle identifying the created image.
 		*/
-		virtual ImageHandle CreateImage( const ImageCreateInfo& info ) noexcept = 0;
+		virtual ImageHandle CreateImage(const ImageCreateInfo& info) noexcept = 0;
 
 		/* @brief Destroys a GPU image and invalidates its handle.
 		* @param handle Handle of the image to destroy.
 		*/
-		virtual void DestroyImage( ImageHandle& handle ) noexcept = 0;
+		virtual void DestroyImage(ImageHandle& handle) noexcept = 0;
 
 
 
@@ -156,12 +156,12 @@ namespace lum::rhi {
 		* @param info Sampler creation parameters.
 		* @return Handle identifying the created sampler.
 		*/
-		virtual SamplerHandle CreateSampler( const SamplerCreateInfo& info ) noexcept = 0;
+		virtual SamplerHandle CreateSampler(const SamplerCreateInfo& info) noexcept = 0;
 
 		/* @brief Destroys a sampler and invalidates its handle.
 		* @param handle Handle of the sampler to destroy.
 		*/
-		virtual void DestroySampler( SamplerHandle& handle ) noexcept = 0;
+		virtual void DestroySampler(SamplerHandle& handle) noexcept = 0;
 
 
 
@@ -173,12 +173,12 @@ namespace lum::rhi {
 		* @param info Resource layout creation parameters.
 		* @return Handle identifying the created resource layout.
 		*/
-		virtual ResourceLayoutHandle CreateResourceLayout( const ResourceLayoutCreateInfo& info ) noexcept = 0;
+		virtual ResourceLayoutHandle CreateResourceLayout(const ResourceLayoutCreateInfo& info) noexcept = 0;
 
 		/* @brief Destroys a resource layout and invalidates its handle.
 		* @param handle Handle of the resource layout to destroy.
 		*/
-		virtual void DestroyResourceLayout( ResourceLayoutHandle& handle ) noexcept = 0;
+		virtual void DestroyResourceLayout(ResourceLayoutHandle& handle) noexcept = 0;
 
 
 
@@ -190,12 +190,12 @@ namespace lum::rhi {
 		* @param info Resource set creation parameters.
 		* @return Handle identifying the created resource set.
 		*/
-		virtual ResourceSetHandle CreateResourceSet( const ResourceSetCreateInfo& info ) noexcept = 0;
+		virtual ResourceSetHandle CreateResourceSet(const ResourceSetCreateInfo& info) noexcept = 0;
 
 		/* @brief Destroys a resource set and invalidates its handle.
 		* @param handle Handle of the resource set to destroy.
 		*/
-		virtual void DestroyResourceSet( ResourceSetHandle& handle ) noexcept = 0;
+		virtual void DestroyResourceSet(ResourceSetHandle& handle) noexcept = 0;
 
 
 
@@ -206,9 +206,16 @@ namespace lum::rhi {
 		/* @brief Submits a recorded command buffer to the render device.
 		* @param buffer Command buffer containing recorded rendering commands.
 		*/
-		virtual void SendCommandBuffer( CommandBuffer& buffer ) noexcept = 0;
+		virtual void SendCommandBuffer(CommandBuffer& buffer) noexcept = 0;
 
-		virtual ~IRenderDevice( ) = default;
+
+
+
+
+		virtual ImageInfo GetImageRuntimeInfo(const ImageHandle handle) const noexcept = 0;
+		virtual BufferInfo GetBufferRuntimeInfo(const BufferHandle handle) const noexcept = 0;
+
+		virtual ~IRenderDevice() = default;
 
 	};
 

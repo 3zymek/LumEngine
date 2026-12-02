@@ -260,6 +260,15 @@ namespace lum::rhi::vk {
 
 	}
 
+	ImageInfo VulkanDevice::GetImageRuntimeInfo(const ImageHandle handle) const noexcept {
+		LUM_ASSERT(m_Images.Contains(handle), "GetImageRuntimeInfo: Invalid image handle");
+		return m_Images[handle].m_RuntimeInfo;
+	}
+	BufferInfo VulkanDevice::GetBufferRuntimeInfo(const BufferHandle handle) const noexcept {
+		LUM_ASSERT(m_Buffers.Contains(handle), "GetBufferRuntimeInfo: Invalid buffer handle");
+		return m_Buffers[handle].m_RuntimeInfo;
+	}
+
 
 
 

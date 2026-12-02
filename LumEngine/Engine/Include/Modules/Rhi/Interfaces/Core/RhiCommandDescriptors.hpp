@@ -63,7 +63,6 @@ namespace lum::rhi {
         SamplerHandle m_SamplerHandle{};
 
         uint32 m_ArrayIndex = 0;
-
         uint32 m_Binding = 0;
 
     };
