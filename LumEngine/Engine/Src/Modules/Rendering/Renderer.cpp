@@ -10,7 +10,7 @@
 /*|          Licensed under the MIT License           |*/
 /* \                                                 / */
 /*******************************************************/
-
+#include "Core/CorePch.hpp"
 
 // Header file impl
 #include "Rendering/Renderer.hpp"
@@ -25,8 +25,9 @@
 #include "Event/Events/WindowEvents.hpp"
 #include "Rendering/DeferredBuffer.hpp"
 #include "Rendering/Passes/GeometryPass.hpp"
-#include "Rendering/RenderingTypes.hpp"
+#include "Rendering/Passes/ScreenPass.hpp"
 #include "Rendering/RenderGraph.hpp"
+#include "Rendering/RenderingTypes.hpp"
 #include "Rendering/RenderPass.hpp"
 #include "Rhi/Interfaces/Core/RhiDevice.hpp"
 
@@ -36,19 +37,36 @@ namespace lum::render {
 
 		m_Ctx = ctx;
 
-		RenderPassBuilder builder{};
+		//m_DeferredBuffer.Initialize( m_Ctx.m_RenderDevice.Ref( ) );
+		//m_Ctx.m_DeferredBuffer = m_DeferredBuffer;
 
-		m_DeferredBuffer.Initialize( m_Ctx.m_RenderDevice.Ref( ) );
-		m_Ctx.m_DeferredBuffer = m_DeferredBuffer;
+		m_Graph.Initialize( m_Ctx );
 
-		//NGeometryPass pass{};
-		//RenderPassSetupInfo info{};
-		//info.m_RenderContext = m_Ctx;
-		//pass.Setup(info, builder);
+		render::PassSetupInfo info{};
+		info.m_RenderContext = m_Ctx;
 
-		m_GeometryPass.Initialize( m_Ctx );
-		m_LightPass.Initialize( m_Ctx );
-		m_ScreenPass.Initialize( m_Ctx );
+		{
+		
+			PassBuilder builder{};
+
+			m_GeometryPass.Setup( info, builder );
+			m_Graph.RegisterPass( builder, m_GeometryPass );
+		
+		}
+
+		{
+			
+			PassBuilder builder{};
+
+			m_ScreenPass.Setup( info, builder );
+			m_Graph.RegisterPass( builder, m_ScreenPass );
+			m_ScreenPass.SetInputs( m_GeometryPass.GetOutputs( ) );
+
+		}
+
+		//m_GeometryPass.Initialize( m_Ctx );
+		//m_LightPass.Initialize( m_Ctx );
+		//m_ScreenPass.Initialize( m_Ctx );
 
 		bus.SubscribePermanently<EWindowResized>(
 			[ & ]( const EWindowResized& ev ) {
@@ -70,7 +88,7 @@ namespace lum::render {
 
 	void Renderer::SubmitCameraData( const CameraData& data ) noexcept {
 		m_GeometryPass.SubmitCameraData( data );
-		m_LightPass.SubmitCameraData( data );
+		//m_LightPass.SubmitCameraData( data );
 	}
 
 	void Renderer::BeginFrame( ) {
@@ -82,9 +100,9 @@ namespace lum::render {
 			return;
 
 		if (m_RefreshResources) {
-			m_DeferredBuffer.RefreshResources( );
-			m_LightPass.RefreshResources( );
-			m_ScreenPass.RefreshResources( );
+			//m_DeferredBuffer.RefreshResources( );
+			//m_LightPass.RefreshResources( );
+			//m_ScreenPass.RefreshResources( );
 			m_RefreshResources = false;
 		}
 
@@ -149,9 +167,11 @@ namespace lum::render {
 
 		// DEBUG ///////////////////////////////////////////////////////////
 
-		m_GeometryPass.Execute( );
-		m_LightPass.Execute( );
-		m_ScreenPass.Execute( );
+		//m_GeometryPass.Execute( );
+		//m_LightPass.Execute( );
+		//m_ScreenPass.Execute( );
+
+		m_Graph.ExecuteAll( );
 
 
 		m_Ctx.m_RenderDevice( ).EndFrame( );

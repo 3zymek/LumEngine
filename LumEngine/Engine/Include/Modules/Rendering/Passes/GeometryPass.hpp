@@ -65,17 +65,19 @@ namespace lum::render {
 	};
 
 	struct GeometryOutputs {
-		GraphImage m_Albedo{};
-		GraphImage m_Normal{};
-		GraphImage m_Depth{};
+		GraphImageID m_Albedo{};
+		GraphImageID m_Normal{};
+		GraphImageID m_Depth{};
 	};
 
 	class NGeometryPass : public IRenderPass {
 	public:
 
-		void Setup( const RenderPassSetupInfo& info, RenderPassBuilder& builder ) override;
-		void RefreshResources( ) override {
-		void Execute( ) override;
+		void Setup( const PassSetupInfo& info, PassBuilder& builder ) override;
+		void RefreshResources( ) override {}
+		void Execute( ExecutePassContext& ctx ) override;
+		void SubmitInstance( const RenderInstance& instance );
+		void SubmitCameraData( const CameraData& data );
 
 		GeometryOutputs GetOutputs( ) const noexcept {
 			return m_Outputs;

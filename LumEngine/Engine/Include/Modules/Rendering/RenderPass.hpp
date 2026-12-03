@@ -19,41 +19,57 @@ namespace lum::render {
 
 	class RendererContext;
 
-	class RenderPassBuilder {
+	class PassBuilder {
 	public:
 
-		GraphImage CreateImage( const rhi::ImageCreateInfo& info, ResourceAccessFlags access );
+		GraphImageID CreateImage( const rhi::ImageCreateInfo& info, ResourceAccessFlags access );
 		void SetPassName( const String& name );
 
 	private:
 
 		friend class RenderGraph;
 
-		std::vector<std::pair<GraphImage, rhi::ImageCreateInfo>> m_RegisteredImages{};
+		std::vector<std::pair<GraphImageID, rhi::ImageCreateInfo>> m_RegisteredImages{};
 		String m_Name{};
 
 	};
 
-	struct RenderPassSetupInfo {
+	struct PassSetupInfo {
 		SafePtr<render::RendererContext> m_RenderContext = nullptr;
 	};
+	
+
+
+
+	class ExecutePassContext {
+	public:
+
+		rhi::ImageHandle GetImage( const GraphImageID id ) const;
+
+	private:
+
+		friend class RenderGraph;
+
+		SafePtr<SparseSet<GraphID, rhi::ImageHandle>> m_Images = nullptr;
+
+	};
+
+
+
 
 	class IRenderPass {
 	public:
 
-		virtual ~IRenderPass() {};
+		virtual ~IRenderPass( ) {};
 
-		virtual void Setup(const RenderPassSetupInfo& info, RenderPassBuilder& builder) = 0;
-		virtual void RefreshResources() = 0;
-		virtual void Execute() = 0;
+		virtual void Setup( const PassSetupInfo& info, PassBuilder& builder ) = 0;
+		virtual void RefreshResources( ) = 0;
+		virtual void Execute( ExecutePassContext& ctx ) = 0;
 
 	protected:
 
 		String m_Name{};
 
 	};
-
-#	define LUM_DEFAULT_SETUP_IRENDER_PASS( info ) \
-		m_Name = info.m_Name
 
 } // namespace lum::render

@@ -21,21 +21,25 @@
 
 namespace lum::render {
 
-	GraphImage RenderPassBuilder::CreateImage(const rhi::ImageCreateInfo& info, Flags<ResourceAccess> access) {
+	rhi::ImageHandle ExecutePassContext::GetImage( const GraphImageID id ) const {
 
-		auto id = UniqueID<GraphID>::Get( );
+		// Add assert for declared used images
 
-		GraphImage image{};
-		image.m_Access = access;
-		image.m_Id = id;
-
-		m_RegisteredImages.push_back( { image, info } );
-
-		return image;
+		return m_Images()[ static_cast<GraphID>(id) ];
 
 	}
 
-	void RenderPassBuilder::SetPassName( const String& name ) {
+	GraphImageID PassBuilder::CreateImage( const rhi::ImageCreateInfo& info, Flags<ResourceAccess> access ) {
+
+		GraphImageID id( UniqueID<GraphImageID>::Get( ) );
+
+		m_RegisteredImages.push_back( { id, info } );
+
+		return id;
+
+	}
+
+	void PassBuilder::SetPassName( const String& name ) {
 		m_Name = name;
 	}
 

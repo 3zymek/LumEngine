@@ -21,30 +21,37 @@
 
 namespace lum::render {
 
-	void RenderGraph::RegisterPass( RenderPassBuilder& builder, IRenderPass& pass ) noexcept {
+	void RenderGraph::Initialize( RendererContext& ctx ) {
+
+		ctx.Assert( );
+
+		m_Ctx = ctx;
+
+	}
+
+	void RenderGraph::RegisterPass( PassBuilder& builder, IRenderPass& pass ) noexcept {
 
 		GraphPass graphPass{};
 		graphPass.m_Pass = pass;
 
-		graphPass.m_Images.reserve( builder.m_RegisteredImages.size( ) );
+		for (auto& [id, imageInfo] : builder.m_RegisteredImages) {
 
-		for (auto& [graphImage, imageInfo] : builder.m_RegisteredImages) {
-
-			graphImage.m_Image = m_Ctx( ).m_RenderDevice( ).CreateImage( imageInfo );
-			m_Images.Append( graphImage, graphImage.m_Id );
-
-			graphPass.m_Images.push_back( graphImage );
+			auto image = m_Ctx( ).m_RenderDevice( ).CreateImage( imageInfo );
+			m_Images.Append( image, static_cast<GraphID>(id) );
 
 		}
 
 		m_Passes.push_front( graphPass );
 
 	}
-	void RenderGraph::Execute( ) {
+	void RenderGraph::ExecuteAll( ) {
+
+		ExecutePassContext ctx{};
+		ctx.m_Images = m_Images;
 
 		for (auto& pass : m_Passes) {
 
-			pass.m_Pass( ).Execute( );
+			pass.m_Pass( ).Execute( ctx );
 
 		}
 

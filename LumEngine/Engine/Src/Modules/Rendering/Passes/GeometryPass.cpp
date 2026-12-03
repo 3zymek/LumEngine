@@ -32,7 +32,7 @@
 
 namespace lum::render {
 
-	void NGeometryPass::Setup( const RenderPassSetupInfo& info, RenderPassBuilder& builder ) {
+	void NGeometryPass::Setup( const PassSetupInfo& info, PassBuilder& builder ) {
 
 		m_Ctx = info.m_RenderContext;
 		builder.SetPassName( "Geometry" );
@@ -87,9 +87,136 @@ namespace lum::render {
 
 		}
 
+		m_MeshBuilder.Initialize( m_Ctx );
+
+		{ // Material buffer
+			rhi::BufferCreateInfo info{};
+			info.m_Usage = rhi::BufferUsageFlag::ShaderStorage | rhi::BufferUsageFlag::TransferDestination;
+			info.m_BufferSize = sizeof( m_MaterialData );
+			m_MaterialUbo = m_Ctx( ).m_RenderDevice( ).CreateBuffer( info );
+		}
+		{ // Camera buffer
+			rhi::BufferCreateInfo info{};
+			info.m_Usage = rhi::BufferUsageFlag::Uniform | rhi::BufferUsageFlag::TransferDestination;
+			info.m_BufferSize = sizeof( CameraGPU );
+			m_CameraUbo = m_Ctx( ).m_RenderDevice( ).CreateBuffer( info );
+		}
+
+		{ // Resource layout
+			rhi::ResourceSetBinding cameraBinding{};
+			cameraBinding.m_Binding = 0;
+			cameraBinding.m_ShaderStages = rhi::ShaderStageFlag::Vertex;
+			cameraBinding.m_ResourceCount = 1;
+			cameraBinding.m_Type = rhi::ResourceType::UniformBuffer;
+
+			rhi::ResourceSetBinding materialBinding{};
+			materialBinding.m_Binding = 1;
+			materialBinding.m_ResourceCount = 1;
+			materialBinding.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
+			materialBinding.m_Type = rhi::ResourceType::StorageBuffer;
+
+			rhi::ResourceLayoutCreateInfo info{};
+			info.m_Bindings.push_back( cameraBinding );
+			info.m_Bindings.push_back( materialBinding );
+			m_ResourceLayout = m_Ctx( ).m_RenderDevice( ).CreateResourceLayout( info );
+
+		}
+
+		{ // Geometry pipeline
+
+			rhi::PipelineCreateInfo info{};
+			info.m_Layout.m_ResourceLayouts.push_back( m_ResourceLayout );
+
+			rhi::PushConstantRange range{};
+			range.m_Offset = 0;
+			range.m_ShaderStageFlags = rhi::ShaderStageFlag::Vertex | rhi::ShaderStageFlag::Fragment;
+			range.m_Size = sizeof( DrawPushConstants );
+
+			info.m_Layout.m_PushConstantRanges.push_back( range );
+
+			// Albedo attachment
+			rhi::ColorBlendAttachment albedo{};
+			albedo.m_BlendEnabled = false;
+			albedo.m_ColorMask = rhi::ColorComponentFlag::RGBA;
+
+			rhi::ColorBlendAttachment normal{};
+			normal.m_BlendEnabled = false;
+			normal.m_ColorMask = rhi::ColorComponentFlag::RGBA;
+
+			info.m_ColorBlendPass.m_Attachments = {
+				albedo, normal
+			};
+			info.m_ColorAttachmentFormats = {
+				rhi::ImageFormat::RGBA16_FLOAT,
+				rhi::ImageFormat::RGBA16_FLOAT
+			};
+			info.m_VertexInputPass = VertexLayoutConfiguration::GetStatic( ).GetDefaultConfiguration( );
+
+			auto& depth = info.m_DepthStencilPass;
+			depth.m_DepthTestEnabled = true;
+			depth.m_DepthWriteEnabled = true;
+
+			auto& rast = info.m_RasterizationPass;
+			rast.m_CullMode = rhi::CullMode::None;
+			rast.m_DepthBiasEnabled = false;
+			rast.m_PolygonMode = rhi::PolygonMode::Fill;
+			rast.m_FrontFace = rhi::FrontFace::CounterClockwise;
+			rast.m_RasterizerEnabled = true;
+
+			rhi::ShaderInfo vertexShader{};
+			vertexShader.m_EntryPoint = "VertexMain";
+			vertexShader.m_Path = ResourceLoader::ResolveResourcePath(
+				ResourceRoot::Internal, "Shaders/GeometryPass.slang"
+			);
+			vertexShader.m_Stage = rhi::ShaderStageFlag::Vertex;
+			info.m_ShaderInfos.push_back( vertexShader );
+
+			rhi::ShaderInfo fragmentShader{};
+			fragmentShader.m_EntryPoint = "FragmentMain";
+			fragmentShader.m_Path = ResourceLoader::ResolveResourcePath(
+				ResourceRoot::Internal, "Shaders/GeometryPass.slang"
+			);
+			fragmentShader.m_Stage = rhi::ShaderStageFlag::Fragment;
+			info.m_ShaderInfos.push_back( fragmentShader );
+
+			info.m_AssemblyPass.m_Topology = rhi::PrimitiveTopology::TriangleList;
+
+			m_GeometryPipeline = m_Ctx( ).m_RenderDevice( ).CreatePipeline( info );
+
+		}
+
+		{ // Resource set
+			rhi::ResourceSetCreateInfo info{};
+			info.m_Layout = m_ResourceLayout;
+			m_ResourceSet = m_Ctx( ).m_RenderDevice( ).CreateResourceSet( info );
+		}
+
+		rhi::cmd::UpdateResourceSet updateRes{};
+
+		rhi::UpdateBufferInfo updateCameraBuffer{};
+		updateCameraBuffer.m_ArrayIndex = 0;
+		updateCameraBuffer.m_Binding = 0;
+		updateCameraBuffer.m_BufferHandle = m_CameraUbo;
+		updateCameraBuffer.m_Offset = 0;
+		updateCameraBuffer.m_Range = sizeof( CameraGPU );
+		updateRes.m_BufferInfos.PushBack( updateCameraBuffer );
+
+		rhi::UpdateBufferInfo updateMaterialBuffer{};
+		updateMaterialBuffer.m_ArrayIndex = 0;
+		updateMaterialBuffer.m_Binding = 1;
+		updateMaterialBuffer.m_BufferHandle = m_MaterialUbo;
+		updateMaterialBuffer.m_Range = sizeof( m_MaterialData );
+		updateRes.m_BufferInfos.PushBack( updateMaterialBuffer );
+
+		updateRes.m_SetHandle = m_ResourceSet;
+
+		rhi::CommandBuffer cmdBuffer{};
+		cmdBuffer.Push( updateRes );
+		m_Ctx( ).m_RenderDevice( ).SendCommandBuffer( cmdBuffer );
+
 	}
 
-	void NGeometryPass::Execute( ) {
+	void NGeometryPass::Execute( ExecutePassContext& ctx ) {
 
 		rhi::CommandBuffer cmdBuffer{};
 
@@ -97,19 +224,19 @@ namespace lum::render {
 		send_materials( cmdBuffer );
 
 		rhi::RenderingAttachment colorAttachment{};
-		colorAttachment.m_Image = m_Ctx( ).m_DeferredBuffer( ).GetAttachment( DeferredAttachment::Albedo );
+		colorAttachment.m_Image = ctx.GetImage( m_Outputs.m_Albedo );
 		colorAttachment.m_StoreOp = rhi::StoreOp::Store;
 		colorAttachment.m_LoadOp = rhi::LoadOp::Clear;
 		colorAttachment.m_ClearValue = colorAttachment.m_ClearValue.Color( { 0.0f, 0.0f, 0.0f, 0.0f } );
 
 		rhi::RenderingAttachment depthAttachment{};
-		depthAttachment.m_Image = m_Ctx( ).m_DeferredBuffer( ).GetAttachment( DeferredAttachment::Depth );
+		depthAttachment.m_Image = ctx.GetImage( m_Outputs.m_Depth );
 		depthAttachment.m_StoreOp = rhi::StoreOp::Store;
 		depthAttachment.m_LoadOp = rhi::LoadOp::Clear;
 		depthAttachment.m_ClearValue = rhi::RenderingAttachment::ClearValue::DepthStencil( 1.0f, 0 );
 
 		rhi::RenderingAttachment normalAttachment{};
-		normalAttachment.m_Image = m_Ctx( ).m_DeferredBuffer( ).GetAttachment( DeferredAttachment::Normal );
+		normalAttachment.m_Image = ctx.GetImage( m_Outputs.m_Normal );
 		normalAttachment.m_StoreOp = rhi::StoreOp::Store;
 		normalAttachment.m_LoadOp = rhi::LoadOp::Clear;
 		normalAttachment.m_ClearValue = rhi::RenderingAttachment::ClearValue::Color( { 0.0f, 0.0f, 0.0f, 0.0f } );
@@ -155,6 +282,31 @@ namespace lum::render {
 		cmdBuffer.Push( rhi::cmd::EndRendering{} );
 
 		m_Ctx( ).m_RenderDevice( ).SendCommandBuffer( cmdBuffer );
+
+	}
+
+	void NGeometryPass::SubmitInstance( const RenderInstance& instance ) {
+		if (m_PendingInstances.Size( ) >= m_PendingInstances.Capacity( )) {
+			LUM_LOG_WARN( "Max draw calls per frame limit reached" );
+			return;
+		}
+		m_PendingInstances.PushBack( instance );
+	}
+
+	void NGeometryPass::SubmitCameraData( const CameraData& data ) {
+
+		m_PendingCamera.m_View = LookAt( data.m_Position, data.m_Position + data.m_Front, data.m_Up );
+		rhi::Extent2D swapchainExtent = m_Ctx( ).m_RenderDevice( ).GetSwapchainExtent( );
+		m_PendingCamera.m_Projection = Perspective(
+			Radians( data.m_Fov ),
+			static_cast<float64>(swapchainExtent.m_Width) / static_cast<float64>(swapchainExtent.m_Height),
+			0.01f,
+			10000.0f
+		);
+		m_PendingCamera.m_InvertedProjection = Inverse( m_PendingCamera.m_Projection );
+
+		auto& pos = data.m_Position;
+		m_PendingCamera.m_Position = Vector4( pos.m_X, pos.m_Y, pos.m_Z, 0.0f );
 
 	}
 

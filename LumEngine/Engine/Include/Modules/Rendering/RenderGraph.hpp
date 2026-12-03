@@ -20,11 +20,12 @@
 #include "Rhi/Interfaces/Core/RhiBuffer.hpp"
 #include "Rhi/Interfaces/Core/RhiImage.hpp"
 #include "Core/Utils/SafePtr.hpp"
+#include "Core/Utils/StrongID.hpp"
 
 namespace lum::render {
 
 	class IRenderPass;
-	class RenderPassBuilder;
+	class PassBuilder;
 	class RendererContext;
 
 
@@ -41,29 +42,35 @@ namespace lum::render {
 		ResourceAccessFlags m_Access{};
 	};
 
-	struct GraphImage : public GraphResource {
-		rhi::ImageHandle m_Image{};
-	};
+	using GraphImageID = StrongID<struct GraphImageTag, GraphID>;
 
 	class RenderGraph {
 	public:
 
-		void RegisterPass( RenderPassBuilder& builder, IRenderPass& pass ) noexcept;
-		void Execute( );
+		void Initialize( RendererContext& ctx );
+		void RegisterPass( PassBuilder& builder, IRenderPass& pass ) noexcept;
+		void ExecuteAll( );
 
 	private:
 
 		struct GraphPass {
 
 			SafePtr<IRenderPass> m_Pass{};
-			std::vector<GraphImage> m_Images{};
+			std::vector<rhi::ImageHandle> m_Images{};
+
 		};
 
-		SparseSet<uint32, GraphImage> m_Images = SparseSet<uint32, GraphImage>( 1024 );
-		std::deque<GraphPass> m_Passes{};
 		SafePtr<RendererContext> m_Ctx = nullptr;
+		SparseSet<GraphID, rhi::ImageHandle> m_Images = SparseSet<GraphID, rhi::ImageHandle>( 1024 );
+		std::deque<GraphPass> m_Passes{};
 
-		void generate_barrier( IRenderPass& pass );
+		//void generate_barrier( IRenderPass& pass );
+
+	};
+
+	struct ExecuteContext {
+
+		//SafePtr<const SparseSet<uint32, GraphImage>> m_Images = nullptr;
 
 	};
 

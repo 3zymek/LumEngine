@@ -47,7 +47,7 @@ namespace lum {
 			void Assert( ) const {
 				LUM_ASSERT( m_RenderDevice, "RendererContext: IRenderDevice is nullptr" );
 				LUM_ASSERT( m_EventBus, "RendererContext: EventBus is nullptr" );
-				LUM_ASSERT( m_DeferredBuffer, "RendererContext: DeferredBuffer is nullptr" );
+				//LUM_ASSERT( m_DeferredBuffer, "RendererContext: DeferredBuffer is nullptr" );
 			}
 
 		};

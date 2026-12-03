@@ -56,9 +56,12 @@ namespace lum {
 			bool m_RefreshResources = false;
 
 			DeferredBuffer m_DeferredBuffer{};
-			GeometryPass m_GeometryPass{};
+
+			NGeometryPass m_GeometryPass{};
 			LightPass m_LightPass{};
-			ScreenPass m_ScreenPass{};
+			NScreenPass m_ScreenPass{};
+
+			RenderGraph m_Graph{};
 
 		};
 

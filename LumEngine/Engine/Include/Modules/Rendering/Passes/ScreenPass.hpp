@@ -18,20 +18,21 @@
 #include "Rhi/Interfaces/Core/RhiResourceSet.hpp"
 #include "Rhi/Interfaces/Core/RhiSampler.hpp"
 #include "Core/Utils/SafePtr.hpp"
-
 #include "Rendering/RenderGraph.hpp"
 #include "Rendering/RenderPass.hpp"
 
 namespace lum::render {
 
 	class RendererContext;
-
+	struct GeometryOutputs;
 
 	class NScreenPass : public IRenderPass {
 	public:
 
-		void Setup( const RenderPassSetupInfo& info, RenderPassBuilder& builder ) override;
-		void Execute( ) override;
+		void Setup( const PassSetupInfo& info, PassBuilder& builder ) override;
+		void Execute( ExecutePassContext& ctx ) override;
+		void SetInputs( GeometryOutputs outputs );
+		void RefreshResources( ) override {}
 
 		/* TODO:
 		1. Finish ScreenPass as Interface derived
@@ -42,6 +43,36 @@ namespace lum::render {
 
 	private:
 
+		SafePtr<RendererContext> m_Ctx = nullptr;
+
+		GraphImageID m_ScreenImage{};
+		GraphImageID m_AlbedoImage{};
+		rhi::SamplerHandle m_Sampler{};
+
+		rhi::PipelineHandle m_Pipeline{};
+		rhi::BufferHandle m_VertexBuffer{};
+		rhi::BufferHandle m_ElementBuffer{};
+
+		rhi::ResourceLayoutHandle m_ResourceLayout{};
+		rhi::ResourceSetHandle m_ResourceSet{};
+
+		static inline const std::vector<rhi::Vertex> s_Vertices = {
+			{ { -1.0f, -1.0f, 0.0f },{ 1.0f, 1.0f, 1.0f },{ 0.0f, 0.0f } },
+			{ { 1.0f, -1.0f, 0.0f },{ 1.0f, 1.0f, 1.0f },{ 1.0f, 0.0f } },
+			{ { 1.0f,  1.0f, 0.0f },{ 1.0f, 1.0f, 1.0f },{ 1.0f, 1.0f } },
+			{ { -1.0f,  1.0f, 0.0f },{ 1.0f, 1.0f, 1.0f },{ 0.0f, 1.0f } }
+		};
+
+		static inline const std::vector<uint32> s_Indices = {
+			0, 1, 2,
+			2, 3, 0
+		};
+
+		bool m_UpdateResourceSet = true;
+
+		void setup_resources( );
+		void update_resource_set( ExecutePassContext& ctx );
+		void create_main_pipeline( );
 
 	};
 
