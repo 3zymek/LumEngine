@@ -39,21 +39,21 @@ namespace lum {
 		* @brief Creates an identifier from its underlying value.
 		* @param val Value to store in the identifier.
 		*/
-		constexpr explicit StrongID( tType val ) : m_Value( val ) {}
+		constexpr explicit StrongID(tType val) : m_Value(val) {}
 
-		constexpr explicit StrongID( ) { *this = Null( ); }
+		constexpr explicit StrongID() { *this = Null(); }
 
 		/*
 		* @brief Compares two identifiers of the same StrongID type.
 		* @param The identifier to compare with this one.
 		* @return True when both identifiers contain the same value.
 		*/
-		constexpr bool operator==( const StrongID& ) const = default;
+		constexpr bool operator==(const StrongID&) const = default;
 
-		static constexpr StrongID Null( ) noexcept { return StrongID( MaxValue<tType>( ) ); }
-		static constexpr bool IsNull( ) noexcept { return m_Value == StrongID<tTag, tType>::Null( ); }
+		static constexpr StrongID Null() noexcept { return StrongID(MaxValue<tType>()); }
+		constexpr bool IsValid() noexcept { return m_Value == StrongID<tTag, tType>::Null(); }
 
-		constexpr explicit operator tType( ) const {
+		constexpr explicit operator tType() const {
 			return m_Value;
 		}
 

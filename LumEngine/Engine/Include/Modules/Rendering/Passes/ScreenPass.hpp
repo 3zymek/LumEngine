@@ -18,8 +18,8 @@
 #include "Rhi/Interfaces/Core/RhiResourceSet.hpp"
 #include "Rhi/Interfaces/Core/RhiSampler.hpp"
 #include "Core/Utils/SafePtr.hpp"
-#include "Rendering/RenderGraph.hpp"
-#include "Rendering/RenderPass.hpp"
+#include "Rendering/Pipeline/RenderGraph.hpp"
+#include "Rendering/Pipeline/RenderPass.hpp"
 
 namespace lum::render {
 
@@ -29,10 +29,10 @@ namespace lum::render {
 	class NScreenPass : public IRenderPass {
 	public:
 
-		void Setup( const PassSetupInfo& info, PassBuilder& builder ) override;
-		void Execute( ExecutePassContext& ctx ) override;
-		void SetInputs( GeometryOutputs outputs );
-		void RefreshResources( ) override {}
+		void Setup(const PassSetupInfo& info, PassBuilder& builder) override;
+		void Execute(ExecutePassContext& ctx) override;
+		void SetInputs(GeometryOutputs outputs);
+		void RefreshResources() override {}
 
 		/* TODO:
 		1. Finish ScreenPass as Interface derived
@@ -70,9 +70,9 @@ namespace lum::render {
 
 		bool m_UpdateResourceSet = true;
 
-		void setup_resources( );
-		void update_resource_set( ExecutePassContext& ctx );
-		void create_main_pipeline( );
+		void setup_resources();
+		void update_resource_set(ExecutePassContext& ctx);
+		void create_main_pipeline();
 
 	};
 
@@ -85,9 +85,9 @@ namespace lum::render {
 	class ScreenPass {
 	public:
 
-		void Initialize( RendererContext& ctx );
-		void RefreshResources( );
-		void Execute( );
+		void Initialize(RendererContext& ctx);
+		void RefreshResources();
+		void Execute();
 
 	private:
 
@@ -115,10 +115,10 @@ namespace lum::render {
 			2, 3, 0
 		};
 
-		void setup_resources( );
-		void update_resource_set( );
-		void create_screen_quad_primitives( );
-		void create_main_pipeline( );
+		void setup_resources();
+		void update_resource_set();
+		void create_screen_quad_primitives();
+		void create_main_pipeline();
 
 	};
 

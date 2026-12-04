@@ -25,8 +25,8 @@
 #include "Rendering/RenderingTypes.hpp"
 #include "Rhi/Interfaces/Core/RhiBuffer.hpp"
 #include "Rhi/Interfaces/Core/RhiPipeline.hpp"
-#include "Rendering/RenderGraph.hpp"
-#include "Rendering/RenderPass.hpp"
+#include "Rendering/Pipeline/RenderGraph.hpp"
+#include "Rendering/Pipeline/RenderPass.hpp"
 
 namespace lum {
 
@@ -43,11 +43,11 @@ namespace lum::render {
 
 	struct alignas(16) MaterialGPU {
 
-		Vector4 m_BaseColor = Vector4( 1.0f );
+		Vector4 m_BaseColor = Vector4(1.0f);
 		float32 m_Roughness = 0.5f;
 		float32 m_Metalness = 0.0f;
 
-		float32 _m_Pad[ 2 ]{};
+		float32 _m_Pad[2]{};
 
 	};
 
@@ -61,7 +61,7 @@ namespace lum::render {
 	struct alignas(16) DrawPushConstants {
 		Matrix4 m_Model{};
 		uint32 m_MaterialIndex = 0;
-		uint32 _m_Pad[ 3 ]{};
+		uint32 _m_Pad[3]{};
 	};
 
 	struct GeometryOutputs {
@@ -73,13 +73,13 @@ namespace lum::render {
 	class NGeometryPass : public IRenderPass {
 	public:
 
-		void Setup( const PassSetupInfo& info, PassBuilder& builder ) override;
-		void RefreshResources( ) override {}
-		void Execute( ExecutePassContext& ctx ) override;
-		void SubmitInstance( const RenderInstance& instance );
-		void SubmitCameraData( const CameraData& data );
+		void Setup(const PassSetupInfo& info, PassBuilder& builder) override;
+		void RefreshResources() override {}
+		void Execute(ExecutePassContext& ctx) override;
+		void SubmitInstance(const RenderInstance& instance);
+		void SubmitCameraData(const CameraData& data);
 
-		GeometryOutputs GetOutputs( ) const noexcept {
+		GeometryOutputs GetOutputs() const noexcept {
 			return m_Outputs;
 		}
 
@@ -106,10 +106,10 @@ namespace lum::render {
 		rhi::PipelineHandle m_GeometryPipeline{};
 
 
-		void draw_instance( const RenderInstance& instance, uint32 drawIndex, rhi::CommandBuffer& cmdBuffer ) noexcept;
-		void draw_mesh( const RenderInstance& instance, rhi::CommandBuffer& cmdBuffer ) noexcept;
-		void send_materials( rhi::CommandBuffer& cmdBuffer ) noexcept;
-		void send_camera( rhi::CommandBuffer& cmdBuffer ) noexcept;
+		void draw_instance(const RenderInstance& instance, uint32 drawIndex, rhi::CommandBuffer& cmdBuffer) noexcept;
+		void draw_mesh(const RenderInstance& instance, rhi::CommandBuffer& cmdBuffer) noexcept;
+		void send_materials(rhi::CommandBuffer& cmdBuffer) noexcept;
+		void send_camera(rhi::CommandBuffer& cmdBuffer) noexcept;
 
 
 	};
@@ -124,12 +124,12 @@ namespace lum::render {
 	class GeometryPass {
 	public:
 
-		GeometryPass( ) = default;
+		GeometryPass() = default;
 
-		void Initialize( RendererContext& ctx );
-		void SubmitInstance( const RenderInstance& instance );
-		void SubmitCameraData( const CameraData& data );
-		void Execute( );
+		void Initialize(RendererContext& ctx);
+		void SubmitInstance(const RenderInstance& instance);
+		void SubmitCameraData(const CameraData& data);
+		void Execute();
 
 	private:
 
@@ -152,10 +152,10 @@ namespace lum::render {
 		rhi::BufferHandle m_MaterialUbo{};
 		rhi::PipelineHandle m_GeometryPipeline{};
 
-		void draw_instance( const RenderInstance& instance, uint32 drawIndex, rhi::CommandBuffer& cmdBuffer ) noexcept;
-		void draw_mesh( const RenderInstance& instance, rhi::CommandBuffer& cmdBuffer ) noexcept;
-		void send_materials( rhi::CommandBuffer& cmdBuffer ) noexcept;
-		void send_camera( rhi::CommandBuffer& cmdBuffer ) noexcept;
+		void draw_instance(const RenderInstance& instance, uint32 drawIndex, rhi::CommandBuffer& cmdBuffer) noexcept;
+		void draw_mesh(const RenderInstance& instance, rhi::CommandBuffer& cmdBuffer) noexcept;
+		void send_materials(rhi::CommandBuffer& cmdBuffer) noexcept;
+		void send_camera(rhi::CommandBuffer& cmdBuffer) noexcept;
 
 	};
 

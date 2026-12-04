@@ -13,34 +13,38 @@
 #include "Core/CorePch.hpp"
 
 // Header impl file
-#include "Rendering/RenderPass.hpp"
+#include "Rendering/Pipeline/RenderPass.hpp"
 
-#include "Rendering/RenderGraph.hpp"
+#include "Core/CoreDefines.hpp"
+#include "Rendering/Pipeline/DebugResourceDeclaration.hpp"
+#include "Rendering/Pipeline/GraphTypes.hpp"
 #include "Core/Utils/Flags.hpp"
 #include "Core/CoreTypes.hpp"
+#include "Core/Utils/TypeID.hpp"
 
 namespace lum::render {
 
-	rhi::ImageHandle ExecutePassContext::GetImage( const GraphImageID id ) const {
+	rhi::ImageHandle ExecutePassContext::GetImage(const GraphImageID id) const {
 
-		// Add assert for declared used images
-
-		return m_Images()[ static_cast<GraphID>(id) ];
+		m_Declarations.ValidateImage(id, m_PassName);
+		return m_Images()[static_cast<GraphID>(id)];
 
 	}
 
-	GraphImageID PassBuilder::CreateImage( const rhi::ImageCreateInfo& info, Flags<ResourceAccess> access ) {
+	GraphImageID PassBuilder::CreateImage(const rhi::ImageCreateInfo& info) {
 
-		GraphImageID id( UniqueID<GraphImageID>::Get( ) );
+		GraphImageID id(UniqueID<GraphImageID>::Get());
 
-		m_RegisteredImages.push_back( { id, info } );
+		m_RegisteredImages.push_back({ id, info });
 
 		return id;
 
 	}
 
-	void PassBuilder::SetPassName( const String& name ) {
-		m_Name = name;
+	void PassBuilder::DeclareImageAccess(const GraphImageID id, ResourceAccessFlags access) noexcept {
+
+		m_Declarations.DeclareImage(id, access);
+
 	}
 
 } // namespace lum::render

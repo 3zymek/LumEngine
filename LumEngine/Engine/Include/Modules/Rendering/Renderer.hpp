@@ -19,7 +19,7 @@
 #include "Rendering/Passes/GeometryPass.hpp"
 #include "Rendering/Passes/ScreenPass.hpp"
 #include "Rendering/Passes/LightPass.hpp"
-#include "Rendering/RenderGraph.hpp"
+#include "Rendering/Pipeline/RenderGraph.hpp"
 #include "Rendering/RenderingTypes.hpp"
 #include "Rhi/Interfaces/Core/RhiBuffer.hpp"
 #include "Rhi/Interfaces/Core/RhiCommandBuffer.hpp"
@@ -40,15 +40,15 @@ namespace lum {
 		class LUM_API Renderer {
 		public:
 
-			Renderer( ) = default;
+			Renderer() = default;
 
-			void Initialize( const RendererContext& ctx, ev::EventBus& bus );
-			const rhi::ImageHandle GetFrameTexture( ) const noexcept;
-			void SubmitInstance( const RenderInstance& instance ) noexcept;
-			void SubmitCameraData( const CameraData& data ) noexcept;
+			void Initialize(const RendererContext& ctx, ev::EventBus& bus);
+			const rhi::ImageHandle GetFrameTexture() const noexcept;
+			void SubmitInstance(const RenderInstance& instance) noexcept;
+			void SubmitCameraData(const CameraData& data) noexcept;
 
-			void BeginFrame( );
-			void EndFrame( );
+			void BeginFrame();
+			void EndFrame();
 
 		private:
 
