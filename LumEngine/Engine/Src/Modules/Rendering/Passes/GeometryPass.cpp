@@ -41,15 +41,19 @@ namespace lum::render {
 
 		{ // Albedo attachment
 
-			rhi::ImageCreateInfo info{};
-			info.m_ArrayLayers = 1;
-			info.m_MipmapLevels = 1;
-			info.m_Extent = { extent.m_Width, extent.m_Height, 1 };
-			info.m_Dimension = rhi::ImageDimension::Image2D;
-			info.m_Format = rhi::ImageFormat::RGBA16_FLOAT;
-			info.m_SampleCount = rhi::SampleCount::Sample1;
-			info.m_ViewType = rhi::ImageViewType::Default;
-			info.m_UsageFlags = rhi::ImageUsageFlag::ColorAttachment | rhi::ImageUsageFlag::ShaderSampled;
+			GraphImageCreateInfo info{};
+			info.m_AlignExtentToWindow = true;
+
+			auto& rhiInfo = info.m_RhiInfo;
+			rhiInfo.m_ArrayLayers = 1;
+			rhiInfo.m_MipmapLevels = 1;
+			rhiInfo.m_Extent = { extent.m_Width, extent.m_Height, 1 };
+			rhiInfo.m_Dimension = rhi::ImageDimension::Image2D;
+			rhiInfo.m_Format = rhi::ImageFormat::RGBA16_FLOAT;
+			rhiInfo.m_SampleCount = rhi::SampleCount::Sample1;
+			rhiInfo.m_ViewType = rhi::ImageViewType::Default;
+			rhiInfo.m_UsageFlags = rhi::ImageUsageFlag::ColorAttachment | rhi::ImageUsageFlag::ShaderSampled;
+			
 
 			m_Outputs.m_Albedo = builder.CreateImage( info );
 
@@ -63,15 +67,18 @@ namespace lum::render {
 
 		{ // Depth attachment
 
-			rhi::ImageCreateInfo info{};
-			info.m_ArrayLayers = 1;
-			info.m_MipmapLevels = 1;
-			info.m_Extent = { extent.m_Width, extent.m_Height, 1 };
-			info.m_Dimension = rhi::ImageDimension::Image2D;
-			info.m_Format = rhi::ImageFormat::D32_FLOAT;
-			info.m_SampleCount = rhi::SampleCount::Sample1;
-			info.m_ViewType = rhi::ImageViewType::Default;
-			info.m_UsageFlags = rhi::ImageUsageFlag::DepthStencilAttachment | rhi::ImageUsageFlag::ShaderSampled;
+			GraphImageCreateInfo info{};
+			info.m_AlignExtentToWindow = true;
+
+			auto& rhiInfo = info.m_RhiInfo;
+			rhiInfo.m_ArrayLayers = 1;
+			rhiInfo.m_MipmapLevels = 1;
+			rhiInfo.m_Extent = { extent.m_Width, extent.m_Height, 1 };
+			rhiInfo.m_Dimension = rhi::ImageDimension::Image2D;
+			rhiInfo.m_Format = rhi::ImageFormat::D32_FLOAT;
+			rhiInfo.m_SampleCount = rhi::SampleCount::Sample1;
+			rhiInfo.m_ViewType = rhi::ImageViewType::Default;
+			rhiInfo.m_UsageFlags = rhi::ImageUsageFlag::DepthStencilAttachment | rhi::ImageUsageFlag::ShaderSampled;
 
 			m_Outputs.m_Depth = builder.CreateImage( info );
 
@@ -85,15 +92,18 @@ namespace lum::render {
 
 		{ // Normal attachment
 
-			rhi::ImageCreateInfo info{};
-			info.m_ArrayLayers = 1;
-			info.m_MipmapLevels = 1;
-			info.m_Extent = { extent.m_Width, extent.m_Height, 1 };
-			info.m_Dimension = rhi::ImageDimension::Image2D;
-			info.m_Format = rhi::ImageFormat::RGBA16_FLOAT;
-			info.m_SampleCount = rhi::SampleCount::Sample1;
-			info.m_ViewType = rhi::ImageViewType::Default;
-			info.m_UsageFlags = rhi::ImageUsageFlag::ColorAttachment | rhi::ImageUsageFlag::ShaderSampled;
+			GraphImageCreateInfo info{};
+			info.m_AlignExtentToWindow = true;
+
+			auto& rhiInfo = info.m_RhiInfo;
+			rhiInfo.m_ArrayLayers = 1;
+			rhiInfo.m_MipmapLevels = 1;
+			rhiInfo.m_Extent = { extent.m_Width, extent.m_Height, 1 };
+			rhiInfo.m_Dimension = rhi::ImageDimension::Image2D;
+			rhiInfo.m_Format = rhi::ImageFormat::RGBA16_FLOAT;
+			rhiInfo.m_SampleCount = rhi::SampleCount::Sample1;
+			rhiInfo.m_ViewType = rhi::ImageViewType::Default;
+			rhiInfo.m_UsageFlags = rhi::ImageUsageFlag::ColorAttachment | rhi::ImageUsageFlag::ShaderSampled;
 
 			m_Outputs.m_Normal = builder.CreateImage( info );
 
@@ -234,7 +244,7 @@ namespace lum::render {
 
 	}
 
-	void GeometryPass::Execute( ExecutePassContext& ctx ) {
+	void GeometryPass::Execute( PassContext& ctx ) {
 
 		auto& cmdBuffer = ctx.GetCommandBuffer( );
 

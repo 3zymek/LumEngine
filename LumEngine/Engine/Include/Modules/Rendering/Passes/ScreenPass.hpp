@@ -30,7 +30,9 @@ namespace lum::render {
 	public:
 
 		void Setup( const PassSetupInfo& info, PassBuilder& builder ) override;
-		void Execute( ExecutePassContext& ctx ) override;
+		void Execute( PassContext& ctx ) override;
+		void OnResize( PassContext& ctx, uint32 width, uint32 height ) override;
+		void OnResourcesCreated( PassContext& ctx ) override;
 
 		void SetInputs( GeometryOutputs outputs );
 
@@ -61,10 +63,8 @@ namespace lum::render {
 			2, 3, 0
 		};
 
-		bool m_UpdateResourceSet = true;
-
 		void setup_resources( );
-		void update_resource_set( ExecutePassContext& ctx );
+		void update_resource_set( PassContext& ctx );
 		void create_main_pipeline( );
 
 	};

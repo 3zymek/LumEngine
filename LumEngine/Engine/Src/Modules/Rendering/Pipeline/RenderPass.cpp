@@ -25,14 +25,14 @@
 
 namespace lum::render {
 
-	rhi::ImageHandle ExecutePassContext::GetImage( const GraphImageID id ) const {
+	rhi::ImageHandle PassContext::GetImage( const GraphImageID id ) const {
 
 		m_Declarations.ValidateImage( id, m_PassName );
-		return m_Images( )[ static_cast<GraphID>(id) ];
+		return m_Images( )[ static_cast<GraphID>(id) ].m_Handle;
 
 	}
 
-	GraphImageID PassBuilder::CreateImage( const rhi::ImageCreateInfo& info ) {
+	GraphImageID PassBuilder::CreateImage( const GraphImageCreateInfo& info ) {
 
 		GraphImageID id( UniqueID<GraphImageID>::Get( ) );
 

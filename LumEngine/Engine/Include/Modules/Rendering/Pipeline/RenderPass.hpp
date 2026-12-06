@@ -12,13 +12,12 @@
 /*******************************************************/
 #pragma once
 
-#include "Rendering/Pipeline/GraphTypes.hpp"
-#include "Rhi/Interfaces/Core/RhiImage.hpp"
-#include "Core/Utils/SparseSet.hpp"
 #include "Core/Utils/SafePtr.hpp"
+#include "Core/Utils/SparseSet.hpp"
 #include "Rendering/Pipeline/DebugResourceDeclaration.hpp"
+#include "Rendering/Pipeline/GraphTypes.hpp"
 #include "Rhi/Interfaces/Core/RhiCommandBuffer.hpp"
-#include "Core/Utils/Flags.hpp"
+#include "Rhi/Interfaces/Core/RhiImage.hpp"
 
 namespace lum::render {
 
@@ -31,14 +30,14 @@ namespace lum::render {
 	class PassBuilder {
 	public:
 
-		GraphImageID CreateImage( const rhi::ImageCreateInfo& info );
+		GraphImageID CreateImage( const GraphImageCreateInfo& info );
 		void DeclareImageAccess( const GraphImageID id, const GraphImageDeclaration& decl ) noexcept;
 
 	private:
 
 		friend class RenderGraph;
 
-		std::vector<std::pair<GraphImageID, rhi::ImageCreateInfo>> m_RegisteredImages{};
+		std::vector<std::pair<GraphImageID, GraphImageCreateInfo>> m_RegisteredImages{};
 		detail::ResourceDeclarations m_Declarations{};
 		PassDetails m_Details{};
 
@@ -48,7 +47,7 @@ namespace lum::render {
 		SafePtr<render::RendererContext> m_RenderContext = nullptr;
 	};
 
-	class ExecutePassContext {
+	class PassContext {
 	public:
 
 		rhi::ImageHandle GetImage( const GraphImageID id ) const;
@@ -59,7 +58,7 @@ namespace lum::render {
 		friend class RenderGraph;
 
 		rhi::CommandBuffer m_CommandBuffer{};
-		SafePtr<SparseSet<GraphID, rhi::ImageHandle>> m_Images = nullptr;
+		SafePtr<SparseSet<GraphID, GraphImage>> m_Images = nullptr;
 		detail::ResourceDeclarations m_Declarations{};
 		StringView m_PassName{};
 
@@ -74,8 +73,9 @@ namespace lum::render {
 		virtual ~IRenderPass( ) = default;
 
 		virtual void Setup( const PassSetupInfo& info, PassBuilder& builder ) = 0;
-		virtual void Execute( ExecutePassContext& ctx ) = 0;
-		virtual void OnResize( uint32 width, uint32 height ) {}
+		virtual void Execute( PassContext& ctx ) = 0;
+		virtual void OnResize( PassContext& ctx, uint32 width, uint32 height ) {}
+		virtual void OnResourcesCreated( PassContext& ctx ) {}
 
 		void SetName( const String& name ) { m_Name = name; }
 		const StringView GetName( ) const noexcept { return m_Name; }

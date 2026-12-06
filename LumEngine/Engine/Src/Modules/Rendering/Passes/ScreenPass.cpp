@@ -44,12 +44,8 @@ namespace lum::render {
 		setup_resources( );
 
 	}
-	void ScreenPass::Execute( ExecutePassContext& ctx ) {
 
-		if (m_UpdateResourceSet) {
-			update_resource_set( ctx );
-			m_UpdateResourceSet = false;
-		}
+	void ScreenPass::Execute( PassContext& ctx ) {
 
 		auto& cmdBuffer = ctx.GetCommandBuffer();
 
@@ -102,6 +98,18 @@ namespace lum::render {
 
 	}
 
+	void ScreenPass::OnResize( PassContext& ctx, uint32 width, uint32 height ) {
+
+		update_resource_set( ctx );
+
+	}
+
+	void ScreenPass::OnResourcesCreated( PassContext& ctx ) {
+
+		update_resource_set( ctx );
+
+	}
+
 	void ScreenPass::SetInputs( GeometryOutputs outputs ) {
 
 		m_AlbedoImage = outputs.m_Albedo;
@@ -145,7 +153,7 @@ namespace lum::render {
 
 	}
 
-	void ScreenPass::update_resource_set( ExecutePassContext& ctx ) {
+	void ScreenPass::update_resource_set( PassContext& ctx ) {
 
 		rhi::CommandBuffer cmdBuffer{};
 		{ // Assign frame image and sampler to resource set

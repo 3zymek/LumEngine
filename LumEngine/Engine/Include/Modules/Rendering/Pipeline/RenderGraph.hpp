@@ -23,13 +23,14 @@
 #include "Core/Utils/StrongID.hpp"
 #include "Rendering/Pipeline/DebugResourceDeclaration.hpp"
 #include "Rendering/Pipeline/GraphTypes.hpp"
+#include "Core/Math/Vec2.hpp"
 
 namespace lum::render {
 
 	class IRenderPass;
 	class PassBuilder;
 	class RendererContext;
-	class ExecutePassContext;
+	class PassContext;
 
 	inline constexpr usize k_MaxGraphImagesCount = 512;
 
@@ -54,10 +55,13 @@ namespace lum::render {
 		};
 
 		SafePtr<RendererContext> m_Ctx = nullptr;
-		SparseSet<GraphID, rhi::ImageHandle> m_Images = SparseSet<GraphID, rhi::ImageHandle>( k_MaxGraphImagesCount );
+		SparseSet<GraphID, GraphImage> m_Images = SparseSet<GraphID, GraphImage>( k_MaxGraphImagesCount );
 		std::deque<GraphPass> m_Passes{};
 
-		void generate_barriers( ExecutePassContext& ctx );
+		bool m_WindowResized = false;
+		Vector2 m_WindowSize{};
+
+		void generate_barriers( PassContext& ctx );
 		void update_swapchain_image_handle( ) noexcept;
 
 	};

@@ -119,7 +119,7 @@ namespace lum {
 		* @param value Value to insert (forwarded).
 		* @param idx   Sparse key to insert at.
 		*/
-		constexpr void Append( tDense value, SparseT idx ) {
+		constexpr void Append( tDense& value, SparseT idx ) {
 
 			if ((idx >= k_MaxSize) || (m_Sparse[ idx ] != sk_NullSparse)) return;
 

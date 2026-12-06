@@ -15,33 +15,34 @@
 // Header impl file
 #include "Rendering/Pipeline/RenderGraph.hpp"
 
-#include "Rendering/Pipeline/RenderPass.hpp"
-#include "Rendering/RenderingTypes.hpp"
-#include "Rhi/Interfaces/Core/RhiDevice.hpp"
+#include "Core/Math/Vec2.hpp"
 #include "Event/EventBus.hpp"
 #include "Event/Events/WindowEvents.hpp"
 #include "Rendering/Pipeline/DebugResourceDeclaration.hpp"
+#include "Rendering/Pipeline/RenderPass.hpp"
+#include "Rendering/RenderingTypes.hpp"
 #include "Rhi/Interfaces/Core/RhiCommandTypes.hpp"
+#include "Rhi/Interfaces/Core/RhiDevice.hpp"
 
 namespace lum::render {
 
 	void RenderGraph::Initialize( RendererContext& ctx ) {
 
 		ctx.Assert( );
-
 		m_Ctx = ctx;
 
 		m_Ctx( ).m_EventBus( ).SubscribePermanently<EWindowResized>(
 			[ & ]( const EWindowResized& ev ) {
 
-				for (auto& pass : m_Passes) {
-					pass.m_Pass( ).OnResize( ev.m_Width, ev.m_Height );
-				}
+				m_WindowResized = true;
+				m_WindowSize = Vector2( ev.m_Width, ev.m_Height );
 
 			}
 		);
 
-		m_Images.Append( m_Ctx( ).m_RenderDevice( ).GetCurrentSwapchainImage( ), static_cast<GraphID>(k_SwapchainImageId) );
+		GraphImage img{};
+		img.m_Handle = m_Ctx( ).m_RenderDevice( ).GetCurrentSwapchainImage( );
+		m_Images.Append( img, static_cast<GraphID>(k_SwapchainImageId) );
 
 	}
 
@@ -53,19 +54,31 @@ namespace lum::render {
 
 		for (auto& [id, imageInfo] : builder.m_RegisteredImages) {
 
-			auto image = m_Ctx( ).m_RenderDevice( ).CreateImage( imageInfo );
-			m_Images.Append( image, static_cast<GraphID>(id) );
+			GraphImage img{};
+			img.m_Handle = m_Ctx( ).m_RenderDevice( ).CreateImage( imageInfo.m_RhiInfo );
+			img.m_CreateInfo = imageInfo;
+			m_Images.Append( img, static_cast<GraphID>(id) );
 
 		}
+
+		PassContext ctx{};
+		ctx.m_Declarations = builder.m_Declarations;
+		ctx.m_PassName = pass.GetName( );
+		ctx.m_Images = m_Images;
+
+		pass.OnResourcesCreated( ctx );
+
+		m_Ctx( ).m_RenderDevice( ).SendCommandBuffer( ctx.m_CommandBuffer );
 
 		m_Passes.push_front( graphPass );
 
 	}
+
 	void RenderGraph::ExecuteAll( ) {
 
 		update_swapchain_image_handle( );
 
-		ExecutePassContext ctx{};
+		PassContext ctx{};
 		ctx.m_Images = m_Images;
 
 		for (auto& pass : m_Passes) {
@@ -73,23 +86,29 @@ namespace lum::render {
 			ctx.m_Declarations = pass.m_Declarations;
 			ctx.m_PassName = pass.m_Pass( ).GetName( );
 
+			if (m_WindowResized) {
+				pass.m_Pass( ).OnResize( ctx, m_WindowSize.m_X, m_WindowSize.m_Y );
+			}
+
 			generate_barriers( ctx );
 			pass.m_Pass( ).Execute( ctx );
 
 		}
 
+		m_WindowResized = false;
+
 		m_Ctx( ).m_RenderDevice( ).SendCommandBuffer( ctx.m_CommandBuffer );
 
 	}
 
-	void RenderGraph::generate_barriers( ExecutePassContext& ctx ) {
+	void RenderGraph::generate_barriers( PassContext& ctx ) {
 
 		auto& cmdBuff = ctx.m_CommandBuffer;
 
 		for (const auto& [id, imgDecl] : ctx.m_Declarations.m_Images) {
 
 			rhi::cmd::TransitionImage barrier{};
-			barrier.m_Image = m_Images[ static_cast<GraphID>(id) ];
+			barrier.m_Image = m_Images[ static_cast<GraphID>(id) ].m_Handle;
 			barrier.m_NewUse = imgDecl.m_Use;
 			barrier.m_ShaderStages = imgDecl.m_Stages;
 			cmdBuff.Push( barrier );
@@ -99,7 +118,9 @@ namespace lum::render {
 	}
 
 	void RenderGraph::update_swapchain_image_handle( ) noexcept {
-		m_Images[ static_cast<GraphID>(k_SwapchainImageId) ] = m_Ctx( ).m_RenderDevice( ).GetCurrentSwapchainImage( );
+		GraphImage img{};
+		img.m_Handle = m_Ctx( ).m_RenderDevice( ).GetCurrentSwapchainImage( );
+		m_Images[ static_cast<GraphID>(k_SwapchainImageId) ] = img;
 	}
 
 

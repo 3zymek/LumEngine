@@ -74,7 +74,7 @@ namespace lum::render {
 	public:
 
 		void Setup( const PassSetupInfo& info, PassBuilder& builder ) override;
-		void Execute( ExecutePassContext& ctx ) override;
+		void Execute( PassContext& ctx ) override;
 
 		void SubmitInstance( const RenderInstance& instance );
 		void SubmitCameraData( const CameraData& data );

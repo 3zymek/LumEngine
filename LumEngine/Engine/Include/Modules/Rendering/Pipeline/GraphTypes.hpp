@@ -38,4 +38,18 @@ namespace lum::render {
 
 	};
 
+	struct GraphImageCreateInfo {
+		
+		rhi::ImageCreateInfo m_RhiInfo{};
+		bool m_AlignExtentToWindow = false;
+
+	};
+
+	struct GraphImage {
+
+		GraphImageCreateInfo m_CreateInfo{};
+		rhi::ImageHandle m_Handle{};
+
+	};
+
 } // namespace lum::render
