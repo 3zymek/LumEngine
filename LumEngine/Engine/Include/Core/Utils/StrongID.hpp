@@ -48,10 +48,12 @@ namespace lum {
 		* @param The identifier to compare with this one.
 		* @return True when both identifiers contain the same value.
 		*/
-		constexpr bool operator==(const StrongID&) const = default;
+		constexpr bool operator==( const StrongID oth ) const {
+			return m_Value == oth.m_Value;
+		}
 
 		static constexpr StrongID Null() noexcept { return StrongID(MaxValue<tType>()); }
-		constexpr bool IsValid() noexcept { return m_Value == StrongID<tTag, tType>::Null(); }
+		constexpr bool IsValid() noexcept { return m_Value == StrongID<tTag, tType>::Null().m_Value; }
 
 		constexpr explicit operator tType() const {
 			return m_Value;

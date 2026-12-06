@@ -29,28 +29,36 @@ namespace lum::render {
 	class IRenderPass;
 	class PassBuilder;
 	class RendererContext;
+	class ExecutePassContext;
+
+	inline constexpr usize k_MaxGraphImagesCount = 512;
+
+	inline constexpr GraphImageID k_SwapchainImageId{
+		k_MaxGraphImagesCount - 1
+	};
 
 	class RenderGraph {
 	public:
 
-		void Initialize(RendererContext& ctx);
-		void RegisterPass(PassBuilder& builder, IRenderPass& pass) noexcept;
-		void ExecuteAll();
+		void Initialize( RendererContext& ctx );
+		void RegisterPass( PassBuilder& builder, IRenderPass& pass ) noexcept;
+		void ExecuteAll( );
 
 	private:
 
 		struct GraphPass {
 
 			SafePtr<IRenderPass> m_Pass{};
-			detail::DebugResourceDeclarations m_Declarations{};
+			detail::ResourceDeclarations m_Declarations{};
 
 		};
 
 		SafePtr<RendererContext> m_Ctx = nullptr;
-		SparseSet<GraphID, rhi::ImageHandle> m_Images = SparseSet<GraphID, rhi::ImageHandle>(1024);
+		SparseSet<GraphID, rhi::ImageHandle> m_Images = SparseSet<GraphID, rhi::ImageHandle>( k_MaxGraphImagesCount );
 		std::deque<GraphPass> m_Passes{};
 
-		//void generate_barrier( IRenderPass& pass );
+		void generate_barriers( ExecutePassContext& ctx );
+		void update_swapchain_image_handle( ) noexcept;
 
 	};
 

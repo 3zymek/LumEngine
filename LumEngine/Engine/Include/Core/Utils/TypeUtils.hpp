@@ -1,9 +1,23 @@
+/*******************************************************/
+/* /                                                 \ */
+/*|-------------------|LumEngine|---------------------|*/
+/*|            Cross-Platform Game Engine             |*/
+/*|===================================================|*/
+/*|                    GitHub:                        |*/
+/*|       https://github.com/3zymek/LumEngine         |*/
+/*|                                                   |*/
+/*|        Copyright (c) 2025-present 3zymek          |*/
+/*|          Licensed under the MIT License           |*/
+/* \                                                 / */
+/*******************************************************/
 #pragma once
 
 #include <limits>
 #include <span>
 #include <type_traits>
 #include <vector>
+#include <bitset>
+#include <string>
 
 #include <MagicEnum/magic_enum.hpp>
 
@@ -84,6 +98,14 @@ namespace lum {
 	template<cEnum tEnum>
 	inline constexpr StringView EnumName( tEnum e ) noexcept {
 		return magic_enum::enum_name( e );
+	}
+
+	template<cArithmetic tType>
+	String GetBits( tType val ) {
+		using U = std::make_unsigned_t<tType>;
+		return std::bitset<sizeof( U ) * 8>(
+			static_cast<U>(val)
+		).to_string();
 	}
 
 

@@ -21,7 +21,6 @@
 #include "Rhi/Interfaces/Core/RhiDevice.hpp"
 #include "Rhi/Interfaces/Core/RhiPipeline.hpp"
 #include "Rhi/Interfaces/Core/RhiCommandTypes.hpp"
-#include "Rendering/DeferredBuffer.hpp"
 #include "Rendering/VertexLayoutConfig.hpp"
 
 namespace lum::render {
@@ -163,7 +162,7 @@ namespace lum::render {
 	}
 
 	void LightPass::Execute() {
-
+		/*
 		rhi::CommandBuffer cmdBuffer{};
 
 		rhi::cmd::UpdateBuffer cameraUpdate{};
@@ -177,7 +176,8 @@ namespace lum::render {
 		lightUpdate.m_NewData = &m_DirLight;
 		lightUpdate.m_DataSize = sizeof(m_DirLight);
 		cmdBuffer.Push(lightUpdate);
-
+		
+		
 		for (const auto attachment : { DeferredAttachment::Albedo, DeferredAttachment::Depth, DeferredAttachment::Normal }) {
 			rhi::cmd::TransitionImage sampled{};
 			sampled.m_Image = m_Ctx( ).m_DeferredBuffer().GetAttachment(attachment);
@@ -185,6 +185,7 @@ namespace lum::render {
 			sampled.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
 			cmdBuffer.Push(sampled);
 		}
+		
 
 		rhi::RenderingAttachment litAttachment{};
 		litAttachment.m_Image = m_Ctx( ).m_DeferredBuffer().GetAttachment(DeferredAttachment::Lit);
@@ -228,7 +229,7 @@ namespace lum::render {
 		cmdBuffer.Push(rhi::cmd::EndRendering{});
 
 		m_Ctx().m_RenderDevice().SendCommandBuffer(cmdBuffer);
-
+		*/
 	}
 
 	void LightPass::SetDirectionalLight(const DirectionalLight& light) noexcept {
@@ -244,7 +245,7 @@ namespace lum::render {
 	}
 
 	void LightPass::update_resource_set(rhi::CommandBuffer& cmdBuffer) noexcept {
-
+		/*
 		rhi::cmd::UpdateResourceSet update{};
 		update.m_SetHandle = m_ResourceSet;
 
@@ -279,7 +280,7 @@ namespace lum::render {
 		update.m_SamplerInfos.PushBack(sampler);
 
 		cmdBuffer.Push(update);
-
+		*/
 	}
 
 }

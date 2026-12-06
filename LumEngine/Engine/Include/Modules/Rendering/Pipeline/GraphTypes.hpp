@@ -13,19 +13,29 @@
 #pragma once
 
 #include "Core/CoreTypes.hpp"
-#include "Core/Utils/StrongID.hpp"
 #include "Core/Utils/Flags.hpp"
+#include "Core/Utils/StrongID.hpp"
+#include "Rhi/Interfaces/Core/RhiImage.hpp"
+#include "Rhi/Interfaces/Core/RhiShader.hpp"
 
 namespace lum::render {
 
-    using GraphID = uint32;
+	using GraphID = uint32;
 
-    enum class ResourceAccess : bitfield {
-        Read = 0U,
-        Write
-    };
-    using ResourceAccessFlags = Flags<ResourceAccess>;
+	enum class ResourceAccess : bitfield {
+		Read = 0U,
+		Write
+	};
+	using ResourceAccessFlags = Flags<ResourceAccess>;
 
-    using GraphImageID = StrongID<struct GraphImageTag, GraphID>;
+	using GraphImageID = StrongID<struct GraphImageTag, GraphID>;
+
+	struct GraphImageDeclaration {
+
+		rhi::ImageUse m_Use{};
+		rhi::ShaderStageFlags m_Stages{};
+		ResourceAccessFlags m_Access{};
+
+	};
 
 } // namespace lum::render

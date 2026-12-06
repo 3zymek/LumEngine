@@ -15,7 +15,6 @@
 #include <vector>
 
 #include "Core/CoreDefines.hpp"
-#include "Rendering/DeferredBuffer.hpp"
 #include "Rendering/Passes/GeometryPass.hpp"
 #include "Rendering/Passes/ScreenPass.hpp"
 #include "Rendering/Passes/LightPass.hpp"
@@ -37,13 +36,12 @@ namespace lum {
 
 	namespace render {
 
-		class LUM_API Renderer {
+		class Renderer {
 		public:
 
 			Renderer() = default;
 
 			void Initialize(const RendererContext& ctx, ev::EventBus& bus);
-			const rhi::ImageHandle GetFrameTexture() const noexcept;
 			void SubmitInstance(const RenderInstance& instance) noexcept;
 			void SubmitCameraData(const CameraData& data) noexcept;
 
@@ -53,15 +51,11 @@ namespace lum {
 		private:
 
 			RendererContext m_Ctx{};
-			bool m_RefreshResources = false;
-
-			DeferredBuffer m_DeferredBuffer{};
-
-			NGeometryPass m_GeometryPass{};
-			LightPass m_LightPass{};
-			NScreenPass m_ScreenPass{};
-
 			RenderGraph m_Graph{};
+
+			GeometryPass m_GeometryPass{};
+			//LightPass m_LightPass{};
+			ScreenPass m_ScreenPass{};
 
 		};
 

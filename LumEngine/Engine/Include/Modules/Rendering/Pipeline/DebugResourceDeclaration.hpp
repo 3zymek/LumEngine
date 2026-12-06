@@ -20,32 +20,33 @@
 
 namespace lum::render::detail {
 
-    class DebugResourceDeclarations {
-    public:
+	class ResourceDeclarations {
+	public:
 
 #   ifdef LUM_DEBUG
 
-        std::vector<std::pair<GraphImageID, ResourceAccessFlags>> m_Images;
+		std::vector<std::pair<GraphImageID, GraphImageDeclaration>> m_Images;
 
-        void DeclareImage(GraphImageID id, ResourceAccessFlags flags) {
-            m_Images.push_back({ id, flags });
-        }
+		void DeclareImage( const GraphImageID id, const GraphImageDeclaration& decl ) {
+			m_Images.push_back( { id, decl } );
+		}
 
-        void ValidateImage(GraphImageID id, const StringView passName) const {
-            bool hasDeclaration = false;
-            for (const auto& [id, usage] : m_Images) {
-                hasDeclaration = true;
-            }
-            LUM_ASSERT(hasDeclaration, "Graph image ({}) not declared to use in {} Pass", id.m_Value, passName);
-        }
+		void ValidateImage( const GraphImageID id, const StringView passName ) const {
+			for (const auto [declaredId, usage] : m_Images) {
+				if (id == declaredId) {
+					return;
+				}
+			}
+			LUM_ASSERT( false, "Graph image ({}) not declared to use in {} Pass", id.m_Value, passName );
+		}
 
 #   else
 
-        void DeclareImage(GraphResourceID, ImageUsage) {}
-        void ValidateImage(GraphResourceID) const {}
+		void DeclareImage( GraphResourceID, ImageUsage ) {}
+		void ValidateImage( GraphResourceID ) const {}
 
 #   endif
 
-    };
+	};
 
 } // namespace lum::render::detail

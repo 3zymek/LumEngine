@@ -16,34 +16,37 @@
 #include "Rendering/Pipeline/RenderPass.hpp"
 
 #include "Core/CoreDefines.hpp"
+#include "Core/CoreTypes.hpp"
+#include "Core/Utils/Flags.hpp"
+#include "Core/Utils/TypeID.hpp"
+#include "Core/Utils/TypeUtils.hpp"
 #include "Rendering/Pipeline/DebugResourceDeclaration.hpp"
 #include "Rendering/Pipeline/GraphTypes.hpp"
-#include "Core/Utils/Flags.hpp"
-#include "Core/CoreTypes.hpp"
-#include "Core/Utils/TypeID.hpp"
 
 namespace lum::render {
 
-	rhi::ImageHandle ExecutePassContext::GetImage(const GraphImageID id) const {
+	rhi::ImageHandle ExecutePassContext::GetImage( const GraphImageID id ) const {
 
-		m_Declarations.ValidateImage(id, m_PassName);
-		return m_Images()[static_cast<GraphID>(id)];
+		m_Declarations.ValidateImage( id, m_PassName );
+		return m_Images( )[ static_cast<GraphID>(id) ];
 
 	}
 
-	GraphImageID PassBuilder::CreateImage(const rhi::ImageCreateInfo& info) {
+	GraphImageID PassBuilder::CreateImage( const rhi::ImageCreateInfo& info ) {
 
-		GraphImageID id(UniqueID<GraphImageID>::Get());
+		GraphImageID id( UniqueID<GraphImageID>::Get( ) );
 
-		m_RegisteredImages.push_back({ id, info });
+		m_RegisteredImages.push_back( { id, info } );
 
 		return id;
 
 	}
 
-	void PassBuilder::DeclareImageAccess(const GraphImageID id, ResourceAccessFlags access) noexcept {
+	void PassBuilder::DeclareImageAccess( const GraphImageID id, const GraphImageDeclaration& decl ) noexcept {
 
-		m_Declarations.DeclareImage(id, access);
+		m_Declarations.DeclareImage( id, decl );
+
+		LUM_LOG_DEBUG( "GRANTED ACCESS TO IMAGE ID {}", id.m_Value );
 
 	}
 

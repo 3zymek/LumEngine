@@ -35,19 +35,15 @@ namespace lum {
 
 	namespace render {
 
-		class DeferredBuffer;
-
 		class RendererContext {
 		public:
 
 			SafePtr<rhi::IRenderDevice> m_RenderDevice = nullptr;
-			SafePtr<DeferredBuffer> m_DeferredBuffer = nullptr;
 			SafePtr<ev::EventBus> m_EventBus = nullptr;
 
 			void Assert( ) const {
 				LUM_ASSERT( m_RenderDevice, "RendererContext: IRenderDevice is nullptr" );
 				LUM_ASSERT( m_EventBus, "RendererContext: EventBus is nullptr" );
-				//LUM_ASSERT( m_DeferredBuffer, "RendererContext: DeferredBuffer is nullptr" );
 			}
 
 		};

@@ -17,6 +17,7 @@
 #include "Core/Utils/SparseSet.hpp"
 #include "Core/Utils/SafePtr.hpp"
 #include "Rendering/Pipeline/DebugResourceDeclaration.hpp"
+#include "Rhi/Interfaces/Core/RhiCommandBuffer.hpp"
 #include "Core/Utils/Flags.hpp"
 
 namespace lum::render {
@@ -30,17 +31,15 @@ namespace lum::render {
 	class PassBuilder {
 	public:
 
-		GraphImageID CreateImage(const rhi::ImageCreateInfo& info);
-		void DeclareImageAccess(const GraphImageID id, ResourceAccessFlags access) noexcept;
-		void SetPassName(const String& name);
+		GraphImageID CreateImage( const rhi::ImageCreateInfo& info );
+		void DeclareImageAccess( const GraphImageID id, const GraphImageDeclaration& decl ) noexcept;
 
 	private:
 
 		friend class RenderGraph;
 
 		std::vector<std::pair<GraphImageID, rhi::ImageCreateInfo>> m_RegisteredImages{};
-		std::vector<std::pair<GraphImageID, ResourceAccessFlags>> m_DeclaredAccess{};
-		detail::DebugResourceDeclarations m_Declarations{};
+		detail::ResourceDeclarations m_Declarations{};
 		PassDetails m_Details{};
 
 	};
@@ -52,14 +51,16 @@ namespace lum::render {
 	class ExecutePassContext {
 	public:
 
-		rhi::ImageHandle GetImage(const GraphImageID id) const;
+		rhi::ImageHandle GetImage( const GraphImageID id ) const;
+		rhi::CommandBuffer& GetCommandBuffer( ) noexcept { return m_CommandBuffer; }
 
 	private:
 
 		friend class RenderGraph;
 
+		rhi::CommandBuffer m_CommandBuffer{};
 		SafePtr<SparseSet<GraphID, rhi::ImageHandle>> m_Images = nullptr;
-		detail::DebugResourceDeclarations m_Declarations{};
+		detail::ResourceDeclarations m_Declarations{};
 		StringView m_PassName{};
 
 	};
@@ -70,14 +71,14 @@ namespace lum::render {
 	class IRenderPass {
 	public:
 
-		virtual ~IRenderPass() = default;
+		virtual ~IRenderPass( ) = default;
 
-		virtual void Setup(const PassSetupInfo& info, PassBuilder& builder) = 0;
-		virtual void RefreshResources() = 0;
-		virtual void Execute(ExecutePassContext& ctx) = 0;
+		virtual void Setup( const PassSetupInfo& info, PassBuilder& builder ) = 0;
+		virtual void Execute( ExecutePassContext& ctx ) = 0;
+		virtual void OnResize( uint32 width, uint32 height ) {}
 
-		void SetName(const String& name) { m_Name = name; }
-		const StringView GetName() const noexcept { return m_Name; }
+		void SetName( const String& name ) { m_Name = name; }
+		const StringView GetName( ) const noexcept { return m_Name; }
 
 	protected:
 
