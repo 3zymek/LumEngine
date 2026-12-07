@@ -55,6 +55,7 @@ namespace lum {
 			Vector3 m_Up{};
 			Vector3 m_Right{};
 			float32 m_Fov = 60.0f; // In degrees
+			float32 m_AspectRatio = 0.0f;
 
 		};
 

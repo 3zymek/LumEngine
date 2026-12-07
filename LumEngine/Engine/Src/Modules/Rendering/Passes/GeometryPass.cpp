@@ -308,13 +308,14 @@ namespace lum::render {
 	void GeometryPass::SubmitCameraData(const CameraData& data) {
 
 		m_PendingCamera.m_View = LookAt(data.m_Position, data.m_Position + data.m_Front, data.m_Up);
-		rhi::Extent2D swapchainExtent = m_Ctx().m_RenderDevice().GetSwapchainExtent();
+		
 		m_PendingCamera.m_Projection = Perspective(
-			Radians(data.m_Fov),
-			static_cast<float64>(swapchainExtent.m_Width) / static_cast<float64>(swapchainExtent.m_Height),
+			Radians( data.m_Fov ),
+			data.m_AspectRatio,
 			0.01f,
 			10000.0f
 		);
+
 		m_PendingCamera.m_InvertedProjection = Inverse(m_PendingCamera.m_Projection);
 
 		auto& pos = data.m_Position;

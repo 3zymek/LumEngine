@@ -13,9 +13,9 @@ namespace lum::editor {
 	class EditorCamera {
 	public:
 		// Hold the right mouse button to look around and use WASD to move.
-		void Update(float64 deltaTime, render::Renderer& renderer);
+		void Update( float64 deltaTime, render::Renderer& renderer );
 
-		void SetAspectRatio(float32 ratio) noexcept { m_AspectRatio = ratio; }
+		void SetAspectRatio( float32 ratio ) { m_AspectRatio = ratio; }
 
 	private:
 		float32 m_MovementSpeed = 8.0f;
