@@ -79,7 +79,7 @@ namespace lum::render {
 
 	void Renderer::SubmitCameraData(const CameraData& data) noexcept {
 		m_GeometryPass.SubmitCameraData(data);
-		//m_LightPass.SubmitCameraData( data );
+		m_LightPass.SubmitCameraData(data);
 	}
 
 	void Renderer::BeginFrame() {
@@ -142,13 +142,13 @@ namespace lum::render {
 		m_GeometryPass.SubmitInstance(rectangleInstance);
 
 
-		/*
+
 		DirectionalLight light{};
-		light.m_Direction = Normalize( Vector4( -0.4f, -1.0f, -0.3f, 0.0f ) );
-		light.m_Color = Vector4( 1.0f, 0.96f, 0.88f, 0.0f );
+		light.m_Direction = Normalize(Vector4(-0.4f, -1.0f, -0.3f, 0.0f));
+		light.m_Color = Vector4(1.0f, 0.96f, 0.88f, 0.0f);
 		light.m_Intensity = 2.5f;
 		m_LightPass.SetDirectionalLight(light);
-		*/
+
 
 		// DEBUG ///////////////////////////////////////////////////////////
 

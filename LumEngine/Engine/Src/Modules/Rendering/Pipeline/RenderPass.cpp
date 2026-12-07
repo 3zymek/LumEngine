@@ -25,28 +25,26 @@
 
 namespace lum::render {
 
-	rhi::ImageHandle PassContext::GetImage( const GraphImageID id ) const {
+	rhi::ImageHandle PassContext::GetImage(const GraphImageID id) const {
 
-		m_Declarations.ValidateImage( id, m_PassName );
-		return m_Images( )[ static_cast<GraphID>(id) ].m_Handle;
+		m_Declarations.ValidateImage(id, m_PassName);
+		return m_Images()[static_cast<GraphID>(id)].m_Handle;
 
 	}
 
-	GraphImageID PassBuilder::CreateImage( const GraphImageCreateInfo& info ) {
+	GraphImageID PassBuilder::CreateImage(const GraphImageCreateInfo& info) {
 
-		GraphImageID id( UniqueID<GraphImageID>::Get( ) );
+		GraphImageID id(UniqueID<GraphImageID>::Get());
 
-		m_RegisteredImages.push_back( { id, info } );
+		m_RegisteredImages.push_back({ id, info });
 
 		return id;
 
 	}
 
-	void PassBuilder::DeclareImageAccess( const GraphImageID id, const GraphImageDeclaration& decl ) noexcept {
+	void PassBuilder::DeclareImageAccess(const GraphImageID id, const GraphImageDeclaration& decl) noexcept {
 
-		m_Declarations.DeclareImage( id, decl );
-
-		LUM_LOG_DEBUG( "GRANTED ACCESS TO IMAGE ID {}", id.m_Value );
+		m_Declarations.DeclareImage(id, decl);
 
 	}
 

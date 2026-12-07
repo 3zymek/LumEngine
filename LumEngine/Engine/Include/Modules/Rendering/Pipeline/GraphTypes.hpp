@@ -39,7 +39,7 @@ namespace lum::render {
 	};
 
 	struct GraphImageCreateInfo {
-		
+
 		rhi::ImageCreateInfo m_RhiInfo{};
 		bool m_AlignExtentToWindow = false;
 

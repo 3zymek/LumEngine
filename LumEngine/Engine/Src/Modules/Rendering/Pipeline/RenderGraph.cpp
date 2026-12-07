@@ -57,6 +57,7 @@ namespace lum::render {
 			if (imageInfo.m_AlignExtentToWindow) {
 				auto extent = m_Ctx().m_RenderDevice().GetSwapchainExtent();
 				imageInfo.m_RhiInfo.m_Extent = { extent.m_Width, extent.m_Height, 1 };
+				m_ImagesToAlign.push_back(id);
 			}
 
 			GraphImage img{};
@@ -85,6 +86,25 @@ namespace lum::render {
 
 		PassContext ctx{};
 		ctx.m_Images = m_Images;
+
+		if (m_WindowResized) {
+
+			auto extent = m_Ctx().m_RenderDevice().GetSwapchainExtent();
+
+			for (auto& img : m_ImagesToAlign) {
+
+				auto& slot = m_Images[static_cast<GraphID>(img)];
+				m_Ctx().m_RenderDevice().DestroyImage(slot.m_Handle);
+				slot.m_CreateInfo.m_RhiInfo.m_Extent = {
+					extent.m_Width, extent.m_Height, 1
+				};
+				slot.m_Handle = m_Ctx().m_RenderDevice().CreateImage(slot.m_CreateInfo.m_RhiInfo);
+
+				LUM_LOG_DEBUG("REPRODUCING IMAGE ID {}", img.m_Value);
+
+			}
+
+		}
 
 		for (auto& pass : m_Passes) {
 

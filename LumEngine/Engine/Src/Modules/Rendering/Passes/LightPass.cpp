@@ -247,6 +247,10 @@ namespace lum::render {
 		update_resource_set(ctx);
 	}
 
+	void LightPass::OnResize(PassContext& ctx, uint32 width, uint32 height) {
+		update_resource_set(ctx);
+	}
+
 	void LightPass::SetInputs(GeometryOutputs out) noexcept {
 		m_Albedo = out.m_Albedo;
 		m_Depth = out.m_Depth;

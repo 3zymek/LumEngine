@@ -58,6 +58,7 @@ namespace lum::render {
         void Setup(const PassSetupInfo& info, PassBuilder& builder) override;
         void Execute(PassContext& ctx) override;
         void OnResourcesCreated(PassContext& ctx) override;
+        void OnResize(PassContext& ctx, uint32 width, uint32 height) override;
 
         void SetInputs(GeometryOutputs out) noexcept;
         GraphImageID GetOutputs() noexcept;

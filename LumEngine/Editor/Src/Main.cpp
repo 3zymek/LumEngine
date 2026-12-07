@@ -15,6 +15,7 @@
 #include "Rendering/VertexLayoutConfig.hpp"
 #include "Engine.hpp"
 #include <filesystem>
+#include "Event/Events/WindowEvents.hpp"
 
 int main(int argc, char* argv[]) {
 
@@ -44,7 +45,15 @@ int main(int argc, char* argv[]) {
 	engine.Initialize(info);
 	lum::editor::EditorCamera editorCamera{};
 
+	engine.EventBus().SubscribePermanently<lum::EWindowResized>(
+		[&](const lum::EWindowResized& ev) {
+			lum::float64 ar = static_cast<lum::float64>(ev.m_Width) / static_cast<lum::float64>(ev.m_Height);
+			editorCamera.SetAspectRatio(ar);
+		}
+	);
+
 	while (engine.Running()) {
+
 
 		engine.BeginFrame();
 		editorCamera.Update(engine.GetDeltaTime(), engine.Render().m_Renderer);
