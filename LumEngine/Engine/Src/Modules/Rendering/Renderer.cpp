@@ -32,11 +32,11 @@
 
 namespace lum::render {
 
-	void Renderer::Initialize( const RendererContext& ctx, ev::EventBus& bus ) {
+	void Renderer::Initialize(const RendererContext& ctx, ev::EventBus& bus) {
 
 		m_Ctx = ctx;
 
-		m_Graph.Initialize( m_Ctx );
+		m_Graph.Initialize(m_Ctx);
 
 		render::PassSetupInfo info{};
 		info.m_RenderContext = m_Ctx;
@@ -45,8 +45,17 @@ namespace lum::render {
 
 			PassBuilder builder{};
 
-			m_GeometryPass.Setup( info, builder );
-			m_Graph.RegisterPass( builder, m_GeometryPass );
+			m_GeometryPass.Setup(info, builder);
+			m_Graph.RegisterPass(builder, m_GeometryPass);
+
+		}
+
+		{
+
+			PassBuilder builder{};
+			m_LightPass.SetInputs(m_GeometryPass.GetOutputs());
+			m_LightPass.Setup(info, builder);
+			m_Graph.RegisterPass(builder, m_LightPass);
 
 		}
 
@@ -54,83 +63,83 @@ namespace lum::render {
 
 			PassBuilder builder{};
 
-			m_ScreenPass.SetInputs( m_GeometryPass.GetOutputs( ) );
-			m_ScreenPass.Setup( info, builder );
-			m_Graph.RegisterPass( builder, m_ScreenPass );
+			m_ScreenPass.SetInputs(m_LightPass.GetOutputs());
+			m_ScreenPass.Setup(info, builder);
+			m_Graph.RegisterPass(builder, m_ScreenPass);
 
 		}
 
 	}
 
-	void Renderer::SubmitInstance( const RenderInstance& instance ) noexcept {
+	void Renderer::SubmitInstance(const RenderInstance& instance) noexcept {
 
-		m_GeometryPass.SubmitInstance( instance );
+		m_GeometryPass.SubmitInstance(instance);
 
 	}
 
-	void Renderer::SubmitCameraData( const CameraData& data ) noexcept {
-		m_GeometryPass.SubmitCameraData( data );
+	void Renderer::SubmitCameraData(const CameraData& data) noexcept {
+		m_GeometryPass.SubmitCameraData(data);
 		//m_LightPass.SubmitCameraData( data );
 	}
 
-	void Renderer::BeginFrame( ) {
+	void Renderer::BeginFrame() {
 	}
 
-	void Renderer::EndFrame( ) {
+	void Renderer::EndFrame() {
 
-		if (!m_Ctx.m_RenderDevice( ).BeginFrame( ))
+		if (!m_Ctx.m_RenderDevice().BeginFrame())
 			return;
 
 		// DEBUG ///////////////////////////////////////////////////////////
 
-		static OwningPtr<CStaticMesh> mesh = OwningPtr<CStaticMesh>::Create( );
+		static OwningPtr<CStaticMesh> mesh = OwningPtr<CStaticMesh>::Create();
 
 		static bool triangleLoaded = false;
 		if (!triangleLoaded) {
-			auto handle = ResourceRegistry::GetStatic( ).LoadResourceFromFile<ResourceType::Mesh>(
-				ResourceLoader::ResolveResourcePath( ResourceRoot::External, "TestTriangle.obj" )
+			auto handle = ResourceRegistry::GetStatic().LoadResourceFromFile<ResourceType::Mesh>(
+				ResourceLoader::ResolveResourcePath(ResourceRoot::External, "TestTriangle.obj")
 			);
-			mesh( ).m_ResourceHandle = handle;
+			mesh().m_ResourceHandle = handle;
 			triangleLoaded = true;
 		}
 
-		static OwningPtr<CStaticMesh> rectangleMesh = OwningPtr<CStaticMesh>::Create( );
+		static OwningPtr<CStaticMesh> rectangleMesh = OwningPtr<CStaticMesh>::Create();
 		static bool rectangleLoaded = false;
 		if (!rectangleLoaded) {
-			auto handle = ResourceRegistry::GetStatic( ).LoadResourceFromFile<ResourceType::Mesh>(
-				ResourceLoader::ResolveResourcePath( ResourceRoot::External, "TestRectangle.obj" )
+			auto handle = ResourceRegistry::GetStatic().LoadResourceFromFile<ResourceType::Mesh>(
+				ResourceLoader::ResolveResourcePath(ResourceRoot::External, "TestRectangle.obj")
 			);
-			rectangleMesh( ).m_ResourceHandle = handle;
+			rectangleMesh().m_ResourceHandle = handle;
 			rectangleLoaded = true;
 		}
 
-		static OwningPtr<CTransform> transform = OwningPtr<CTransform>::Create( );
+		static OwningPtr<CTransform> transform = OwningPtr<CTransform>::Create();
 
-		static OwningPtr<CMaterialInstance> material = OwningPtr<CMaterialInstance>::Create( );
-		material( ).m_BaseColor = Vector3( 1.0f, 0.0f, 0.0f );
+		static OwningPtr<CMaterialInstance> material = OwningPtr<CMaterialInstance>::Create();
+		material().m_BaseColor = Vector3(1.0f, 0.0f, 0.0f);
 
 		RenderInstance instance{};
 		instance.m_Material = material;
 		instance.m_StaticMesh = mesh;
 		instance.m_Transform = transform;
 
-		m_GeometryPass.SubmitInstance( instance );
+		m_GeometryPass.SubmitInstance(instance);
 
-		static OwningPtr<CTransform> rectangleTransform = OwningPtr<CTransform>::Create( );
-		static OwningPtr<CMaterialInstance> rectangleMaterial = OwningPtr<CMaterialInstance>::Create( );
+		static OwningPtr<CTransform> rectangleTransform = OwningPtr<CTransform>::Create();
+		static OwningPtr<CMaterialInstance> rectangleMaterial = OwningPtr<CMaterialInstance>::Create();
 		static bool rectangleTransformInitialized = false;
 		if (!rectangleTransformInitialized) {
-			rectangleTransform( ).m_Position = Vector3( 1.5f, 0.0f, -1.4f );
-			rectangleTransform( ).m_WorldMatrix = Translate( Matrix4( 1.0f ), rectangleTransform( ).m_Position );
+			rectangleTransform().m_Position = Vector3(1.5f, 0.0f, -1.4f);
+			rectangleTransform().m_WorldMatrix = Translate(Matrix4(1.0f), rectangleTransform().m_Position);
 			rectangleTransformInitialized = true;
 		}
 
-		rectangleMaterial( ).m_BaseColor = Vector3( 0.0f, 1.0f, 1.0f );
+		rectangleMaterial().m_BaseColor = Vector3(0.0f, 1.0f, 1.0f);
 		RenderInstance rectangleInstance{};
 		rectangleInstance.m_Material = rectangleMaterial;
 		rectangleInstance.m_StaticMesh = rectangleMesh;
 		rectangleInstance.m_Transform = rectangleTransform;
-		m_GeometryPass.SubmitInstance( rectangleInstance );
+		m_GeometryPass.SubmitInstance(rectangleInstance);
 
 
 		/*
@@ -143,10 +152,10 @@ namespace lum::render {
 
 		// DEBUG ///////////////////////////////////////////////////////////
 
-		m_Graph.ExecuteAll( );
+		m_Graph.ExecuteAll();
 
 
-		m_Ctx.m_RenderDevice( ).EndFrame( );
+		m_Ctx.m_RenderDevice().EndFrame();
 
 	}
 

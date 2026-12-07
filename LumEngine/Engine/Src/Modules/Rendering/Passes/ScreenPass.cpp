@@ -14,14 +14,15 @@
 #include "Rendering/Passes/GeometryPass.hpp"
 #include "Rendering/Pipeline/RenderGraph.hpp"
 #include "Rendering/Pipeline/RenderPass.hpp"
+#include "Rendering/Passes/GeometryPass.hpp"
 
 namespace lum::render {
 
-	void ScreenPass::Setup( const PassSetupInfo& info, PassBuilder& builder ) {
+	void ScreenPass::Setup(const PassSetupInfo& info, PassBuilder& builder) {
 
-		SetName( "Screen" );
+		SetName("Screen");
 
-		info.m_RenderContext( ).Assert( );
+		info.m_RenderContext().Assert();
 		m_Ctx = info.m_RenderContext;
 
 		{ // Swapchain output
@@ -29,62 +30,64 @@ namespace lum::render {
 			GraphImageDeclaration decl{};
 			decl.m_Access = ResourceAccess::Write;
 			decl.m_Use = rhi::ImageUse::ColorAttachment;
-			builder.DeclareImageAccess( k_SwapchainImageId, decl );
+			builder.DeclareImageAccess(k_SwapchainImageId, decl);
 
 		}
 		{ // Geometry input (DEBUG)
+
 			GraphImageDeclaration decl{};
 			decl.m_Access = ResourceAccess::Read;
 			decl.m_Stages = rhi::ShaderStageFlag::Fragment;
 			decl.m_Use = rhi::ImageUse::Sampled;
-			builder.DeclareImageAccess( m_AlbedoImage, decl );
+			builder.DeclareImageAccess(m_OutputImage, decl);
+
 		}
 
-		create_main_pipeline( );
-		setup_resources( );
+		create_main_pipeline();
+		setup_resources();
 
 	}
 
-	void ScreenPass::Execute( PassContext& ctx ) {
+	void ScreenPass::Execute(PassContext& ctx) {
 
 		auto& cmdBuffer = ctx.GetCommandBuffer();
 
 		rhi::RenderingAttachment swapchainAttachment{};
-		swapchainAttachment.m_Image = ctx.GetImage( k_SwapchainImageId );
+		swapchainAttachment.m_Image = ctx.GetImage(k_SwapchainImageId);
 		swapchainAttachment.m_StoreOp = rhi::StoreOp::Store;
 		swapchainAttachment.m_LoadOp = rhi::LoadOp::Clear;
-		swapchainAttachment.m_ClearValue = rhi::RenderingAttachment::ClearValue::Color( { 0.0f, 0.0f, 0.0f, 0.0f } );
+		swapchainAttachment.m_ClearValue = rhi::RenderingAttachment::ClearValue::Color({ 0.0f, 0.0f, 0.0f, 0.0f });
 
 		rhi::cmd::BeginRendering beginRendering{};
-		beginRendering.m_RenderArea = m_Ctx( ).m_RenderDevice( ).GetSwapchainExtent( );
-		beginRendering.m_ColorAttachments.PushBack( swapchainAttachment );
+		beginRendering.m_RenderArea = m_Ctx().m_RenderDevice().GetSwapchainExtent();
+		beginRendering.m_ColorAttachments.PushBack(swapchainAttachment);
 		beginRendering.m_LayerCount = 1;
 
-		cmdBuffer.Push( beginRendering );
+		cmdBuffer.Push(beginRendering);
 
 		rhi::cmd::BindGraphicsPipeline bindPip{
 			.m_Handle = m_Pipeline
 		};
-		cmdBuffer.Push( bindPip );
+		cmdBuffer.Push(bindPip);
 
 		rhi::cmd::BindVertexBuffers bindVbo{};
-		bindVbo.m_BufferHandles.PushBack( m_VertexBuffer );
-		cmdBuffer.Push( bindVbo );
+		bindVbo.m_BufferHandles.PushBack(m_VertexBuffer);
+		cmdBuffer.Push(bindVbo);
 
 		rhi::cmd::BindElementBuffer bindEbo{
 			.m_BufferHandle = m_ElementBuffer
 		};
-		cmdBuffer.Push( bindEbo );
+		cmdBuffer.Push(bindEbo);
 
 		rhi::cmd::SetScissors setScissors{};
 		rhi::cmd::SetViewport setViewport{};
-		cmdBuffer.Push( setScissors );
-		cmdBuffer.Push( setViewport );
+		cmdBuffer.Push(setScissors);
+		cmdBuffer.Push(setViewport);
 
 		rhi::cmd::BindResourceSet bindSet{
 			.m_SetHandle = m_ResourceSet
 		};
-		cmdBuffer.Push( bindSet );
+		cmdBuffer.Push(bindSet);
 
 		rhi::cmd::DrawIndexed drawIndexed{
 			.m_IndexCount = 6,
@@ -92,68 +95,68 @@ namespace lum::render {
 			.m_FirstIndex = 0,
 			.m_VertexOffset = 0
 		};
-		cmdBuffer.Push( drawIndexed );
+		cmdBuffer.Push(drawIndexed);
 
-		cmdBuffer.Push( rhi::cmd::EndRendering{} );
-
-	}
-
-	void ScreenPass::OnResize( PassContext& ctx, uint32 width, uint32 height ) {
-
-		update_resource_set( ctx );
+		cmdBuffer.Push(rhi::cmd::EndRendering{});
 
 	}
 
-	void ScreenPass::OnResourcesCreated( PassContext& ctx ) {
+	void ScreenPass::OnResize(PassContext& ctx, uint32 width, uint32 height) {
 
-		update_resource_set( ctx );
-
-	}
-
-	void ScreenPass::SetInputs( GeometryOutputs outputs ) {
-
-		m_AlbedoImage = outputs.m_Albedo;
+		update_resource_set(ctx);
 
 	}
 
+	void ScreenPass::OnResourcesCreated(PassContext& ctx) {
+
+		update_resource_set(ctx);
+
+	}
+
+	void ScreenPass::SetInputs(GraphImageID outputImage) {
+
+		m_OutputImage = outputImage;
+
+	}
 
 
-	void ScreenPass::setup_resources( ) {
+
+	void ScreenPass::setup_resources() {
 
 		{ // Frame sampler
 
 			rhi::SamplerCreateInfo info{};
-			m_Sampler = m_Ctx( ).m_RenderDevice( ).CreateSampler( info );
+			m_Sampler = m_Ctx().m_RenderDevice().CreateSampler(info);
 
 		}
 		{ // VBO
 			rhi::BufferCreateInfo info{};
 			info.m_Usage = rhi::BufferUsageFlag::Vertex;
-			info.m_BufferSize = s_Vertices.size( ) * sizeof( rhi::Vertex );
-			info.m_DataSize = s_Vertices.size( ) * sizeof( rhi::Vertex );
-			info.m_Data = s_Vertices.data( );
-			m_VertexBuffer = m_Ctx( ).m_RenderDevice( ).CreateBuffer( info );
+			info.m_BufferSize = s_Vertices.size() * sizeof(rhi::Vertex);
+			info.m_DataSize = s_Vertices.size() * sizeof(rhi::Vertex);
+			info.m_Data = s_Vertices.data();
+			m_VertexBuffer = m_Ctx().m_RenderDevice().CreateBuffer(info);
 		}
 		{ // EBO
 			rhi::BufferCreateInfo info{};
 			info.m_Usage = rhi::BufferUsageFlag::Element;
-			info.m_BufferSize = s_Indices.size( ) * sizeof( uint32 );
-			info.m_DataSize = s_Indices.size( ) * sizeof( uint32 );
-			info.m_Data = s_Indices.data( );
-			m_ElementBuffer = m_Ctx( ).m_RenderDevice( ).CreateBuffer( info );
+			info.m_BufferSize = s_Indices.size() * sizeof(uint32);
+			info.m_DataSize = s_Indices.size() * sizeof(uint32);
+			info.m_Data = s_Indices.data();
+			m_ElementBuffer = m_Ctx().m_RenderDevice().CreateBuffer(info);
 		}
 		{ // Resource set
 
 			rhi::ResourceSetCreateInfo info{};
 			info.m_Layout = m_ResourceLayout;
 
-			m_ResourceSet = m_Ctx( ).m_RenderDevice( ).CreateResourceSet( info );
+			m_ResourceSet = m_Ctx().m_RenderDevice().CreateResourceSet(info);
 
 		}
 
 	}
 
-	void ScreenPass::update_resource_set( PassContext& ctx ) {
+	void ScreenPass::update_resource_set(PassContext& ctx) {
 
 		rhi::CommandBuffer cmdBuffer{};
 		{ // Assign frame image and sampler to resource set
@@ -161,7 +164,7 @@ namespace lum::render {
 			rhi::UpdateImageInfo imageInfo{};
 			imageInfo.m_ArrayIndex = 0;
 			imageInfo.m_Binding = 0;
-			imageInfo.m_ImageHandle = ctx.GetImage( m_AlbedoImage );
+			imageInfo.m_ImageHandle = ctx.GetImage(m_OutputImage);
 
 			rhi::UpdateSamplerInfo samplerInfo{};
 			samplerInfo.m_ArrayIndex = 0;
@@ -170,18 +173,18 @@ namespace lum::render {
 
 			rhi::cmd::UpdateResourceSet setInfo{};
 			setInfo.m_SetHandle = m_ResourceSet;
-			setInfo.m_ImageInfos.PushBack( imageInfo );
-			setInfo.m_SamplerInfos.PushBack( samplerInfo );
+			setInfo.m_ImageInfos.PushBack(imageInfo);
+			setInfo.m_SamplerInfos.PushBack(samplerInfo);
 
-			cmdBuffer.Push( setInfo );
+			cmdBuffer.Push(setInfo);
 
 		}
 
-		m_Ctx( ).m_RenderDevice( ).SendCommandBuffer( cmdBuffer );
+		m_Ctx().m_RenderDevice().SendCommandBuffer(cmdBuffer);
 
 	}
 
-	void ScreenPass::create_main_pipeline( ) {
+	void ScreenPass::create_main_pipeline() {
 
 		{ // Resource layout
 
@@ -199,17 +202,17 @@ namespace lum::render {
 			samplerBinding.m_Type = rhi::ResourceType::Sampler;
 
 			rhi::ResourceLayoutCreateInfo info{};
-			info.m_Bindings.push_back( imageBinding );
-			info.m_Bindings.push_back( samplerBinding );
+			info.m_Bindings.push_back(imageBinding);
+			info.m_Bindings.push_back(samplerBinding);
 
-			m_ResourceLayout = m_Ctx( ).m_RenderDevice( ).CreateResourceLayout( info );
+			m_ResourceLayout = m_Ctx().m_RenderDevice().CreateResourceLayout(info);
 
 		}
 
 		{
 			rhi::PipelineCreateInfo info{};
 
-			info.m_Layout.m_ResourceLayouts.push_back( m_ResourceLayout );;
+			info.m_Layout.m_ResourceLayouts.push_back(m_ResourceLayout);;
 
 			auto& assembly = info.m_AssemblyPass;
 			assembly.m_PrimitiveRestart = false;
@@ -226,9 +229,9 @@ namespace lum::render {
 			rhi::ColorBlendAttachment attachment{};
 			attachment.m_BlendEnabled = false;
 			attachment.m_ColorMask = rhi::ColorComponentFlag::RGBA;
-			blend.m_Attachments.push_back( attachment );
+			blend.m_Attachments.push_back(attachment);
 
-			info.m_VertexInputPass = VertexLayoutConfiguration::GetStatic( ).GetDefaultConfiguration( );
+			info.m_VertexInputPass = VertexLayoutConfiguration::GetStatic().GetDefaultConfiguration();
 
 			rhi::ShaderInfo vertexInfo{};
 			vertexInfo.m_EntryPoint = "VertexMain";
@@ -236,7 +239,7 @@ namespace lum::render {
 				ResourceRoot::Internal, "Shaders/ScreenQuad.slang"
 			);
 			vertexInfo.m_Stage = rhi::ShaderStageFlag::Vertex;
-			info.m_ShaderInfos.push_back( vertexInfo );
+			info.m_ShaderInfos.push_back(vertexInfo);
 
 			rhi::ShaderInfo fragmentInfo{};
 			fragmentInfo.m_EntryPoint = "FragmentMain";
@@ -244,9 +247,9 @@ namespace lum::render {
 				ResourceRoot::Internal, "Shaders/ScreenQuad.slang"
 			);
 			fragmentInfo.m_Stage = rhi::ShaderStageFlag::Fragment;
-			info.m_ShaderInfos.push_back( fragmentInfo );
+			info.m_ShaderInfos.push_back(fragmentInfo);
 
-			m_Pipeline = m_Ctx( ).m_RenderDevice( ).CreatePipeline( info );
+			m_Pipeline = m_Ctx().m_RenderDevice().CreatePipeline(info);
 
 		}
 

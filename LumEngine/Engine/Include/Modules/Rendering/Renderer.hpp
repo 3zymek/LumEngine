@@ -54,7 +54,7 @@ namespace lum {
 			RenderGraph m_Graph{};
 
 			GeometryPass m_GeometryPass{};
-			//LightPass m_LightPass{};
+			LightPass m_LightPass{};
 			ScreenPass m_ScreenPass{};
 
 		};

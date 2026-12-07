@@ -29,19 +29,18 @@ namespace lum::render {
 	class ScreenPass : public IRenderPass {
 	public:
 
-		void Setup( const PassSetupInfo& info, PassBuilder& builder ) override;
-		void Execute( PassContext& ctx ) override;
-		void OnResize( PassContext& ctx, uint32 width, uint32 height ) override;
-		void OnResourcesCreated( PassContext& ctx ) override;
+		void Setup(const PassSetupInfo& info, PassBuilder& builder) override;
+		void Execute(PassContext& ctx) override;
+		void OnResize(PassContext& ctx, uint32 width, uint32 height) override;
+		void OnResourcesCreated(PassContext& ctx) override;
 
-		void SetInputs( GeometryOutputs outputs );
+		void SetInputs(GraphImageID outputImage);
 
 	private:
 
 		SafePtr<RendererContext> m_Ctx = nullptr;
 
-		GraphImageID m_ScreenImage{};
-		GraphImageID m_AlbedoImage{};
+		GraphImageID m_OutputImage{};
 		rhi::SamplerHandle m_Sampler{};
 
 		rhi::PipelineHandle m_Pipeline{};
@@ -63,9 +62,9 @@ namespace lum::render {
 			2, 3, 0
 		};
 
-		void setup_resources( );
-		void update_resource_set( PassContext& ctx );
-		void create_main_pipeline( );
+		void setup_resources();
+		void update_resource_set(PassContext& ctx);
+		void create_main_pipeline();
 
 	};
 

@@ -25,10 +25,45 @@
 
 namespace lum::render {
 
-	void LightPass::Initialize(RendererContext& ctx) {
+	void LightPass::Setup(const PassSetupInfo& info, PassBuilder& builder) {
 
-		ctx.Assert();
-		m_Ctx = ctx;
+		SetName("Light");
+
+		info.m_RenderContext().Assert();
+		m_Ctx = info.m_RenderContext;
+
+		{ // Lit image
+
+			GraphImageCreateInfo info{};
+			auto& rhiInfo = info.m_RhiInfo;
+			rhiInfo.m_Dimension = rhi::ImageDimension::Image2D;
+			rhiInfo.m_Format = rhi::ImageFormat::RGBA16_FLOAT;
+			rhiInfo.m_MipmapLevels = 1;
+			rhiInfo.m_ViewType = rhi::ImageViewType::Default;
+			rhiInfo.m_UsageFlags = rhi::ImageUsageFlag::ColorAttachment | rhi::ImageUsageFlag::ShaderSampled;
+			rhiInfo.m_SampleCount = rhi::SampleCount::Sample1;
+			info.m_AlignExtentToWindow = true;
+			m_Lit = builder.CreateImage(info);
+
+			GraphImageDeclaration decl{};
+			decl.m_Access = ResourceAccess::Write;
+			decl.m_Use = rhi::ImageUse::ColorAttachment;
+			builder.DeclareImageAccess(m_Lit, decl);
+
+		}
+
+		{ // Declare image use
+
+			GraphImageDeclaration decl{};
+			decl.m_Access = ResourceAccess::Read;
+			decl.m_Stages = rhi::ShaderStageFlag::Fragment;
+			decl.m_Use = rhi::ImageUse::Sampled;
+
+			builder.DeclareImageAccess(m_Albedo, decl);
+			builder.DeclareImageAccess(m_Depth, decl);
+			builder.DeclareImageAccess(m_Normal, decl);
+
+		}
 
 		{ // Resource layout
 
@@ -151,19 +186,11 @@ namespace lum::render {
 			m_FrameSampler = m_Ctx().m_RenderDevice().CreateSampler(info);
 		}
 
-		RefreshResources();
-
 	}
 
-	void LightPass::RefreshResources() {
-		rhi::CommandBuffer cmdBuffer{};
-		update_resource_set(cmdBuffer);
-		m_Ctx().m_RenderDevice().SendCommandBuffer(cmdBuffer);
-	}
+	void LightPass::Execute(PassContext& ctx) {
 
-	void LightPass::Execute() {
-		/*
-		rhi::CommandBuffer cmdBuffer{};
+		auto& cmdBuffer = ctx.GetCommandBuffer();
 
 		rhi::cmd::UpdateBuffer cameraUpdate{};
 		cameraUpdate.m_Buffer = m_CameraUbo;
@@ -176,19 +203,10 @@ namespace lum::render {
 		lightUpdate.m_NewData = &m_DirLight;
 		lightUpdate.m_DataSize = sizeof(m_DirLight);
 		cmdBuffer.Push(lightUpdate);
-		
-		
-		for (const auto attachment : { DeferredAttachment::Albedo, DeferredAttachment::Depth, DeferredAttachment::Normal }) {
-			rhi::cmd::TransitionImage sampled{};
-			sampled.m_Image = m_Ctx( ).m_DeferredBuffer().GetAttachment(attachment);
-			sampled.m_NewUse = rhi::ImageUse::Sampled;
-			sampled.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
-			cmdBuffer.Push(sampled);
-		}
-		
+
 
 		rhi::RenderingAttachment litAttachment{};
-		litAttachment.m_Image = m_Ctx( ).m_DeferredBuffer().GetAttachment(DeferredAttachment::Lit);
+		litAttachment.m_Image = ctx.GetImage(m_Lit);
 		litAttachment.m_StoreOp = rhi::StoreOp::Store;
 		litAttachment.m_LoadOp = rhi::LoadOp::Clear;
 		litAttachment.m_ClearValue = litAttachment.m_ClearValue.Color({ 0.0f, 0.0f, 0.0f, 0.0f });
@@ -197,11 +215,6 @@ namespace lum::render {
 		beginRendering.m_LayerCount = 1;
 		beginRendering.m_ColorAttachments.PushBack(litAttachment);
 		beginRendering.m_RenderArea = m_Ctx().m_RenderDevice().GetSwapchainExtent();
-
-		rhi::cmd::TransitionImage litAsAttachment{};
-		litAsAttachment.m_Image = m_Ctx( ).m_DeferredBuffer().GetAttachment(DeferredAttachment::Lit);
-		litAsAttachment.m_NewUse = rhi::ImageUse::ColorAttachment;
-		cmdBuffer.Push(litAsAttachment);
 
 		cmdBuffer.Push(beginRendering);
 
@@ -228,8 +241,20 @@ namespace lum::render {
 
 		cmdBuffer.Push(rhi::cmd::EndRendering{});
 
-		m_Ctx().m_RenderDevice().SendCommandBuffer(cmdBuffer);
-		*/
+	}
+
+	void LightPass::OnResourcesCreated(PassContext& ctx) {
+		update_resource_set(ctx);
+	}
+
+	void LightPass::SetInputs(GeometryOutputs out) noexcept {
+		m_Albedo = out.m_Albedo;
+		m_Depth = out.m_Depth;
+		m_Normal = out.m_Normal;
+	}
+
+	GraphImageID LightPass::GetOutputs() noexcept {
+		return m_Lit;
 	}
 
 	void LightPass::SetDirectionalLight(const DirectionalLight& light) noexcept {
@@ -244,22 +269,24 @@ namespace lum::render {
 		m_Camera.m_Position = Vector4(data.m_Position.m_X, data.m_Position.m_Y, data.m_Position.m_Z, 0.0f);
 	}
 
-	void LightPass::update_resource_set(rhi::CommandBuffer& cmdBuffer) noexcept {
-		/*
+	void LightPass::update_resource_set(PassContext& ctx) noexcept {
+
+		auto& cmdBuff = ctx.GetCommandBuffer();
+
 		rhi::cmd::UpdateResourceSet update{};
 		update.m_SetHandle = m_ResourceSet;
 
-		auto addUpdateInfo = [&](DeferredAttachment attachment, uint32 binding) {
+		auto addUpdateInfo = [&](GraphImageID id, uint32 binding) {
 			rhi::UpdateImageInfo image{};
 			image.m_ArrayIndex = 0;
-			image.m_ImageHandle = m_Ctx( ).m_DeferredBuffer().GetAttachment(attachment);
+			image.m_ImageHandle = ctx.GetImage(id);
 			image.m_Binding = binding;
 			update.m_ImageInfos.PushBack(image);
 			};
 
-		addUpdateInfo(DeferredAttachment::Albedo, 0);
-		addUpdateInfo(DeferredAttachment::Depth, 1);
-		addUpdateInfo(DeferredAttachment::Normal, 2);
+		addUpdateInfo(m_Albedo, 0);
+		addUpdateInfo(m_Depth, 1);
+		addUpdateInfo(m_Normal, 2);
 
 		rhi::UpdateBufferInfo camera{};
 		camera.m_BufferHandle = m_CameraUbo;
@@ -279,8 +306,8 @@ namespace lum::render {
 		sampler.m_SamplerHandle = m_FrameSampler;
 		update.m_SamplerInfos.PushBack(sampler);
 
-		cmdBuffer.Push(update);
-		*/
+		cmdBuff.Push(update);
+
 	}
 
 }

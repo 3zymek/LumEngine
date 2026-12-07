@@ -20,32 +20,14 @@
 #include "Rhi/Interfaces/Core/RhiBuffer.hpp"
 #include "Rhi/Interfaces/Core/RhiPipeline.hpp"
 #include "Rhi/Interfaces/Core/RhiSampler.hpp"
+#include "Rendering/Pipeline/RenderPass.hpp"
+#include "Rendering/Passes/GeometryPass.hpp"
 
 namespace lum {
     namespace rhi { class CommandBuffer; }
 } // namespace lum
 
 namespace lum::render {
-
-    /*
-    class NLightPass : public IRenderPass {
-    public:
-
-
-    private:
-
-
-    };
-    */
-
-
-
-
-
-
-
-
-
 
     class DeferredBuffer;
 
@@ -70,21 +52,28 @@ namespace lum::render {
     };
     */
 
-    class LightPass {
+    class LightPass : public IRenderPass {
     public:
 
-        void Initialize(RendererContext& ctx);
-        void RefreshResources();
-        void SubmitCameraData(const CameraData& data);
-        void Execute();
+        void Setup(const PassSetupInfo& info, PassBuilder& builder) override;
+        void Execute(PassContext& ctx) override;
+        void OnResourcesCreated(PassContext& ctx) override;
 
+        void SetInputs(GeometryOutputs out) noexcept;
+        GraphImageID GetOutputs() noexcept;
+
+        void SubmitCameraData(const CameraData& data);
         void SetDirectionalLight(const DirectionalLight& light) noexcept;
 
     private:
 
         SafePtr<RendererContext> m_Ctx = nullptr;
-
         DirectionalLight m_DirLight{};
+
+        GraphImageID m_Albedo{};
+        GraphImageID m_Depth{};
+        GraphImageID m_Normal{};
+        GraphImageID m_Lit{};
 
         struct CameraGPU {
             Matrix4 m_View{};
@@ -100,7 +89,8 @@ namespace lum::render {
         rhi::PipelineHandle m_LightsPipeline{};
         rhi::ResourceLayoutHandle m_ResourceLayout{};
         rhi::ResourceSetHandle m_ResourceSet{};
-        void update_resource_set(rhi::CommandBuffer& cmdBuffer) noexcept;
+
+        void update_resource_set(PassContext& ctx) noexcept;
 
     };
 
