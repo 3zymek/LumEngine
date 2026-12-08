@@ -100,8 +100,6 @@ namespace lum::render {
 				};
 				slot.m_Handle = m_Ctx().m_RenderDevice().CreateImage(slot.m_CreateInfo.m_RhiInfo);
 
-				LUM_LOG_DEBUG("REPRODUCING IMAGE ID {}", img.m_Value);
-
 			}
 
 		}

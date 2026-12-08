@@ -1,3 +1,77 @@
+#define PI 3.14159265359
+
+float3 Fresnel(float cosTheta, float3 f0)
+{
+    return f0 + (1.0 - f0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+}
+
+float GGX(float3 n, float3 h, float roughness)
+{
+    float a = max(roughness * roughness, 0.001);
+    float a2 = a * a;
+    float nDotH = max(dot(n, h), 0.0);
+    float nDotH2 = nDotH * nDotH;
+
+    float denom = (nDotH2 * (a2 - 1.0) + 1.0);
+    denom = PI * denom * denom;
+
+    return a2 / denom;
+}
+float SchlickGGX(float nDotV, float roughness)
+{
+    float r = roughness + 1.0;
+    float k = (r * r) / 8.0;
+    return nDotV / (nDotV * (1.0 - k) + k);
+}
+float GeometrySmith(float3 n, float3 v, float3 l, float roughness)
+{
+    float nDotV = max(dot(n, v), 0.0);
+    float nDotL = max(dot(n, l), 0.0);
+    float ggx1 = SchlickGGX(nDotV, roughness);
+    float ggx2 = SchlickGGX(nDotL, roughness);
+    return ggx1 * ggx2;
+}
+float3 CookTorrance(float3 n, float3 v, float3 l, float roughness, float3 f0)
+{
+    float3 h = normalize(v + l);
+
+    float d = GGX(n, h, roughness);
+    float g = GeometrySmith(n, v, l, roughness);
+    float3 f = Fresnel(max(dot(h, v), 0.0), f0);
+
+    float3 numerator = d * g * f;
+    float denom = 4.0 * max(dot(n, v), 0.0) * max(dot(n, l), 0.0) + 0.0001;
+    return numerator / denom;
+}
+
+struct LightningContext
+{
+    float3 m_Albedo = float3(0.0);
+    float3 m_N = float3(0.0);
+    float3 m_V = float3(0.0);
+    float3 m_F0 = float3(0.0);
+    float m_Roughness = 0.0;
+    float m_Metalness = 0.0;
+    float3 m_FragPos = float3(0.0);
+};
+void CalculateDirectionalLight(inout float3 result, LightningContext ctx)
+{
+    float shadow = 0.01;
+    float3 l = normalize(-u_DirectionalLight.m_Direction.xyz);
+
+    float3 h = normalize(ctx.m_V + l);
+    float nDotL = max(dot(ctx.m_N, l), 0.0);
+    float3 F = Fresnel(max(dot(h, ctx.m_V), 0.0), ctx.m_F0);
+    float3 kS = F;
+    float3 kD = (1.0 - kS) * (1.0 - ctx.m_Metalness);
+    float3 specular = CookTorrance(ctx.m_N, ctx.m_V, l, ctx.m_Roughness, ctx.m_F0);
+
+    float3 diffuse = (ctx.m_Albedo / PI) * kD;
+    result += (1.0 - shadow) * (diffuse + specular) * nDotL * u_DirectionalLight.m_Color.rgb * u_DirectionalLight.m_Intensity;
+}
+
+// Vertex shader
+
 struct VertexInput
 {
     uint sv_VertexIndex : SV_VertexID;
@@ -23,6 +97,8 @@ VertexOutput VertexMain(VertexInput input)
     out.m_UV = position * 0.5 + 0.5;
     return out;
 }
+
+// Fragment shader
 
 [vk_binding(0, 0)]
 Texture2D u_Albedo;
@@ -69,26 +145,42 @@ struct FragmentOutput
 [shader("fragment")]
 FragmentOutput FragmentMain(FragmentInput input)
 {
-    float3 albedo = u_Albedo.Sample(u_Sampler, input.m_UV).rgb;
+    float4 albedo = u_Albedo.Sample(u_Sampler, input.m_UV);
+    float roughness = albedo.a;
+
+    float4 normal = u_Normal.Sample(u_Sampler, input.m_UV);
+    float metalness = normal.a;
+    float3 normalMap = normal.rgb;
+
     float depth = u_Depth.Sample(u_Sampler, input.m_UV).r;
 
     float4 ndc = float4(
         input.m_UV * 2.0 - 1.0,
-        depth * 2.0 - 1.0,
-        1);
+        depth,
+        1.0);
 
     float4 viewPos = mul(u_CameraData.m_InvertedProjection, ndc);
     viewPos /= viewPos.w;
     float3 fragPos = viewPos.xyz;
 
-    float3 normal = u_Normal.Sample(u_Sampler, input.m_UV).xyz;
-    normal = normalize(normal);
+    float3 v = normalize(u_CameraData.m_Position.xyz - fragPos);
+    float3 n = normalize(normalMap);
 
-    float3 lightDir = normalize(-u_DirectionalLight.m_Direction.xyz);
-    float diffuse = max(dot(normal, lightDir), 0.0);
-    float3 lo = albedo * u_DirectionalLight.m_Color.rgb * u_DirectionalLight.m_Intensity * diffuse;
+    float3 f0 = lerp(float3(0.04), albedo.rgb, metalness);
 
-    FragmentOutput out;
-    out.sv_Color = float4(lo, 1.0);
-    return out;
+    float3 lo = float3(0.0);
+
+    LightningContext ctx;
+    ctx.m_Albedo = albedo.rgb;
+    ctx.m_F0 = f0;
+    ctx.m_FragPos = fragPos;
+    ctx.m_Metalness = metalness;
+    ctx.m_N = n;
+    ctx.m_V = v;
+    ctx.m_Roughness = roughness;
+    CalculateDirectionalLight(lo, ctx);
+
+    FragmentOutput shaderOut;
+    shaderOut.sv_Color = float4(lo.rgb, 1.0);
+    return shaderOut;
 }
