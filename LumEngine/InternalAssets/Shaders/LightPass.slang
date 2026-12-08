@@ -44,7 +44,7 @@ float3 CookTorrance(float3 n, float3 v, float3 l, float roughness, float3 f0)
     return numerator / denom;
 }
 
-struct LightningContext
+struct LightingContext
 {
     float3 m_Albedo = float3(0.0);
     float3 m_N = float3(0.0);
@@ -54,7 +54,7 @@ struct LightningContext
     float m_Metalness = 0.0;
     float3 m_FragPos = float3(0.0);
 };
-void CalculateDirectionalLight(inout float3 result, LightningContext ctx)
+void CalculateDirectionalLight(inout float3 result, LightingContext ctx)
 {
     float shadow = 0.01;
     float3 l = normalize(-u_DirectionalLight.m_Direction.xyz);
@@ -170,7 +170,7 @@ FragmentOutput FragmentMain(FragmentInput input)
 
     float3 lo = float3(0.0);
 
-    LightningContext ctx;
+    LightingContext ctx;
     ctx.m_Albedo = albedo.rgb;
     ctx.m_F0 = f0;
     ctx.m_FragPos = fragPos;

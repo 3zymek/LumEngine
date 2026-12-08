@@ -117,6 +117,8 @@ namespace lum::render {
 
 		static OwningPtr<CMaterialInstance> material = OwningPtr<CMaterialInstance>::Create();
 		material().m_BaseColor = Vector3(1.0f, 0.0f, 0.0f);
+		material( ).m_Roughness = 0.3f;
+		material( ).m_Metalness = 1.0f;
 
 		RenderInstance instance{};
 		instance.m_Material = material;
@@ -135,6 +137,9 @@ namespace lum::render {
 		}
 
 		rectangleMaterial().m_BaseColor = Vector3(0.0f, 1.0f, 1.0f);
+		rectangleMaterial( ).m_Roughness = 0.7f;
+		rectangleMaterial( ).m_Metalness = 0.3f;
+
 		RenderInstance rectangleInstance{};
 		rectangleInstance.m_Material = rectangleMaterial;
 		rectangleInstance.m_StaticMesh = rectangleMesh;

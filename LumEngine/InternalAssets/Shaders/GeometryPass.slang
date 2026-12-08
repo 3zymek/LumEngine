@@ -109,7 +109,8 @@ struct FragmentOutput
 FragmentOutput FragmentMain(FragmentInput input)
 {
     FragmentOutput output;
-    output.sv_Albedo = u_MaterialData[pc_Draw.m_MaterialIndex].m_BaseColor;
-    output.sv_Normal = float4(normalize(input.m_Normal), 1.0);
+    MaterialData materialData = u_MaterialData[pc_Draw.m_MaterialIndex];
+    output.sv_Albedo = float4(materialData.m_BaseColor.rgb, max(materialData.m_Roughness, 0.04));
+    output.sv_Normal = float4(normalize(input.m_Normal), max(materialData.m_Metalness, 0.04));
     return output;
 }
