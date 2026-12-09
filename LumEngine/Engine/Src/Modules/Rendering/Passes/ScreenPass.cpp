@@ -14,7 +14,7 @@
 #include "Rendering/Passes/GeometryPass.hpp"
 #include "Rendering/Pipeline/RenderGraph.hpp"
 #include "Rendering/Pipeline/RenderPass.hpp"
-#include "Rendering/Passes/GeometryPass.hpp"
+#include "Rendering/ShaderMacros.hpp"
 
 namespace lum::render {
 
@@ -158,17 +158,17 @@ namespace lum::render {
 
 	void ScreenPass::update_resource_set(PassContext& ctx) {
 
-		rhi::CommandBuffer cmdBuffer{};
+		auto& cmdBuffer = ctx.GetCommandBuffer();
 		{ // Assign frame image and sampler to resource set
 
 			rhi::UpdateImageInfo imageInfo{};
 			imageInfo.m_ArrayIndex = 0;
-			imageInfo.m_Binding = 0;
+			imageInfo.m_Binding = LUMSB_SCREEN_IMAGE;
 			imageInfo.m_ImageHandle = ctx.GetImage(m_OutputImage);
 
 			rhi::UpdateSamplerInfo samplerInfo{};
 			samplerInfo.m_ArrayIndex = 0;
-			samplerInfo.m_Binding = 1;
+			samplerInfo.m_Binding = LUMSB_SCREEN_SAMPLER;
 			samplerInfo.m_SamplerHandle = m_Sampler;
 
 			rhi::cmd::UpdateResourceSet setInfo{};
@@ -180,8 +180,6 @@ namespace lum::render {
 
 		}
 
-		m_Ctx().m_RenderDevice().SendCommandBuffer(cmdBuffer);
-
 	}
 
 	void ScreenPass::create_main_pipeline() {
@@ -190,13 +188,13 @@ namespace lum::render {
 
 			// Binding for screen image
 			rhi::ResourceSetBinding imageBinding{};
-			imageBinding.m_Binding = 0;
+			imageBinding.m_Binding = LUMSB_SCREEN_IMAGE;
 			imageBinding.m_ResourceCount = 1;
 			imageBinding.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
 			imageBinding.m_Type = rhi::ResourceType::SampledImage;
 
 			rhi::ResourceSetBinding samplerBinding{};
-			samplerBinding.m_Binding = 1;
+			samplerBinding.m_Binding = LUMSB_SCREEN_SAMPLER;
 			samplerBinding.m_ResourceCount = 1;
 			samplerBinding.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
 			samplerBinding.m_Type = rhi::ResourceType::Sampler;
@@ -236,7 +234,7 @@ namespace lum::render {
 			rhi::ShaderInfo vertexInfo{};
 			vertexInfo.m_EntryPoint = "VertexMain";
 			vertexInfo.m_Path = ResourceLoader::ResolveResourcePath(
-				ResourceRoot::Internal, "Shaders/ScreenQuad.slang"
+				ResourceRoot::Internal, "Shaders/ScreenPass.slang"
 			);
 			vertexInfo.m_Stage = rhi::ShaderStageFlag::Vertex;
 			info.m_ShaderInfos.push_back(vertexInfo);
@@ -244,7 +242,7 @@ namespace lum::render {
 			rhi::ShaderInfo fragmentInfo{};
 			fragmentInfo.m_EntryPoint = "FragmentMain";
 			fragmentInfo.m_Path = ResourceLoader::ResolveResourcePath(
-				ResourceRoot::Internal, "Shaders/ScreenQuad.slang"
+				ResourceRoot::Internal, "Shaders/ScreenPass.slang"
 			);
 			fragmentInfo.m_Stage = rhi::ShaderStageFlag::Fragment;
 			info.m_ShaderInfos.push_back(fragmentInfo);

@@ -4,24 +4,26 @@
 
 # LumEngine
 
-Learning indie game engine project from scratch in C++.
+Indie game engine project from scratch in C++.
 
 ![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)
 ![C++](https://img.shields.io/badge/C%2B%2B-20-blue.svg)
-![Status](https://img.shields.io/badge/status-in%20development-orange.svg)
+![Windows](https://img.shields.io/badge/platform-Windows-blue)
+![macOS](https://img.shields.io/badge/platform-macOS-lightgrey)
+![Status](https://img.shields.io/badge/status-active%20development-orange.svg)
 [![wakatime](https://wakatime.com/badge/user/310bcf3b-245b-4e4b-ae84-e536cedafdb5/project/76570d0f-e7ce-4eef-9927-b645e54e42de.svg)](https://wakatime.com/badge/user/310bcf3b-245b-4e4b-ae84-e536cedafdb5/project/76570d0f-e7ce-4eef-9927-b645e54e42de)
 
 </div>
 
 ## About
 
-This is my personal project where I'm learning game engine architecture by building one from the ground up. The goal is to understand how modern engines work by implementing core systems myself.
+This is my personal project where i put my passion into low-level programming into practice.
 
 <img width="1919" height="1052" alt="lumengine_june27" src="https://github.com/user-attachments/assets/28524e55-1351-4921-ba7a-1ea6dc3b2131" />
 
 *LumEngine editor showcase — June 27, 2026*
 
-**Status: Early Development** — Many features are incomplete or experimental.
+**Status: Active Development** — Lumen ecosystem is taking shape, and development is currently focused on integrating its components into a cohesive engine.
 
 ## Contributing
 
@@ -38,21 +40,33 @@ Any help is welcome — bug fixes, new features, or just feedback on the code.
 
 ```
 LumEngine/
-├── engine/
-│   ├── core/           # Core engine functionality
-│   ├── scene/          # Scene management (not implemented yet)
-│   └── utils/          # Utility functions/helpers
-└── modules/
-    ├── rhi/            # Rendering Hardware Interface
-    │   └── backend/    # OpenGL implementation
-    ├── ahi/            # Audio Hardware Interface
-    │   └── backend/    # FMOD implementation
-    ├── render/         # Render resources managers, renderer
-    ├── audio/          # Audio resources manager
-    ├── entity/         # ECS (Entity Component System)
-    ├── event/          # EBS (Event Bus System)
-    ├── platform/       # Window and input
-    └── scene/          # Scene management
+├── Editor/                 # Editor application
+│   ├── Include/
+│   │   ├── Core/
+│   │   └── Modules/
+│   └── Src/
+│       ├── Core/
+│       └── Modules/
+├── Engine/                 # Engine code
+│   ├── Include/
+│   │   ├── Core/
+│   │   └── Modules/
+│   │       ├── Ahi/        # Audio Hardware Interface
+│   │       ├── Audio/      # Audio systems and resources
+│   │       ├── Entity/     # Entity Component System (ECS)
+│   │       ├── Event/      # Event Bus System (EBS)
+│   │       ├── Platform/   # Window and input
+│   │       ├── Rendering/  # Renderer and render resources
+│   │       ├── Rhi/        # Rendering Hardware Interface
+│   │       └── Scene/      # Scene management
+│   └── Src/                # Engine implementation files
+├── External/               # Third-party dependencies
+└── InternalAssets/         # Engine and editor assets
+    ├── Branding/
+    ├── Fonts/
+    ├── Models/
+    ├── Shaders/
+    └── Textures/
 ```
 
 ### Prefixes
@@ -73,7 +87,6 @@ I use PascalCase for public functions and classes, snake_case for private method
 
 ### Requirements
 
-- MSVC (Visual Studio 2022)
 - CMake 3.20+
 - Python 3.x
 - .NET SDK (for LHC header compiler)
@@ -81,10 +94,9 @@ I use PascalCase for public functions and classes, snake_case for private method
 ### Build Steps
 
 ```
-!!! WORKS ONLY ON MSVC FOR NOW !!!
 1. Download and unpack the zip file
 2. Run "init.py" in root directory - this will download external packages and generate the project
-3. Enter the "build" folder and open the .sln file
+3. Open project in your text editor ("code ." for VSCode, .sln for MSVC)
 ```
 
 ## Known Issues

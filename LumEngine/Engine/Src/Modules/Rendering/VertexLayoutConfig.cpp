@@ -15,6 +15,7 @@
 // Header impl file
 #include "Rendering/VertexLayoutConfig.hpp"
 
+#include "Rendering/ShaderMacros.hpp"
 #include "Rhi/Interfaces/Core/RhiPipeline.hpp"
 #include "Rhi/RhiTypes.hpp"
 
@@ -39,7 +40,7 @@ namespace lum {
 
         // Position
         info.m_Attributes.push_back( {
-            0,
+            LUMSB_POSITION,
             0,
             offsetof( rhi::Vertex, m_Position ),
             rhi::ImageFormat::RGB32_FLOAT
@@ -47,7 +48,7 @@ namespace lum {
 
         // Normal
         info.m_Attributes.push_back( {
-            1,
+            LUMSB_NORMAL,
             0,
             offsetof( rhi::Vertex, m_Normal ),
             rhi::ImageFormat::RGB32_FLOAT
@@ -55,7 +56,7 @@ namespace lum {
 
         // UV
         info.m_Attributes.push_back( {
-            2,
+            LUMSB_TEXCOORD,
             0,
             offsetof( rhi::Vertex, m_UV ),
             rhi::ImageFormat::RGB32_FLOAT
@@ -63,15 +64,15 @@ namespace lum {
 
         // Tangent
         info.m_Attributes.push_back( {
-            3,
+            LUMSB_TANGENT,
             0,
             offsetof( rhi::Vertex, m_Tangent ),
             rhi::ImageFormat::RGB16_FLOAT
         } );
-
-        // Tangent
+        
+        // Bitangent
         info.m_Attributes.push_back( {
-            4,
+            LUMSB_BITANGENT,
             0,
             offsetof( rhi::Vertex, m_Bitangent ),
             rhi::ImageFormat::RGB16_FLOAT

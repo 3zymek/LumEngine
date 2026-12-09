@@ -66,13 +66,9 @@ namespace lum::rhi {
 		}
 
 		String engineIncludeRoot = ResourceLoader::GetEngineIncludeRoot().ToString();
-		String engineRoot = FileSystem::CurrentPath().ParentPath().ToString();
-		String enginePathRoot = (FileSystem::CurrentPath().ParentPath() / "LumEngine" / "Engine").ToString();
 
 		const char* searchPaths[] = {
-			engineRoot.c_str(),
-			engineIncludeRoot.c_str(),
-			enginePathRoot.c_str()
+			engineIncludeRoot.c_str()
 		};
 
 		slang::SessionDesc desc{};

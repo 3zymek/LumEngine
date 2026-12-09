@@ -41,9 +41,9 @@ namespace lum::render {
 	class RenderGraph {
 	public:
 
-		void Initialize(RendererContext& ctx);
-		void RegisterPass(PassBuilder& builder, IRenderPass& pass) noexcept;
-		void ExecuteAll();
+		void Initialize( RendererContext& ctx );
+		void RegisterPass( PassBuilder& builder, IRenderPass& pass ) noexcept;
+		void ExecuteAll( );
 
 	private:
 
@@ -55,15 +55,15 @@ namespace lum::render {
 		};
 
 		SafePtr<RendererContext> m_Ctx = nullptr;
-		SparseSet<GraphID, GraphImage> m_Images = SparseSet<GraphID, GraphImage>(k_MaxGraphImagesCount);
+		SparseSet<GraphID, GraphImage> m_Images = SparseSet<GraphID, GraphImage>( k_MaxGraphImagesCount );
 		std::vector<GraphImageID> m_ImagesToAlign{};
 		std::deque<GraphPass> m_Passes{};
 
 		bool m_WindowResized = false;
 		Vector2 m_WindowSize{};
 
-		void generate_barriers(PassContext& ctx);
-		void update_swapchain_image_handle() noexcept;
+		void generate_barriers( PassContext& ctx );
+		void update_swapchain_image_handle( ) noexcept;
 
 	};
 

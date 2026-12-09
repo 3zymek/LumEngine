@@ -21,6 +21,7 @@
 #include "Entity/Components/Material.hpp"
 #include "Entity/Components/Mesh.hpp" 
 #include "Entity/Components/Transform.hpp"
+#include "Modules/Rendering/ShaderMacros.hpp"
 #include "Rendering/RenderingTypes.hpp"
 #include "Rendering/VertexLayoutConfig.hpp"
 #include "Rhi/Interfaces/Core/RhiBuffer.hpp"
@@ -132,13 +133,13 @@ namespace lum::render {
 
 		{ // Resource layout
 			rhi::ResourceSetBinding cameraBinding{};
-			cameraBinding.m_Binding = 0;
-			cameraBinding.m_ShaderStages = rhi::ShaderStageFlag::Vertex;
+			cameraBinding.m_Binding = LUMSB_CAMERA_DATA;
 			cameraBinding.m_ResourceCount = 1;
+			cameraBinding.m_ShaderStages = rhi::ShaderStageFlag::Vertex;
 			cameraBinding.m_Type = rhi::ResourceType::UniformBuffer;
 
 			rhi::ResourceSetBinding materialBinding{};
-			materialBinding.m_Binding = 1;
+			materialBinding.m_Binding = LUMSB_MATERIAL_DATA;
 			materialBinding.m_ResourceCount = 1;
 			materialBinding.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
 			materialBinding.m_Type = rhi::ResourceType::StorageBuffer;
