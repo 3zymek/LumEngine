@@ -1,4 +1,4 @@
-#include "LumEngine/Engine/Include/Modules/Rendering/ShaderMacros.hpp"
+#include "Engine/Include/Modules/Rendering/ShaderMacros.hpp"
 
 float3 Fresnel(float cosTheta, float3 f0)
 {

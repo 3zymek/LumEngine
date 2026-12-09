@@ -65,21 +65,14 @@ namespace lum::rhi {
 			targetDesc.compilerOptionEntryCount = entries.size();
 		}
 
-		/*
-		String projectRoot = ResourceLoader::GetProjectRoot().ToString();
-		String engineRoot = ResourceLoader::GetEngineIncludeRoot().ToString();
+		String engineIncludeRoot = ResourceLoader::GetEngineIncludeRoot().ToString();
+		String engineRoot = FileSystem::CurrentPath().ParentPath().ToString();
+		String enginePathRoot = (FileSystem::CurrentPath().ParentPath() / "LumEngine" / "Engine").ToString();
 
 		const char* searchPaths[] = {
-			projectRoot.c_str(),
-			engineRoot.c_str()
-		};
-		*/
-
-		Path shaderSearchRoot = FileSystem::CurrentPath().ParentPath();
-		std::string searchRootStr = shaderSearchRoot.ToString();
-
-		const char* searchPaths[] = {
-			searchRootStr.c_str()
+			engineRoot.c_str(),
+			engineIncludeRoot.c_str(),
+			enginePathRoot.c_str()
 		};
 
 		slang::SessionDesc desc{};
