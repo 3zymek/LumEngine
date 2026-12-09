@@ -117,8 +117,8 @@ namespace lum::render {
 
 		static OwningPtr<CMaterialInstance> material = OwningPtr<CMaterialInstance>::Create();
 		material().m_BaseColor = Vector3(1.0f, 0.0f, 0.0f);
-		material( ).m_Roughness = 0.3f;
-		material( ).m_Metalness = 1.0f;
+		material().m_Metalness = 0.5;
+		material().m_Roughness = 0.5;
 
 		RenderInstance instance{};
 		instance.m_Material = material;
@@ -130,16 +130,18 @@ namespace lum::render {
 		static OwningPtr<CTransform> rectangleTransform = OwningPtr<CTransform>::Create();
 		static OwningPtr<CMaterialInstance> rectangleMaterial = OwningPtr<CMaterialInstance>::Create();
 		static bool rectangleTransformInitialized = false;
+
 		if (!rectangleTransformInitialized) {
+
 			rectangleTransform().m_Position = Vector3(1.5f, 0.0f, -1.4f);
 			rectangleTransform().m_WorldMatrix = Translate(Matrix4(1.0f), rectangleTransform().m_Position);
 			rectangleTransformInitialized = true;
+
 		}
 
 		rectangleMaterial().m_BaseColor = Vector3(0.0f, 1.0f, 1.0f);
-		rectangleMaterial( ).m_Roughness = 0.7f;
-		rectangleMaterial( ).m_Metalness = 0.3f;
-
+		rectangleMaterial().m_Roughness = 0.0;
+		rectangleMaterial().m_Metalness = 1.0;
 		RenderInstance rectangleInstance{};
 		rectangleInstance.m_Material = rectangleMaterial;
 		rectangleInstance.m_StaticMesh = rectangleMesh;

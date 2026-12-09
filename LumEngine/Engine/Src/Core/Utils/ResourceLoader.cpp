@@ -122,22 +122,22 @@ namespace lum {
 				else vert.m_Normal = { 0.0f, 0.0f, 0.0f };
 
 				if (mesh->HasTangentsAndBitangents()) {
-					/*
+
 					vert.m_Tangent = {
-						mesh->mTangents[ vertexIndex ].x,
-						mesh->mTangents[ vertexIndex ].y,
-						mesh->mTangents[ vertexIndex ].z
+						mesh->mTangents[vertexIndex].x,
+						mesh->mTangents[vertexIndex].y,
+						mesh->mTangents[vertexIndex].z
 					};
 					vert.m_Bitangent = {
-						mesh->mBitangents[ vertexIndex ].x,
-						mesh->mBitangents[ vertexIndex ].y,
-						mesh->mBitangents[ vertexIndex ].z
+						mesh->mBitangents[vertexIndex].x,
+						mesh->mBitangents[vertexIndex].y,
+						mesh->mBitangents[vertexIndex].z
 					};
-					*/
+
 				}
 				else {
-					//vert.m_Tangent = { 0.0f, 0.0f, 0.0f };
-					//vert.m_Bitangent = { 0.0f, 0.0f, 0.0f };
+					vert.m_Tangent = { 0.0f, 0.0f, 0.0f };
+					vert.m_Bitangent = { 0.0f, 0.0f, 0.0f };
 				}
 
 				if (mesh->mTextureCoords[0]) {
@@ -167,42 +167,6 @@ namespace lum {
 		}
 
 		return finalData;
-	}
-
-
-	Result<String> ResourceLoader::BuildShaderSource(ResourceRoot root, const Path& filepath) {
-
-		Path path = ResolveResourcePath(root, filepath);
-
-		auto shaderSourceResut = FileSystem::ReadAllText(path);
-		if (!shaderSourceResut) {
-			return shaderSourceResut;
-		}
-		auto& src = shaderSourceResut.ValueRef();
-
-		auto definesResult = FileSystem::ReadAllText(s_ShaderDefineFile);
-		if (!definesResult) {
-			return definesResult;
-		}
-		auto& defines = definesResult.ValueRef();
-
-		String version{};
-		String clippedSource{};
-		usize versionIdx = src.find("#version");
-		if (versionIdx != String::npos) {
-
-			usize end = src.find('\n', versionIdx);
-			version = src.substr(versionIdx, end - versionIdx);
-			clippedSource = src.substr(end);
-
-		}
-
-		std::stringstream ss;
-		ss << version << '\n';
-		ss << definesResult.ValueRef() << '\n';
-		ss << clippedSource;
-
-		return ss.str();
 	}
 
 	Path ResourceLoader::ResolveResourcePath(ResourceRoot root, const Path& filepath) {

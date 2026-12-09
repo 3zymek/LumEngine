@@ -54,7 +54,6 @@ int main(int argc, char* argv[]) {
 
 	while (engine.Running()) {
 
-
 		engine.BeginFrame();
 		editorCamera.Update(engine.GetDeltaTime(), engine.Render().m_Renderer);
 

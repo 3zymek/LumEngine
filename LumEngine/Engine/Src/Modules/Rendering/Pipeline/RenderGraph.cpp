@@ -55,6 +55,7 @@ namespace lum::render {
 		for (auto& [id, imageInfo] : builder.m_RegisteredImages) {
 
 			if (imageInfo.m_AlignExtentToWindow) {
+
 				auto extent = m_Ctx().m_RenderDevice().GetSwapchainExtent();
 				imageInfo.m_RhiInfo.m_Extent = { extent.m_Width, extent.m_Height, 1 };
 				m_ImagesToAlign.push_back(id);

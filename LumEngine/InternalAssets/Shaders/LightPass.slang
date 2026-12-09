@@ -1,4 +1,4 @@
-#define PI 3.14159265359
+#include "LumEngine/Engine/Include/Modules/Rendering/ShaderMacros.hpp"
 
 float3 Fresnel(float cosTheta, float3 f0)
 {
@@ -13,7 +13,7 @@ float GGX(float3 n, float3 h, float roughness)
     float nDotH2 = nDotH * nDotH;
 
     float denom = (nDotH2 * (a2 - 1.0) + 1.0);
-    denom = PI * denom * denom;
+    denom = LUMS_PI * denom * denom;
 
     return a2 / denom;
 }
@@ -66,7 +66,7 @@ void CalculateDirectionalLight(inout float3 result, LightingContext ctx)
     float3 kD = (1.0 - kS) * (1.0 - ctx.m_Metalness);
     float3 specular = CookTorrance(ctx.m_N, ctx.m_V, l, ctx.m_Roughness, ctx.m_F0);
 
-    float3 diffuse = (ctx.m_Albedo / PI) * kD;
+    float3 diffuse = (ctx.m_Albedo / LUMS_PI) * kD;
     result += (1.0 - shadow) * (diffuse + specular) * nDotL * u_DirectionalLight.m_Color.rgb * u_DirectionalLight.m_Intensity;
 }
 

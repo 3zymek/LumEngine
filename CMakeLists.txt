@@ -58,15 +58,12 @@ list(FILTER EXTERNAL_C EXCLUDE REGEX "/\\._")
 file(GLOB_RECURSE EXTERNAL_CPP_IMPL "${CMAKE_SOURCE_DIR}/LumEngine/External/Stb/Src/*.cpp")
 file(GLOB_RECURSE ENGINE_C          "${CMAKE_SOURCE_DIR}/LumEngine/Engine/Src/*.c")
 file(GLOB_RECURSE ENGINE_IPP        "${CMAKE_SOURCE_DIR}/LumEngine/Engine/Src/*.ipp")
-file(GLOB_RECURSE ENGINE_SHADERS    "${CMAKE_SOURCE_DIR}/LumEngine/Engine/*.vert"
-                                    "${CMAKE_SOURCE_DIR}/LumEngine/Engine/*.frag")
 
 add_library(LumEngine STATIC
     ${ENGINE_CPP}
     ${ENGINE_HEADERS}
     ${ENGINE_C}
     ${ENGINE_IPP}
-    ${ENGINE_SHADERS}
     ${EXTERNAL_C}
     ${EXTERNAL_CPP_IMPL}
 )

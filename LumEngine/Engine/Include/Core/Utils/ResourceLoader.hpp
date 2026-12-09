@@ -17,7 +17,7 @@
 namespace lum {
 
 	/* @brief Identifies the root directory used for asset path resolution. */
-	enum class LUM_API ResourceRoot : byte {
+	enum class LUM_API ResourceRoot : uint8 {
 		Internal, // Engine internal assets directory.
 		External  // Project root directory set by the user.
 	};
@@ -77,19 +77,20 @@ namespace lum {
 		/* @brief Sets the project root directory for external asset resolution.
 		* @param path Absolute path to the project root.
 		*/
-		static void SetProjectRoot(Path path) { s_ProjectRoot = path; }
+		static void SetProjectRoot(Path path) noexcept { s_ProjectRoot = path; }
 
 		/* @brief Sets the LumEngine source/content root used for bundled assets. */
-		static void SetRoot(Path path) {
+		static void SetRoot(Path path) noexcept {
 			s_InternalAssetsRoot = path / "InternalAssets";
-			s_ShaderDefineFile = path / "Engine" / "Include" / "Modules" / "Render" / "ShadersDefine.h";
 		}
 
+		/* @brief Returns the engine root path as a string. */
+		LUM_NODISCARD static Path GetEngineIncludeRoot() noexcept { return s_EngineIncludeRoot; }
+
 		/* @brief Returns the current project root path as a string. */
-		LUM_NODISCARD static String GetProjectRoot() { return s_ProjectRoot.ToString(); }
+		LUM_NODISCARD static Path GetProjectRoot() noexcept { return s_ProjectRoot; }
 
 		/* @brief Loads a texture from disk.
-		* @param root           Root directory identifier.
 		* @param filepath       Path relative to the selected root.
 		* @param expectedFormat Number of channels to force (1-4).
 		* @return TextureData on success, or empty on failure.
@@ -97,22 +98,12 @@ namespace lum {
 		LUM_NODISCARD static Result<ImageData> LoadImageFromFile(const Path& filepath, ImageChannels expectedFormat = ImageChannels::Native);
 
 		/* @brief Loads a mesh from disk.
-		* @param root Root directory identifier.
 		* @param filepath Path relative to the selected root.
 		* @return Populated MeshData or empty on failure.
 		*/
 		LUM_NODISCARD static Result<MeshGeometry> LoadMeshFromFile(const Path& filepath);
 
-		/* @brief Loads a shader source file from disk.
-		* Prepends the engine shader define header automatically.
-		* @param root Root directory identifier.
-		* @param filepath Path relative to the selected root.
-		* @return Shader source as String or empty on failure.
-		*/
-		LUM_NODISCARD static Result<String> BuildShaderSource(ResourceRoot root, const Path& filepath);
-
 		/* @brief Resolves an absolute path from a root directory and a relative filepath.
-		* @param root     Root directory identifier.
 		* @param filepath Path relative to the selected root.
 		* @return Resolved absolute path, or empty if the file does not exist.
 		*/
@@ -123,11 +114,10 @@ namespace lum {
 		/* @brief Absolute path to the project root (external assets). */
 		static inline Path s_ProjectRoot{ "" };
 
+		static inline Path s_EngineIncludeRoot = FileSystem::CurrentPath().ParentPath() / "LumEngine" / "Engine" / "Include";
+
 		/* @brief Absolute path to the engine internal assets directory. */
 		static inline Path s_InternalAssetsRoot = FileSystem::CurrentPath().ParentPath() / "LumEngine" / "InternalAssets";
-
-		/* @brief Path to the shared shader define header prepended to all shaders. */
-		static inline Path s_ShaderDefineFile = FileSystem::CurrentPath().ParentPath() / "LumEngine" / "Engine" / "Include" / "Modules" / "Render" / "ShadersDefine.h";
 
 		ResourceLoader(const ResourceLoader&) = delete;
 		ResourceLoader(ResourceLoader&&) = delete;
