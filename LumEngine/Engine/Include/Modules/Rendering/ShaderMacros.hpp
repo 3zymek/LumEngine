@@ -18,19 +18,36 @@
 
 #pragma once
 
+// Math
+
 #define LUMS_PI 3.14159265359
 
-#define LUMSB_POSITION 0
-#define LUMSB_NORMAL 1
-#define LUMSB_TEXCOORD 2
-#define LUMSB_TANGENT 3
-#define LUMSB_BITANGENT 4
+
+
+// Shader locations
+
+#define LUMSL_POSITION 0
+#define LUMSL_NORMAL 1
+#define LUMSL_TEXCOORD 2
+#define LUMSL_TANGENT 3
+#define LUMSL_BITANGENT 4
+
+// Overall shaders bindings
 
 #define LUMSB_CAMERA_DATA 0
 #define LUMSB_MATERIAL_DATA 1
 
-#define LUMSB_SCREEN_IMAGE 0
-#define LUMSB_SCREEN_SAMPLER 1
 
-#define LUMSB_GEOMETRY_ALBEDO 0
-#define LUMSB_GEOMETRY_NORMAL 1
+// Screen pass shader specific
+
+#define LUMSB_SCREEN_IMAGE 2
+#define LUMSB_SCREEN_SAMPLER 3
+
+
+// Light pass shader specific
+
+#define LUMSB_LIGHT_ALBEDO 2
+#define LUMSB_LIGHT_DEPTH 3
+#define LUMSB_LIGHT_NORMAL 4
+#define LUMSB_LIGHT_SAMPLER 5
+#define LUMSB_LIGHT_DIRECTIONAL 6

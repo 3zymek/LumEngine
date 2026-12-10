@@ -21,21 +21,28 @@ float3x3 inverse(float3x3 m)
 
 struct VertexInput
 {
-    [vk_location(LUMSB_POSITION)] float3 m_Position : POSITION;
-    
-    [vk_location(LUMSB_NORMAL)] float3 m_Normal : NORMAL;
+    [vk_location(LUMSL_POSITION)]
+    float3 m_Position : POSITION;
 
-    [vk_location(LUMSB_TEXCOORD)] float2 m_UV : TEXCOORD0;
+    [vk_location(LUMSL_NORMAL)]
+    float3 m_Normal : NORMAL;
+
+    [vk_location(LUMSL_TEXCOORD)]
+    float2 m_UV : TEXCOORD0;
 };
 
 struct VertexOutput
 {
     float4 sv_Position : SV_Position;
 
-    [vk_location(LUMSB_POSITION)] float3 m_WorldPosition;
-    [vk_location(LUMSB_NORMAL)] float3 m_Normal : NORMAL;
-    [vk_location(LUMSB_TEXCOORD)] float2 m_UV : TEXCOORD0;
+    [vk_location(LUMSL_POSITION)]
+    float3 m_WorldPosition;
 
+    [vk_location(LUMSL_NORMAL)]
+    float3 m_Normal : NORMAL;
+
+    [vk_location(LUMSL_TEXCOORD)]
+    float2 m_UV : TEXCOORD0;
 };
 
 struct MaterialPushConstant
@@ -47,7 +54,8 @@ struct MaterialPushConstant
     uint _m_Pad2;
 };
 
-[vk_push_constant] MaterialPushConstant pc_Draw;
+[vk_push_constant]
+MaterialPushConstant pc_Draw;
 
 struct CameraData
 {
@@ -57,7 +65,8 @@ struct CameraData
     float4 m_Position;
 };
 
-[vk_binding(LUMSB_CAMERA_DATA, 0)] ConstantBuffer<CameraData> u_CameraData : register(b0, space0);
+[vk_binding(LUMSB_CAMERA_DATA, 0)]
+ConstantBuffer<CameraData> u_CameraData : register(b0, space0);
 
 struct MaterialData
 {
@@ -66,7 +75,8 @@ struct MaterialData
     float m_Metalness;
 };
 
-[vk_binding(LUMSB_MATERIAL_DATA, 0)] StructuredBuffer<MaterialData> u_MaterialData : register(t1, space0);
+[vk_binding(LUMSB_MATERIAL_DATA, 0)]
+StructuredBuffer<MaterialData> u_MaterialData : register(t1, space0);
 
 [shader("vertex")]
 VertexOutput VertexMain(VertexInput input)
@@ -86,20 +96,24 @@ VertexOutput VertexMain(VertexInput input)
 
 struct FragmentInput
 {
-    [vk_location(LUMSB_POSITION)] float3 m_WorldPosition;
+    [vk_location(LUMSL_POSITION)]
+    float3 m_WorldPosition;
 
-    [vk_location(LUMSB_NORMAL)] float3 m_Normal : NORMAL;
+    [vk_location(LUMSL_NORMAL)]
+    float3 m_Normal : NORMAL;
 
-    [vk_location(LUMSB_TEXCOORD)] float2 m_UV : TEXCOORD0;
+    [vk_location(LUMSL_TEXCOORD)]
+    float2 m_UV : TEXCOORD0;
 };
 
 struct FragmentOutput
 {
-    
-    [vk_location(LUMSB_GEOMETRY_ALBEDO)] float4 sv_Albedo : SV_Target0;
-    
-    [vk_location(LUMSB_GEOMETRY_NORMAL)] float4 sv_Normal : SV_Target1;
 
+    [vk_location(0)]
+    float4 sv_Albedo : SV_Target0;
+
+    [vk_location(1)]
+    float4 sv_Normal : SV_Target1;
 };
 
 [shader("fragment")]

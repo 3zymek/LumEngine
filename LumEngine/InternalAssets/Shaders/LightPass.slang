@@ -100,16 +100,16 @@ VertexOutput VertexMain(VertexInput input)
 
 // Fragment shader
 
-[vk_binding(0, 0)]
+[vk_binding(LUMSB_LIGHT_ALBEDO, 0)]
 Texture2D u_Albedo;
 
-[vk_binding(1, 0)]
+[vk_binding(LUMSB_LIGHT_DEPTH, 0)]
 Texture2D u_Depth;
 
-[vk_binding(2, 0)]
+[vk_binding(LUMSB_LIGHT_NORMAL, 0)]
 Texture2D u_Normal;
 
-[vk_binding(3, 0)]
+[vk_binding(LUMSB_LIGHT_SAMPLER, 0)]
 SamplerState u_Sampler;
 
 struct DirectionalLight
@@ -118,7 +118,7 @@ struct DirectionalLight
     float4 m_Color;
     float m_Intensity;
 };
-[vk_binding(4, 0)]
+[vk_binding(LUMSB_LIGHT_DIRECTIONAL, 0)]
 ConstantBuffer<DirectionalLight> u_DirectionalLight : register(b3, space0);
 
 struct CameraData
@@ -128,7 +128,7 @@ struct CameraData
     float4x4 m_InvertedProjection;
     float4 m_Position;
 };
-[vk_binding(5, 0)]
+[vk_binding(LUMSB_CAMERA_DATA, 0)]
 ConstantBuffer<CameraData> u_CameraData;
 
 struct FragmentInput

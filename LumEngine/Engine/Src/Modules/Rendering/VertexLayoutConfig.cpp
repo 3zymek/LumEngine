@@ -21,12 +21,12 @@
 
 namespace lum {
 
-	const VertexLayoutConfiguration& VertexLayoutConfiguration::GetStatic( ) noexcept {
-		static VertexLayoutConfiguration val{};
-		return val;
-	}
+    const VertexLayoutConfiguration& VertexLayoutConfiguration::GetStatic() noexcept {
+        static VertexLayoutConfiguration val{};
+        return val;
+    }
 
-    LUM_NODISCARD rhi::VertexInputPass VertexLayoutConfiguration::GetDefaultConfiguration( ) const {
+    LUM_NODISCARD rhi::VertexInputPass VertexLayoutConfiguration::GetDefaultConfiguration() const {
 
         rhi::VertexInputPass info{};
 
@@ -34,49 +34,49 @@ namespace lum {
         rhi::VertexBinding binding{};
         binding.m_Binding = 0;
         binding.m_Instanced = false;
-        binding.m_Stride = sizeof( rhi::Vertex );
+        binding.m_Stride = sizeof(rhi::Vertex);
 
-        info.m_Bindings.push_back( binding );
+        info.m_Bindings.push_back(binding);
 
         // Position
-        info.m_Attributes.push_back( {
-            LUMSB_POSITION,
+        info.m_Attributes.push_back({
+            LUMSL_POSITION,
             0,
-            offsetof( rhi::Vertex, m_Position ),
+            offsetof(rhi::Vertex, m_Position),
             rhi::ImageFormat::RGB32_FLOAT
-        } );
+            });
 
         // Normal
-        info.m_Attributes.push_back( {
-            LUMSB_NORMAL,
+        info.m_Attributes.push_back({
+            LUMSL_NORMAL,
             0,
-            offsetof( rhi::Vertex, m_Normal ),
+            offsetof(rhi::Vertex, m_Normal),
             rhi::ImageFormat::RGB32_FLOAT
-        } );
+            });
 
         // UV
-        info.m_Attributes.push_back( {
-            LUMSB_TEXCOORD,
+        info.m_Attributes.push_back({
+            LUMSL_TEXCOORD,
             0,
-            offsetof( rhi::Vertex, m_UV ),
-            rhi::ImageFormat::RGB32_FLOAT
-        } );
+            offsetof(rhi::Vertex, m_UV),
+            rhi::ImageFormat::RG32_FLOAT
+            });
 
         // Tangent
-        info.m_Attributes.push_back( {
-            LUMSB_TANGENT,
+        info.m_Attributes.push_back({
+            LUMSL_TANGENT,
             0,
-            offsetof( rhi::Vertex, m_Tangent ),
+            offsetof(rhi::Vertex, m_Tangent),
             rhi::ImageFormat::RGB16_FLOAT
-        } );
-        
+            });
+
         // Bitangent
-        info.m_Attributes.push_back( {
-            LUMSB_BITANGENT,
+        info.m_Attributes.push_back({
+            LUMSL_BITANGENT,
             0,
-            offsetof( rhi::Vertex, m_Bitangent ),
+            offsetof(rhi::Vertex, m_Bitangent),
             rhi::ImageFormat::RGB16_FLOAT
-        } );
+            });
 
         return info;
     }

@@ -22,6 +22,7 @@
 #include "Rhi/Interfaces/Core/RhiPipeline.hpp"
 #include "Rhi/Interfaces/Core/RhiCommandTypes.hpp"
 #include "Rendering/VertexLayoutConfig.hpp"
+#include "Rendering/ShaderMacros.hpp"
 
 namespace lum::render {
 
@@ -70,42 +71,42 @@ namespace lum::render {
 			rhi::ResourceLayoutCreateInfo info{};
 
 			rhi::ResourceSetBinding cameraBinding{};
-			cameraBinding.m_Binding = 5;
+			cameraBinding.m_Binding = LUMSB_CAMERA_DATA;
 			cameraBinding.m_ResourceCount = 1;
 			cameraBinding.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
 			cameraBinding.m_Type = rhi::ResourceType::UniformBuffer;
 			info.m_Bindings.push_back(cameraBinding);
 
 			rhi::ResourceSetBinding albedoBinding{};
-			albedoBinding.m_Binding = 0;
+			albedoBinding.m_Binding = LUMSB_LIGHT_ALBEDO;
 			albedoBinding.m_ResourceCount = 1;
 			albedoBinding.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
 			albedoBinding.m_Type = rhi::ResourceType::SampledImage;
 			info.m_Bindings.push_back(albedoBinding);
 
 			rhi::ResourceSetBinding depthBinding{};
-			depthBinding.m_Binding = 1;
+			depthBinding.m_Binding = LUMSB_LIGHT_DEPTH;
 			depthBinding.m_ResourceCount = 1;
 			depthBinding.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
 			depthBinding.m_Type = rhi::ResourceType::SampledImage;
 			info.m_Bindings.push_back(depthBinding);
 
 			rhi::ResourceSetBinding normalBinding{};
-			normalBinding.m_Binding = 2;
+			normalBinding.m_Binding = LUMSB_LIGHT_NORMAL;
 			normalBinding.m_ResourceCount = 1;
 			normalBinding.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
 			normalBinding.m_Type = rhi::ResourceType::SampledImage;
 			info.m_Bindings.push_back(normalBinding);
 
 			rhi::ResourceSetBinding samplerBinding{};
-			samplerBinding.m_Binding = 3;
+			samplerBinding.m_Binding = LUMSB_LIGHT_SAMPLER;
 			samplerBinding.m_ResourceCount = 1;
 			samplerBinding.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
 			samplerBinding.m_Type = rhi::ResourceType::Sampler;
 			info.m_Bindings.push_back(samplerBinding);
 
 			rhi::ResourceSetBinding dirLightBinding{};
-			dirLightBinding.m_Binding = 4;
+			dirLightBinding.m_Binding = LUMSB_LIGHT_DIRECTIONAL;
 			dirLightBinding.m_ResourceCount = 1;
 			dirLightBinding.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
 			dirLightBinding.m_Type = rhi::ResourceType::UniformBuffer;
@@ -206,7 +207,7 @@ namespace lum::render {
 
 
 		rhi::RenderingAttachment litAttachment{};
-		litAttachment.m_Image = ctx.GetImage(m_Lit);
+		litAttachment.m_Image = ctx.GetImageForColorAttachment(m_Lit);
 		litAttachment.m_StoreOp = rhi::StoreOp::Store;
 		litAttachment.m_LoadOp = rhi::LoadOp::Clear;
 		litAttachment.m_ClearValue = litAttachment.m_ClearValue.Color({ 0.0f, 0.0f, 0.0f, 0.0f });
@@ -283,30 +284,30 @@ namespace lum::render {
 		auto addUpdateInfo = [&](GraphImageID id, uint32 binding) {
 			rhi::UpdateImageInfo image{};
 			image.m_ArrayIndex = 0;
-			image.m_ImageHandle = ctx.GetImage(id);
+			image.m_ImageHandle = ctx.GetImageForSampling(id);
 			image.m_Binding = binding;
 			update.m_ImageInfos.PushBack(image);
 			};
 
-		addUpdateInfo(m_Albedo, 0);
-		addUpdateInfo(m_Depth, 1);
-		addUpdateInfo(m_Normal, 2);
+		addUpdateInfo(m_Albedo, LUMSB_LIGHT_ALBEDO);
+		addUpdateInfo(m_Depth, LUMSB_LIGHT_DEPTH);
+		addUpdateInfo(m_Normal, LUMSB_LIGHT_NORMAL);
 
 		rhi::UpdateBufferInfo camera{};
 		camera.m_BufferHandle = m_CameraUbo;
 		camera.m_Range = sizeof(m_Camera);
-		camera.m_Binding = 5;
+		camera.m_Binding = LUMSB_CAMERA_DATA;
 		update.m_BufferInfos.PushBack(camera);
 
 		rhi::UpdateBufferInfo light{};
 		light.m_BufferHandle = m_DirLightUbo;
 		light.m_Range = sizeof(m_DirLight);
-		light.m_Binding = 4;
+		light.m_Binding = LUMSB_LIGHT_DIRECTIONAL;
 		update.m_BufferInfos.PushBack(light);
 
 		rhi::UpdateSamplerInfo sampler{};
 		sampler.m_ArrayIndex = 0;
-		sampler.m_Binding = 3;
+		sampler.m_Binding = LUMSB_LIGHT_SAMPLER;
 		sampler.m_SamplerHandle = m_FrameSampler;
 		update.m_SamplerInfos.PushBack(sampler);
 
