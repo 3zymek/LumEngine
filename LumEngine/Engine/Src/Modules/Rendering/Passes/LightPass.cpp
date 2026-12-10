@@ -207,7 +207,7 @@ namespace lum::render {
 
 
 		rhi::RenderingAttachment litAttachment{};
-		litAttachment.m_Image = ctx.GetImageForColorAttachment(m_Lit);
+		litAttachment.m_Image = ctx.GetColorImage(m_Lit);
 		litAttachment.m_StoreOp = rhi::StoreOp::Store;
 		litAttachment.m_LoadOp = rhi::LoadOp::Clear;
 		litAttachment.m_ClearValue = litAttachment.m_ClearValue.Color({ 0.0f, 0.0f, 0.0f, 0.0f });
@@ -284,7 +284,7 @@ namespace lum::render {
 		auto addUpdateInfo = [&](GraphImageID id, uint32 binding) {
 			rhi::UpdateImageInfo image{};
 			image.m_ArrayIndex = 0;
-			image.m_ImageHandle = ctx.GetImageForSampling(id);
+			image.m_ImageHandle = ctx.GetSampledImage(id);
 			image.m_Binding = binding;
 			update.m_ImageInfos.PushBack(image);
 			};

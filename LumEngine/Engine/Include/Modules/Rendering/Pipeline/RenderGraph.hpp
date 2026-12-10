@@ -57,7 +57,7 @@ namespace lum::render {
 		SafePtr<RendererContext> m_Ctx = nullptr;
 		SparseSet<GraphID, GraphImage> m_Images = SparseSet<GraphID, GraphImage>( k_MaxGraphImagesCount );
 		std::vector<GraphImageID> m_ImagesToAlign{};
-		std::deque<GraphPass> m_Passes{};
+		std::deque<std::pair<GraphPassID, GraphPass>> m_Passes{};
 
 		bool m_WindowResized = false;
 		Vector2 m_WindowSize{};

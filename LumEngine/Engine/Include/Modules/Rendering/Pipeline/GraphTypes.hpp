@@ -22,19 +22,19 @@ namespace lum::render {
 
 	using GraphID = uint32;
 
-	enum class ResourceAccess : bitfield {
+	enum class ResourceAccess : uint8 {
 		Read = 0U,
 		Write
 	};
-	using ResourceAccessFlags = Flags<ResourceAccess>;
 
 	using GraphImageID = StrongID<struct GraphImageTag, GraphID>;
+	using GraphPassID = StrongID<struct GraphPassTag, GraphID>;
 
 	struct GraphImageDeclaration {
 
 		rhi::ImageUse m_Use{};
 		rhi::ShaderStageFlags m_Stages{};
-		ResourceAccessFlags m_Access{};
+		ResourceAccess m_Access{};
 
 	};
 

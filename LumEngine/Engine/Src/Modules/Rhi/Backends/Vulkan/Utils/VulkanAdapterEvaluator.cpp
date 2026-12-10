@@ -40,11 +40,11 @@ namespace lum::rhi::vk {
 	VkPresentModeKHR VulkanSurfaceSupport::SelectPresentMode( ) const noexcept {
 
 		for (const auto presentMode : m_PresentModes) {
-			if (presentMode == VK_PRESENT_MODE_MAILBOX_KHR) {
+			if (presentMode == VK_PRESENT_MODE_FIFO_KHR) {
 				return presentMode;
 			}
 		}
-		return VK_PRESENT_MODE_FIFO_KHR;
+		return VK_PRESENT_MODE_MAILBOX_KHR;
 
 	}
 

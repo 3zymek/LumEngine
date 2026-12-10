@@ -32,10 +32,24 @@ namespace lum::render::detail {
 		}
 
 		void ValidateImage(const GraphImageID id, const StringView passName, const rhi::ImageUse use, const ResourceAccess access) const {
-			for (const auto [declaredId, usage] : m_Images) {
+			for (const auto [declaredId, decl] : m_Images) {
 				if (id == declaredId) {
-					LUM_ASSERT(usage.m_Use == use, "Invalid graph image ({}) use in {} Pass", id.m_Value, passName);
-					LUM_ASSERT(usage.m_Access.Has(access), "Invalid graph image ({}) access in {} Pass", id.m_Value, passName);
+					LUM_ASSERT(
+						decl.m_Use == use, 
+						"Graph image ({}) in pass '{}': expected use '{}' but image got '{}'", 
+						id.m_Value, 
+						passName,
+						EnumName( use ),
+						EnumName( decl.m_Use )
+					);
+					LUM_ASSERT(
+						decl.m_Access == access, 
+						"Graph image ({}) in pass '{}': expected access '{}' but declared as '{}'", 
+						id.m_Value, 
+						passName, 
+						EnumName( access ),
+						EnumName( decl.m_Access )
+					);
 					return;
 				}
 			}

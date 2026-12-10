@@ -140,8 +140,9 @@ namespace lum::render {
 		}
 
 		rectangleMaterial().m_BaseColor = Vector3(0.0f, 1.0f, 1.0f);
-		rectangleMaterial().m_Roughness = 1.0;
-		rectangleMaterial().m_Metalness = 1.0;
+		rectangleMaterial().m_Roughness = 0.2;
+		rectangleMaterial().m_Metalness = 0.9;
+
 		RenderInstance rectangleInstance{};
 		rectangleInstance.m_Material = rectangleMaterial;
 		rectangleInstance.m_StaticMesh = rectangleMesh;

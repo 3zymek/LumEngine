@@ -77,7 +77,7 @@ namespace lum::render {
 
 		m_Ctx().m_RenderDevice().SendCommandBuffer(ctx.m_CommandBuffer);
 
-		m_Passes.push_front(graphPass);
+		m_Passes.push_front( { static_cast<GraphPassID>(UniqueID<GraphPassID, GraphID>::Get()), graphPass} );
 
 	}
 
@@ -105,7 +105,7 @@ namespace lum::render {
 
 		}
 
-		for (auto& pass : m_Passes) {
+		for (auto& [id, pass] : m_Passes) {
 
 			ctx.m_Declarations = pass.m_Declarations;
 			ctx.m_PassName = pass.m_Pass().GetName();

@@ -53,7 +53,7 @@ namespace lum::render {
 		auto& cmdBuffer = ctx.GetCommandBuffer();
 
 		rhi::RenderingAttachment swapchainAttachment{};
-		swapchainAttachment.m_Image = ctx.GetImageForColorAttachment(k_SwapchainImageId);
+		swapchainAttachment.m_Image = ctx.GetColorImage(k_SwapchainImageId);
 		swapchainAttachment.m_StoreOp = rhi::StoreOp::Store;
 		swapchainAttachment.m_LoadOp = rhi::LoadOp::Clear;
 		swapchainAttachment.m_ClearValue = rhi::RenderingAttachment::ClearValue::Color({ 0.0f, 0.0f, 0.0f, 0.0f });
@@ -164,7 +164,7 @@ namespace lum::render {
 			rhi::UpdateImageInfo imageInfo{};
 			imageInfo.m_ArrayIndex = 0;
 			imageInfo.m_Binding = LUMSB_SCREEN_IMAGE;
-			imageInfo.m_ImageHandle = ctx.GetImageForSampling(m_OutputImage);
+			imageInfo.m_ImageHandle = ctx.GetSampledImage(m_OutputImage);
 
 			rhi::UpdateSamplerInfo samplerInfo{};
 			samplerInfo.m_ArrayIndex = 0;
