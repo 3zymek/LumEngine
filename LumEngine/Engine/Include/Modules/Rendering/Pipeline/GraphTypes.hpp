@@ -50,6 +50,9 @@ namespace lum::render {
 		GraphImageCreateInfo m_CreateInfo{};
 		rhi::ImageHandle m_Handle{};
 
+		std::vector<GraphPassID> m_Writers{};
+		std::vector<GraphPassID> m_Readers{};
+
 	};
 
 } // namespace lum::render

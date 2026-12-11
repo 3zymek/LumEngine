@@ -23,13 +23,13 @@ namespace lum::render::detail {
 	class ResourceDeclarations {
 	public:
 
-#   ifdef LUM_DEBUG
-
 		std::vector<std::pair<GraphImageID, GraphImageDeclaration>> m_Images;
 
-		void DeclareImage(const GraphImageID id, const GraphImageDeclaration& decl) {
-			m_Images.push_back({ id, decl });
+		void DeclareImage( const GraphImageID id, const GraphImageDeclaration& decl ) {
+			m_Images.push_back( { id, decl } );
 		}
+
+#   ifdef LUM_DEBUG
 
 		void ValidateImage(const GraphImageID id, const StringView passName, const rhi::ImageUse use, const ResourceAccess access) const {
 			for (const auto [declaredId, decl] : m_Images) {
@@ -58,7 +58,6 @@ namespace lum::render::detail {
 
 #   else
 
-		void DeclareImage(GraphResourceID, ImageUsage) {}
 		void ValidateImage(GraphResourceID) const {}
 
 #   endif
