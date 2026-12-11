@@ -111,6 +111,7 @@ namespace lum::rhi::vk {
 		}
 
 		VkImageCreateInfo vkInfo{};
+		vkInfo.flags = 0;
 		vkInfo.sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO;
 		vkInfo.usage = ToVk(info.m_UsageFlags);
 		vkInfo.format = format;
@@ -126,6 +127,9 @@ namespace lum::rhi::vk {
 		vkInfo.sharingMode = VK_SHARING_MODE_EXCLUSIVE;
 		vkInfo.samples = sampleCount;
 		vkInfo.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED;
+		if (info.m_ViewType == rhi::ImageViewType::ImageCube) {
+			vkInfo.flags |= VK_IMAGE_CREATE_CUBE_COMPATIBLE_BIT;
+		}
 
 		VulkanImage image{};
 
