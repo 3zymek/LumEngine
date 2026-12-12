@@ -17,7 +17,7 @@ Indie game engine project from scratch in C++.
 
 ## About
 
-This is my personal project where i put my passion into low-level programming into practice.
+This is my personal project where i put my passion for low-level programming into practice.
 
 <img width="1919" height="1052" alt="lumengine_june27" src="https://github.com/user-attachments/assets/28524e55-1351-4921-ba7a-1ea6dc3b2131" />
 

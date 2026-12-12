@@ -12,76 +12,106 @@
 /*******************************************************/
 #pragma once
 
-#include "Core/Utils/SafePtr.hpp"
+#include <array>
+#include <vector>
+
 #include "Core/CoreTypes.hpp"
-#include "Rendering/RenderingTypes.hpp"
+#include "Core/Utils/SafePtr.hpp"
+#include "Platform/FileSystem/Path.hpp"
+#include "Rendering/Pipeline/GraphTypes.hpp"
 #include "Rendering/Pipeline/RenderPass.hpp"
+#include "Rendering/RenderingTypes.hpp"
 #include "Rhi/Interfaces/Core/RhiBuffer.hpp"
+#include "Rhi/Interfaces/Core/RhiImage.hpp"
+#include "Rhi/Interfaces/Core/RhiPipeline.hpp"
 #include "Rhi/Interfaces/Core/RhiResourceSet.hpp"
 #include "Rhi/Interfaces/Core/RhiSampler.hpp"
+#include "Rhi/RhiTypes.hpp"
 
 namespace lum::render {
 
-    class SkyboxPass : public IRenderPass {
-    public:
+	enum class CubemapFace : uint8 {
 
-        void Setup(const PassSetupInfo& info, PassBuilder& builder) override;
-        void Execute(PassContext& ctx) override;
+		PositiveX = 0U,
+		NegativeX = 1U,
 
-    private:
+		PositiveY = 2U,
+		NegativeY = 3U,
 
-        SafePtr<RendererContext> m_Ctx = nullptr;
+		PositiveZ = 4U,
+		NegativeZ = 5U
 
-        GraphImageID m_Output{};
-        rhi::BufferHandle m_VertexBuffer{};
-        rhi::BufferHandle m_IndicesBuffer{};
-        rhi::ResourceLayoutHandle m_ResourceLayout{};
-        rhi::ResourceSetHandle m_ResourceSet{};
-        rhi::SamplerHandle m_Sampler{};
+	};
 
-        static const inline std::vector<rhi::Vertex> s_CubemapVertices = {
-            { { 1.0f, 1.0f, 1.0f },{ 0.0f, 0.0f, -1.0f } },
-            { { 1.0f, -1.0f, 1.0f },{ 0.0f, 0.0f, -1.0f } },
-            { { -1.0f, -1.0f, 1.0f },{ 0.0f, 0.0f, -1.0f } },
-            { { -1.0f, 1.0f, 1.0f },{ 0.0f, 0.0f, -1.0f } },
+	class SkyboxPass : public IRenderPass {
+	public:
 
-            { { 1.0f, 1.0f, -1.0f },{ 0.0f, 0.0f, 0.0f } },
-            { { 1.0f, -1.0f, -1.0f },{ 0.0f, 0.0f, 0.0f } },
-            { { -1.0f, -1.0f, -1.0f },{ 0.0f, 0.0f, 0.0f } },
-            { { -1.0f, 1.0f, -1.0f },{ 0.0f, 0.0f, 0.0f } }
-        };
+		void Setup( const PassSetupInfo& info, PassBuilder& builder ) override;
+		void Execute( PassContext& ctx ) override;
 
-        static const inline std::vector<uint32_t> s_CubemapIndices = {
-            // +Z
-            0, 1, 2,
-            0, 2, 3,
+		void SetCubemapFaceImage( rhi::ImageHandle img, CubemapFace face );
+		void SetEquirectangularCubemapImage( const Path& path );
 
-            // -Z
-            7, 6, 5,
-            7, 5, 4,
+	private:
 
-            // +X
-            4, 5, 1,
-            4, 1, 0,
+		SafePtr<RendererContext> m_Ctx = nullptr;
 
-            // -X
-            3, 2, 6,
-            3, 6, 7,
+		GraphImageID m_Output{};
+		rhi::ImageHandle m_CubemapImage{};
+		rhi::BufferHandle m_VertexBuffer{};
+		rhi::BufferHandle m_ElementBuffer{};
+		rhi::ResourceLayoutHandle m_ResourceLayout{};
+		rhi::ResourceSetHandle m_ResourceSet{};
+		rhi::SamplerHandle m_Sampler{};
+		rhi::PipelineHandle m_Pipeline{};
 
-            // +Y
-            4, 0, 3,
-            4, 3, 7,
+		std::array<rhi::ImageHandle, 6> m_CubemapImages{};
 
-            // -Y
-            1, 5, 6,
-            1, 6, 2
-        };
+		static const inline std::vector<rhi::Vertex> s_CubemapVertices = {
+			{ { 1.0f, 1.0f, 1.0f },{ 0.0f, 0.0f, -1.0f } },
+			{ { 1.0f, -1.0f, 1.0f },{ 0.0f, 0.0f, -1.0f } },
+			{ { -1.0f, -1.0f, 1.0f },{ 0.0f, 0.0f, -1.0f } },
+			{ { -1.0f, 1.0f, 1.0f },{ 0.0f, 0.0f, -1.0f } },
 
-        void setup_cubemap_mesh();
-        void setup_resource_set();
-        void update_resource_set();
-        void setup_sampler();
+			{ { 1.0f, 1.0f, -1.0f },{ 0.0f, 0.0f, 0.0f } },
+			{ { 1.0f, -1.0f, -1.0f },{ 0.0f, 0.0f, 0.0f } },
+			{ { -1.0f, -1.0f, -1.0f },{ 0.0f, 0.0f, 0.0f } },
+			{ { -1.0f, 1.0f, -1.0f },{ 0.0f, 0.0f, 0.0f } }
+		};
 
-    };
+		static const inline std::vector<uint32> s_CubemapIndices = {
+			// +Z
+			0, 1, 2,
+			0, 2, 3,
+
+			// -Z
+			7, 6, 5,
+			7, 5, 4,
+
+			// +X
+			4, 5, 1,
+			4, 1, 0,
+
+			// -X
+			3, 2, 6,
+			3, 6, 7,
+
+			// +Y
+			4, 0, 3,
+			4, 3, 7,
+
+			// -Y
+			1, 5, 6,
+			1, 6, 2
+		};
+
+		void setup_cubemap_mesh( );
+		void create_cubemap_image( const rhi::Extent2D imageExtent );
+		void setup_resource_set( );
+		void update_resource_set( );
+		void setup_sampler( );
+		void setup_pipeline( );
+
+	};
 
 } // namespace lum::render

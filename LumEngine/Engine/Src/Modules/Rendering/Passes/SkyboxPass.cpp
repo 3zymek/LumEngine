@@ -16,98 +16,230 @@
 #include "Rendering/Passes/SkyboxPass.hpp"
 
 #include "Core/CoreTypes.hpp"
-#include "Rhi/Interfaces/Core/RhiDevice.hpp"
+#include "Core/Utils/Assert.hpp"
+#include "Core/Utils/ResourceLoader.hpp"
+#include "Core/Utils/TypeUtils.hpp"
+#include "Platform/FileSystem/Path.hpp"
+#include "Rendering/Pipeline/GraphTypes.hpp"
 #include "Rendering/Pipeline/RenderPass.hpp"
-#include "Rhi/Interfaces/Core/RhiImage.hpp"
 #include "Rendering/ShaderMacros.hpp"
+#include "Rendering/VertexLayoutConfig.hpp"
+#include "Rhi/Interfaces/Core/RhiBuffer.hpp"
+#include "Rhi/Interfaces/Core/RhiCommandDescriptors.hpp"
 #include "Rhi/Interfaces/Core/RhiCommandTypes.hpp"
+#include "Rhi/Interfaces/Core/RhiDevice.hpp"
+#include "Rhi/Interfaces/Core/RhiImage.hpp"
+#include "Rhi/Interfaces/Core/RhiPipeline.hpp"
+#include "Rhi/Interfaces/Core/RhiResourceSet.hpp"
+#include "Rhi/Interfaces/Core/RhiSampler.hpp"
+#include "Rhi/Interfaces/Core/RhiShader.hpp"
+#include "Rhi/RhiTypes.hpp"
 
 namespace lum::render {
 
-    void SkyboxPass::Setup(const PassSetupInfo& info, PassBuilder& builder) {
+	void SkyboxPass::Setup( const PassSetupInfo& info, PassBuilder& builder ) {
 
-        SetName("Screen");
+		SetName( "Skybox" );
 
-        info.m_RenderContext().Assert();
-        m_Ctx = info.m_RenderContext;
+		info.m_RenderContext( ).Assert( );
+		m_Ctx = info.m_RenderContext;
 
-        setup_cubemap_mesh();
+		create_cubemap_image( { 1, 1 } );
+		setup_cubemap_mesh( );
+		setup_resource_set( );
+		update_resource_set( );
+		setup_sampler( );
+		setup_pipeline( );
 
-        {
-            rhi::ImageCreateInfo imgInfo{};
-            imgInfo.m_ArrayLayers = 6;
-            imgInfo.m_Dimension = rhi::ImageDimension::Image2D;
-            imgInfo.m_Format = rhi::ImageFormat::RGBA16_FLOAT;
-            imgInfo.m_MipmapLevels = 1;
-            imgInfo.m_UsageFlags = rhi::ImageUsageFlag::ShaderSampled;
-            imgInfo.m_ViewType = rhi::ImageViewType::ImageCube;
+		{
 
-            GraphImageCreateInfo graphInfo{};
-            graphInfo.m_RhiInfo = imgInfo;
-            graphInfo.m_AlignExtentToWindow = false;
+			rhi::ImageCreateInfo imgInfo{};
+			imgInfo.m_MipmapLevels = 1;
+			imgInfo.m_ArrayLayers = 1;
+			imgInfo.m_Dimension = rhi::ImageDimension::Image2D;
+			imgInfo.m_Format = rhi::ImageFormat::RGBA16_FLOAT;
+			imgInfo.m_UsageFlags = rhi::ImageUsageFlag::ShaderSampled;
+			imgInfo.m_ViewType = rhi::ImageViewType::Default;
 
-            m_Output = builder.CreateImage(graphInfo);
+			GraphImageCreateInfo graphInfo{};
+			graphInfo.m_RhiInfo = imgInfo;
+			graphInfo.m_AlignExtentToWindow = false;
 
-            GraphImageDeclaration decl{};
-            decl.m_Access = ResourceAccess::Read;
-            decl.m_Stages = rhi::ShaderStageFlag::Fragment;
-            decl.m_Use = rhi::ImageUse::Sampled;
-            builder.DeclareImageAccess(m_Output, decl);
+			m_Output = builder.CreateImage( graphInfo );
 
-        }
+			GraphImageDeclaration decl{};
+			decl.m_Access = ResourceAccess::Write;
+			decl.m_Stages = rhi::ShaderStageFlag::Fragment;
+			decl.m_Use = rhi::ImageUse::ColorAttachment;
+			builder.DeclareImageAccess( m_Output, decl );
 
-    }
+		}
 
-    void SkyboxPass::Execute(PassContext& ctx) {
+	}
 
-    }
+	void SkyboxPass::Execute( PassContext& ctx ) {
 
-    void SkyboxPass::setup_cubemap_mesh() {
+		auto& cmdBuff = ctx.GetCommandBuffer( );
 
-        { // VBO
-            rhi::BufferCreateInfo info{};
-            info.m_BufferSize = sizeof(rhi::Vertex) * s_CubemapVertices.size();
-            info.m_Data = s_CubemapVertices.data();
-            info.m_DataSize = sizeof(rhi::Vertex) * s_CubemapVertices.size();
-            info.m_Usage = rhi::BufferUsageFlag::Vertex;
-            m_VertexBuffer = m_Ctx().m_RenderDevice().CreateBuffer(info);
-        }
-        { // EBO
-            rhi::BufferCreateInfo info{};
-            info.m_BufferSize = sizeof(uint32) * s_CubemapIndices.size();
-            info.m_Data = s_CubemapIndices.data();
-            info.m_DataSize = sizeof(uint32) * s_CubemapIndices.size();
-            info.m_Usage = rhi::BufferUsageFlag::Element;
-            m_IndicesBuffer = m_Ctx().m_RenderDevice().CreateBuffer(info);
-        }
+		rhi::RenderingAttachment attachment{};
+		attachment.m_ClearValue = attachment.m_ClearValue.Color( { 0.0f, 0.0f, 0.0f, 0.0f } );
+		attachment.m_Image = ctx.GetColorImage( m_Output );
+		attachment.m_LoadOp = rhi::LoadOp::Clear;
+		attachment.m_StoreOp = rhi::StoreOp::Store;
 
-    }
+		rhi::cmd::BeginRendering beginRendering{};
+		beginRendering.m_ColorAttachments.PushBack( attachment );
+		beginRendering.m_LayerCount = 1;
+		beginRendering.m_RenderArea = m_Ctx( ).m_RenderDevice( ).GetSwapchainExtent( );
 
-    void SkyboxPass::setup_resource_set() {
+		cmdBuff.Push( beginRendering );
 
-        rhi::ResourceLayoutCreateInfo layoutInfo{};
-        rhi::ResourceSetBinding arrayBinding{};
-        arrayBinding.m_Binding = LUMSB_SKYBOX_ARRAY;
-        arrayBinding.m_ResourceCount = 1;
-        arrayBinding.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
-        layoutInfo.m_Bindings.push_back(arrayBinding);
-        m_ResourceLayout = m_Ctx().m_RenderDevice().CreateResourceLayout(layoutInfo);
+		rhi::cmd::BindGraphicsPipeline bindPip{
+			.m_Handle = m_Pipeline
+		};
+		cmdBuff.Push( bindPip );
 
-        rhi::ResourceSetCreateInfo info{};
-        info.m_Layout = m_ResourceLayout;
-        m_ResourceSet = m_Ctx().m_RenderDevice().CreateResourceSet(info);
+		rhi::cmd::BindVertexBuffers bindVbo{};
+		bindVbo.m_BufferHandles.PushBack( m_VertexBuffer );
+		cmdBuff.Push( bindVbo );
+		
+		rhi::cmd::BindElementBuffer bindEbo{
+			.m_BufferHandle = m_ElementBuffer
+		};
+		cmdBuff.Push( bindEbo );
 
-    }
-    void SkyboxPass::update_resource_set() {
+		rhi::cmd::SetScissors setScissors{};
+		rhi::cmd::SetViewport setViewport{};
+		cmdBuff.Push( setScissors );
+		cmdBuff.Push( setViewport );
 
-        rhi::cmd::UpdateResourceSet updateCmd{};
-        rhi::UpdateImageInfo updateImg{};
-        updateImg.m_ArrayIndex = 1;
+		rhi::cmd::BindResourceSet bindSet{
+			.m_SetHandle = m_ResourceSet
+		};
+		cmdBuff.Push( bindSet );
 
-    }
+		rhi::cmd::DrawIndexed drawIndexed{
+			.m_IndexCount = s_CubemapVertices.size(),
+			.m_InstanceCount = 1,
+			.m_FirstIndex = 0,
+			.m_VertexOffset = 0
+		};
+		cmdBuff.Push( drawIndexed );
 
-    void SkyboxPass::setup_sampler() {
+		cmdBuff.Push( rhi::cmd::EndRendering{} );
 
-    }
+
+	}
+
+	void SkyboxPass::SetCubemapFaceImage( rhi::ImageHandle img, CubemapFace face ) {
+
+		LUM_ASSERT( m_Ctx( ).m_RenderDevice( ).IsValid( img ), "Invalid CubemapFace::{} image handle", EnumName( face ) );
+
+		m_CubemapImages[ ToUnderlyingEnum( face ) ] = img;
+
+	}
+
+	void SkyboxPass::SetEquirectangularCubemapImage( const Path& path ) {
+
+
+	}
+
+	void SkyboxPass::setup_cubemap_mesh( ) {
+
+		{ // VBO
+			rhi::BufferCreateInfo info{};
+			info.m_BufferSize = sizeof( rhi::Vertex ) * s_CubemapVertices.size( );
+			info.m_Data = s_CubemapVertices.data( );
+			info.m_DataSize = sizeof( rhi::Vertex ) * s_CubemapVertices.size( );
+			info.m_Usage = rhi::BufferUsageFlag::Vertex;
+			m_VertexBuffer = m_Ctx( ).m_RenderDevice( ).CreateBuffer( info );
+		}
+		{ // EBO
+			rhi::BufferCreateInfo info{};
+			info.m_BufferSize = sizeof( uint32 ) * s_CubemapIndices.size( );
+			info.m_Data = s_CubemapIndices.data( );
+			info.m_DataSize = sizeof( uint32 ) * s_CubemapIndices.size( );
+			info.m_Usage = rhi::BufferUsageFlag::Element;
+			m_ElementBuffer = m_Ctx( ).m_RenderDevice( ).CreateBuffer( info );
+		}
+
+	}
+
+	void SkyboxPass::create_cubemap_image( const rhi::Extent2D imageExtent ) {
+
+		rhi::ImageCreateInfo info{};
+		info.m_ArrayLayers = 6;
+		info.m_MipmapLevels = 1;
+		info.m_Extent = { imageExtent.m_Width, imageExtent.m_Height, 1 };
+		info.m_Dimension = rhi::ImageDimension::Image2D;
+		info.m_Format = rhi::ImageFormat::RGBA16_FLOAT;
+		info.m_SampleCount = rhi::SampleCount::Sample1;
+		info.m_ViewType = rhi::ImageViewType::ImageCube;
+		info.m_UsageFlags = rhi::ImageUsageFlag::ShaderSampled | rhi::ImageUsageFlag::TransferDestination;
+
+		m_CubemapImage = m_Ctx( ).m_RenderDevice( ).CreateImage( info );
+
+	}
+
+	void SkyboxPass::setup_resource_set( ) {
+
+		rhi::ResourceLayoutCreateInfo layoutInfo{};
+		rhi::ResourceSetBinding arrayBinding{};
+		arrayBinding.m_Binding = LUMSB_SKYBOX_ARRAY;
+		arrayBinding.m_ResourceCount = 1;
+		arrayBinding.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
+		layoutInfo.m_Bindings.push_back( arrayBinding );
+		m_ResourceLayout = m_Ctx( ).m_RenderDevice( ).CreateResourceLayout( layoutInfo );
+
+		rhi::ResourceSetCreateInfo info{};
+		info.m_Layout = m_ResourceLayout;
+		m_ResourceSet = m_Ctx( ).m_RenderDevice( ).CreateResourceSet( info );
+
+	}
+	void SkyboxPass::update_resource_set( ) {
+
+		rhi::cmd::UpdateResourceSet updateCmd{};
+		rhi::UpdateImageInfo updateImg{};
+		updateImg.m_ArrayIndex = 1;
+
+	}
+
+	void SkyboxPass::setup_sampler( ) {
+
+		rhi::SamplerCreateInfo info{};
+		m_Sampler = m_Ctx( ).m_RenderDevice( ).CreateSampler( info );
+
+	}
+
+	void SkyboxPass::setup_pipeline( ) {
+
+		rhi::PipelineCreateInfo info{};
+		info.m_VertexInputPass = VertexLayoutConfiguration::GetStatic( ).GetDefaultConfiguration( );
+
+		info.m_AssemblyPass.m_Topology = rhi::PrimitiveTopology::TriangleList;
+
+		info.m_Layout.m_ResourceLayouts.push_back( m_ResourceLayout );
+
+		rhi::ShaderInfo vert{};
+		vert.m_EntryPoint = "VSMain";
+		vert.m_Path = ResourceLoader::ResolveResourcePath(
+			ResourceRoot::Internal, "Shaders/SkyboxPass.slang"
+		);
+		vert.m_Stage = rhi::ShaderStageFlag::Vertex;
+		info.m_ShaderInfos.push_back( vert );
+
+		rhi::ShaderInfo frag{};
+		frag.m_EntryPoint = "FSMain";
+		frag.m_Path = ResourceLoader::ResolveResourcePath(
+			ResourceRoot::Internal, "Shaders/SkyboxPass.slang"
+		);
+		frag.m_Stage = rhi::ShaderStageFlag::Fragment;
+		info.m_ShaderInfos.push_back( frag );
+
+		info.m_RasterizationPass.m_CullMode = rhi::CullMode::Back;
+
+		m_Pipeline = m_Ctx( ).m_RenderDevice( ).CreatePipeline( info );
+
+	}
 
 } // namespace lum::render
