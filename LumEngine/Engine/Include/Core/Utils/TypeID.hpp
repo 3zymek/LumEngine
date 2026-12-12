@@ -26,7 +26,7 @@ namespace lum {
 	private:
 
 		/* @brief Shared atomic counter for this type instantiation. */
-		inline static std::atomic<tIntegral> s_Id = tNullVal + 1;
+		inline static std::atomic<tIntegral> s_Id = tNullVal;
 
 	};
 

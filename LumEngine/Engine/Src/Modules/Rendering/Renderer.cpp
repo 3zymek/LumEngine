@@ -69,6 +69,8 @@ namespace lum::render {
 
 		}
 
+		m_Graph.SortAllPasses( );
+
 	}
 
 	void Renderer::SubmitInstance(const RenderInstance& instance) noexcept {

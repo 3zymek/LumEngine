@@ -16,6 +16,7 @@
 #include "Rendering/Pipeline/RenderGraph.hpp"
 
 #include "Core/Math/Vec2.hpp"
+#include "Core/Utils/TypeID.hpp"
 #include "Event/EventBus.hpp"
 #include "Event/Events/WindowEvents.hpp"
 #include "Rendering/Pipeline/DebugResourceDeclaration.hpp"
@@ -23,6 +24,8 @@
 #include "Rendering/RenderingTypes.hpp"
 #include "Rhi/Interfaces/Core/RhiCommandTypes.hpp"
 #include "Rhi/Interfaces/Core/RhiDevice.hpp"
+#include "Rendering/Pipeline/GraphTypes.hpp"
+#include "Rendering/Pipeline/DirectedAcyclicGraph.hpp"
 
 namespace lum::render {
 
@@ -54,16 +57,6 @@ namespace lum::render {
 
 		auto passId = static_cast<GraphPassID>(UniqueID<GraphPassID, GraphID>::Get( ));
 
-		// Fill image dependencies
-		for (auto& [imageId, decl] : graphPass.m_Declarations.m_Images) {
-			if (decl.m_Access == ResourceAccess::Read) {
-				m_Images[ imageId.m_Value ].m_Readers.push_back( passId );
-			}
-			else {
-				m_Images[ imageId.m_Value ].m_Writers.push_back( passId );
-			}
-		}
-
 		// Create new images
 		for (auto& [id, imageInfo] : builder.m_RegisteredImages) {
 
@@ -81,6 +74,16 @@ namespace lum::render {
 
 		}
 
+		// Fill image dependencies
+		for (auto& [imageId, decl] : graphPass.m_Declarations.m_Images) {
+			if (decl.m_Access == ResourceAccess::Read) {
+				m_Images[ imageId.m_Value ].m_Readers.push_back( passId );
+			}
+			else {
+				m_Images[ imageId.m_Value ].m_Writers.push_back( passId );
+			}
+		}
+
 		PassContext ctx{};
 		ctx.m_Declarations = builder.m_Declarations;
 		ctx.m_PassName = pass.GetName( );
@@ -91,6 +94,16 @@ namespace lum::render {
 		m_Ctx( ).m_RenderDevice( ).SendCommandBuffer( ctx.m_CommandBuffer );
 
 		m_Passes.push_front( { passId, graphPass } );
+
+	}
+
+	void RenderGraph::SortAllPasses( ) {
+
+		m_ExecutionOrder = detail::DAG::SortExecutionOrder( m_Images, m_Passes );
+
+		for (auto& i : m_ExecutionOrder) {
+			LUM_LOG_INFO( "{}", m_Passes[i ].second.m_Pass().GetName() );
+		}
 
 	}
 
@@ -118,7 +131,8 @@ namespace lum::render {
 
 		}
 
-		for (auto& [id, pass] : m_Passes) {
+		for (auto i : m_ExecutionOrder) {
+			auto& pass = m_Passes[ i ].second;
 
 			ctx.m_Declarations = pass.m_Declarations;
 			ctx.m_PassName = pass.m_Pass( ).GetName( );
@@ -131,6 +145,21 @@ namespace lum::render {
 			pass.m_Pass( ).Execute( ctx );
 
 		}
+
+		/*
+		for (auto& [id, pass] : m_Passes) {
+
+			ctx.m_Declarations = pass.m_Declarations;
+			ctx.m_PassName = pass.m_Pass( ).GetName( );
+
+			if (m_WindowResized) {
+				pass.m_Pass( ).OnResize( ctx, m_WindowSize.m_X, m_WindowSize.m_Y );
+			}
+
+			generate_barriers( ctx );
+			pass.m_Pass( ).Execute( ctx );
+
+		}*/
 
 		m_WindowResized = false;
 

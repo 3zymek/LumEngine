@@ -12,8 +12,9 @@
 /*******************************************************/
 #pragma once
 
+#include <vector>
+
 #include "Core/CoreTypes.hpp"
-#include "Core/Utils/Flags.hpp"
 #include "Core/Utils/StrongID.hpp"
 #include "Rhi/Interfaces/Core/RhiImage.hpp"
 #include "Rhi/Interfaces/Core/RhiShader.hpp"

@@ -13,17 +13,16 @@
 #pragma once
 
 #include <deque>
+#include <utility>
+#include <vector>
 
-#include "Core/Utils/SparseSet.hpp"
-#include "Core/Utils/StringUtils.hpp"
-#include "Core/Utils/TypeID.hpp"
-#include "Rhi/Interfaces/Core/RhiBuffer.hpp"
-#include "Rhi/Interfaces/Core/RhiImage.hpp"
+#include "Core/Math/Vec2.hpp"
 #include "Core/Utils/SafePtr.hpp"
-#include "Core/Utils/StrongID.hpp"
+#include "Core/Utils/SparseSet.hpp"
 #include "Rendering/Pipeline/DebugResourceDeclaration.hpp"
 #include "Rendering/Pipeline/GraphTypes.hpp"
-#include "Core/Math/Vec2.hpp"
+#include "Rendering/Pipeline/RenderPass.hpp"
+#include "Core/CoreTypes.hpp"
 
 namespace lum::render {
 
@@ -43,21 +42,16 @@ namespace lum::render {
 
 		void Initialize( RendererContext& ctx );
 		void RegisterPass( PassBuilder& builder, IRenderPass& pass ) noexcept;
+		void SortAllPasses( );
 		void ExecuteAll( );
 
 	private:
-
-		struct GraphPass {
-
-			SafePtr<IRenderPass> m_Pass{};
-			detail::ResourceDeclarations m_Declarations{};
-
-		};
 
 		SafePtr<RendererContext> m_Ctx = nullptr;
 		SparseSet<GraphID, GraphImage> m_Images = SparseSet<GraphID, GraphImage>( k_MaxGraphImagesCount );
 		std::vector<GraphImageID> m_ImagesToAlign{};
 		std::deque<std::pair<GraphPassID, GraphPass>> m_Passes{};
+		std::vector<GraphID> m_ExecutionOrder{};
 
 		bool m_WindowResized = false;
 		Vector2 m_WindowSize{};

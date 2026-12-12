@@ -12,31 +12,81 @@
 /*******************************************************/
 #pragma once
 
+#include <deque>
+#include <utility>
 #include <vector>
 
 #include "Core/CoreTypes.hpp"
+#include "Core/Utils/SparseSet.hpp"
+#include "Rendering/Pipeline/GraphTypes.hpp"
+#include "Rendering/Pipeline/RenderPass.hpp"
+#include "Core/Utils/Assert.hpp"
 
 namespace lum::render::detail {
 
 	struct PassNode {
 		uint32 m_InDegree = 0;
-		std::vector<uint32> m_Dependents{};
+		std::vector<GraphID> m_Dependents{};
 	};
 
 	class DAG {
+	public:
 
-		static void AddDependency( std::vector<PassNode>& nodes, uint32 from, uint32 to ) noexcept {
+		static std::vector<GraphID> SortExecutionOrder( SparseSet<GraphID, GraphImage>& images, std::deque<std::pair<GraphPassID, GraphPass>>& passes ) {
+
+			const usize passCount = passes.size( );
+
+			std::vector<PassNode> passNodes( passCount );
+
+			for (const auto& image : images) {
+				for (auto w : image.m_Writers) {
+					for (auto r : image.m_Readers) {
+						AddDependency( passNodes, w, r );
+					}
+				}
+			}
+
+			std::deque<GraphID> ready{};
+			for (uint32 i = 0; i < passCount; i++) {
+				if (passNodes[ i ].m_InDegree == 0) {
+					ready.push_front( i );
+				}
+			}
+
+			std::vector<GraphID> sorted{};
+			sorted.reserve( passCount );
+			while (!ready.empty( )) {
+
+				auto back = ready.back( );
+				sorted.push_back( back );
+
+				for (auto dep : passNodes[ back ].m_Dependents) {
+					passNodes[ dep ].m_InDegree--;
+					if (passNodes[ dep ].m_InDegree == 0) {
+						ready.push_front( dep );
+					}
+				}
+
+				ready.pop_back( );
+
+			}
+
+			LUM_ASSERT( sorted.size( ) == passCount, "DAG sorting failed: render passes cycle occured" );
+
+			return sorted;
+
+		}
+
+	private:
+
+		static void AddDependency( std::vector<PassNode>& nodes, GraphPassID from, GraphPassID to ) noexcept {
 
 			if (from == to) {
 				return;
 			}
 
-			nodes[ from ].m_Dependents.push_back( to );
-			nodes[ to ].m_InDegree++;
-
-		}
-
-		static std::vector<uint32> SortExecutionOrder( ) {
+			nodes[ from.m_Value ].m_Dependents.push_back( to.m_Value );
+			nodes[ to.m_Value ].m_InDegree++;
 
 		}
 
