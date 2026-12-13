@@ -5,7 +5,7 @@
 //=============================================================================//
 #pragma once
 
-#include "Core/CorePch.hpp"
+#include <vulkan/vulkan_core.h>
 
 #include "Platform/SurfaceProvider.hpp"
 

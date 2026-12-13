@@ -1,14 +1,21 @@
-//========= Copyright (C) 2025-present 3zymek, MIT License  ============//
-//
-// Purpose: GLFW-based OpenGL rendering context implementation.
-//
-//=============================================================================//
+/*******************************************************/
+/* /                                                 \ */
+/*|-------------------|LumEngine|---------------------|*/
+/*|            Cross-Platform Game Engine             |*/
+/*|===================================================|*/
+/*|                    GitHub:                        |*/
+/*|       https://github.com/3zymek/LumEngine         |*/
+/*|                                                   |*/
+/*|        Copyright (c) 2025-present 3zymek          |*/
+/*|          Licensed under the MIT License           |*/
+/* \                                                 / */
+/*******************************************************/
 #pragma once
+
+#include <vulkan/vulkan_core.h>
 
 #include "Core/Utils/SafePtr.hpp"
 #include "Platform/VulkanSurfaceProvider.hpp"
-
-#include <Vulkan/vulkan.h>
 
 class GLFWwindow;
 

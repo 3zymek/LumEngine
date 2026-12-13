@@ -21,6 +21,20 @@ Open an issue with:
 
 Open an issue with a clear description of what you want and why it makes sense for the engine.
 
+### Code Style
+
+```
+C  (Component)        - Component in ECS (Entity Component System)
+E  (Event)            - Event in EBS (Event Bus System)
+m  (member)           - Variable is a member of a class
+s  (static)           - Variable is static
+k  (const)            - Variable is constant (or constexpr)
+t  (template)         - Template type/variable
+c  (concept)          - C++ Concept
+
+I use PascalCase for public functions and classes, snake_case for private methods and camelCase for variables.
+```
+
 ## Pull Requests
 
 Before opening a PR:
@@ -30,9 +44,35 @@ Before opening a PR:
 
 I want to stay involved in every decision — the architecture is evolving fast and consistency matters a lot to me.
 
-## Code Style
+## Project Structure
 
-- `m` prefix for members, `sk` for static constexpr, `b` for booleans
-- `F` prefix for plain data structs, `M` for managers, `R` for RHI types
-- snake_case for private methods
-- No exceptions, no RTTI
+```
+LumEngine/
+├── Editor/                 # Editor application
+│   ├── Include/
+│   │   ├── Core/
+│   │   └── Modules/
+│   └── Src/
+│       ├── Core/
+│       └── Modules/
+├── Engine/                 # Engine code
+│   ├── Include/
+│   │   ├── Core/
+│   │   └── Modules/
+│   │       ├── Ahi/        # Audio Hardware Interface
+│   │       ├── Audio/      # Audio systems and resources
+│   │       ├── Entity/     # Entity Component System (ECS)
+│   │       ├── Event/      # Event Bus System (EBS)
+│   │       ├── Platform/   # Window and input
+│   │       ├── Rendering/  # Renderer and render resources
+│   │       ├── Rhi/        # Rendering Hardware Interface
+│   │       └── Scene/      # Scene management
+│   └── Src/                # Engine implementation files
+├── External/               # Third-party dependencies
+└── InternalAssets/         # Engine and editor assets
+    ├── Branding/
+    ├── Fonts/
+    ├── Models/
+    ├── Shaders/
+    └── Textures/
+```

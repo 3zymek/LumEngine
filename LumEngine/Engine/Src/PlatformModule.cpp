@@ -10,7 +10,7 @@
 /*|          Licensed under the MIT License           |*/
 /* \                                                 / */
 /*******************************************************/
-#include "Core/CorePch.hpp"
+
 
 #include <glfw3.h>
 

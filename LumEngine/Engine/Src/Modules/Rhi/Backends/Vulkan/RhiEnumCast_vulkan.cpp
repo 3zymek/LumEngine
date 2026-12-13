@@ -1,4 +1,4 @@
-#include "Core/CorePch.hpp"
+
 #include "Rhi/Backends/Vulkan/VulkanPch.hpp"
 
 // Header implementation file

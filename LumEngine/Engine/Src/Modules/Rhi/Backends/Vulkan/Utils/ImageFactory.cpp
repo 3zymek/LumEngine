@@ -10,7 +10,7 @@
 /*|          Licensed under the MIT License           |*/
 /* \                                                 / */
 /*******************************************************/
-#include "Core/CorePch.hpp"
+
 #include "Rhi/Backends/Vulkan/VulkanPch.hpp"
 
 // Header impl file

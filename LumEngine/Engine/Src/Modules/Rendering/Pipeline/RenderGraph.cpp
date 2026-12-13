@@ -10,7 +10,7 @@
 /*|          Licensed under the MIT License           |*/
 /* \                                                 / */
 /*******************************************************/
-#include "Core/CorePch.hpp"
+
 
 // Header impl file
 #include "Rendering/Pipeline/RenderGraph.hpp"

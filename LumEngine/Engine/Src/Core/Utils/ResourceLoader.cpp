@@ -3,7 +3,7 @@
 // Purpose: Loads assets (textures, sounds, shaders, models)
 // 
 //=============================================================================//
-#include "Core/CorePch.hpp"
+
 
 #include <assimp/mesh.h>
 #include <Assimp/Importer.hpp>

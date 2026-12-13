@@ -17,7 +17,18 @@ Indie game engine project from scratch in C++.
 
 ## About
 
-This is my personal project where i put my passion for low-level programming into practice.
+LumEngine is a game engine built in C++20, C# and Python, focused on complete control over
+its architecture. We don't use libraries like bgfx or EnTT, we build everything from scratch 
+(but we do use cross-platfrom libraries for OS integration).
+
+## Project features: 
+- Custom RHI
+- Custom Rendering system (Render graph and shader compiler based on SlangCompiler)
+- Custom ECS (integrated with our <a href="https://github.com">LumenHeaderCompiler</a>)
+- Scene module and components reflection system
+
+> [!NOTE]
+> This project currently DOES NOT have an editor and executable, but it's planned to release in February 2027.
 
 <img width="1919" height="1052" alt="lumengine_june27" src="https://github.com/user-attachments/assets/28524e55-1351-4921-ba7a-1ea6dc3b2131" />
 
@@ -36,53 +47,6 @@ For more info see [CONTRIBUTING](CONTRIBUTING.md) file.
 
 Any help is welcome — bug fixes, new features, or just feedback on the code.
 
-## Project Structure
-
-```
-LumEngine/
-├── Editor/                 # Editor application
-│   ├── Include/
-│   │   ├── Core/
-│   │   └── Modules/
-│   └── Src/
-│       ├── Core/
-│       └── Modules/
-├── Engine/                 # Engine code
-│   ├── Include/
-│   │   ├── Core/
-│   │   └── Modules/
-│   │       ├── Ahi/        # Audio Hardware Interface
-│   │       ├── Audio/      # Audio systems and resources
-│   │       ├── Entity/     # Entity Component System (ECS)
-│   │       ├── Event/      # Event Bus System (EBS)
-│   │       ├── Platform/   # Window and input
-│   │       ├── Rendering/  # Renderer and render resources
-│   │       ├── Rhi/        # Rendering Hardware Interface
-│   │       └── Scene/      # Scene management
-│   └── Src/                # Engine implementation files
-├── External/               # Third-party dependencies
-└── InternalAssets/         # Engine and editor assets
-    ├── Branding/
-    ├── Fonts/
-    ├── Models/
-    ├── Shaders/
-    └── Textures/
-```
-
-### Prefixes
-
-```
-C  (Component)        - Component in ECS (Entity Component System)
-E  (Event)            - Event in EBS (Event Bus System)
-m  (member)           - Variable is a member of a class
-s  (static)           - Variable is static
-k  (const)            - Variable is constant (or constexpr)
-t  (template)         - Template type/variable
-c  (concept)          - C++ Concept
-
-I use PascalCase for public functions and classes, snake_case for private methods and camelCase for variables.
-```
-
 ## Building
 
 ### Requirements
@@ -91,31 +55,19 @@ I use PascalCase for public functions and classes, snake_case for private method
 - Python 3.x
 - .NET SDK (for LHC header compiler)
 
-### Build Steps
+```
+git clone https://github.com/3zymek/LumEngine.git
+cd LumEngine
+python init.py
+```
 
-```
-1. Download and unpack the zip file
-2. Run "init.py" in root directory - this will download external packages and generate the project
-3. Open project in your text editor ("code ." for VSCode, .sln for MSVC)
-```
 
 ## Known Issues
 
-This is a learning project, so expect:
-- Incomplete features
-- Bugs and crashes
-- Non-optimized code in places
-- Missing error handling in some areas
-- Documentation gaps
-
-## Quality
-
-The code quality varies as I learn. Older parts might not follow current best practices, but I try my best to refactor low-quality code.
-
-Feel free to look around, but keep in mind this is an in-progress learning project!
+This project started as a indie learning project from high school student, so be aware of architecture bugs and incomplete features.
 
 ## License
 
 Apache 2.0 — see [LICENSE](LICENSE) file.
 
-This is an educational project. Feel free to learn from it, but don't expect perfect AAA code.
+This is an independent project under active development. Contributions, feedback and suggestions are welcome.
