@@ -200,6 +200,9 @@ namespace lum {
 		}
 
 
+		ResourceImageHandle CacheImage( const ImageData& data ) noexcept;
+		ResourceMeshHandle CacheMesh( const MeshGeometry& data ) noexcept;
+
 		// Get cached resource data
 
 		Optional<const ImageData&> GetCachedImage( const ResourceImageHandle handle ) const noexcept;

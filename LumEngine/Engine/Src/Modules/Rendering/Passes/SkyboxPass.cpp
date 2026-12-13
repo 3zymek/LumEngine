@@ -34,6 +34,8 @@
 #include "Rhi/Interfaces/Core/RhiSampler.hpp"
 #include "Rhi/Interfaces/Core/RhiShader.hpp"
 #include "Rhi/RhiTypes.hpp"
+#include <Core/Utils/ResourceRegistry.hpp>
+#include <Rhi/Interfaces/Core/RhiCommandBuffer.hpp>
 
 namespace lum::render {
 
@@ -102,7 +104,7 @@ namespace lum::render {
 		rhi::cmd::BindVertexBuffers bindVbo{};
 		bindVbo.m_BufferHandles.PushBack( m_VertexBuffer );
 		cmdBuff.Push( bindVbo );
-		
+
 		rhi::cmd::BindElementBuffer bindEbo{
 			.m_BufferHandle = m_ElementBuffer
 		};
@@ -119,7 +121,7 @@ namespace lum::render {
 		cmdBuff.Push( bindSet );
 
 		rhi::cmd::DrawIndexed drawIndexed{
-			.m_IndexCount = s_CubemapVertices.size(),
+			.m_IndexCount = static_cast<uint32>(s_CubemapVertices.size( )),
 			.m_InstanceCount = 1,
 			.m_FirstIndex = 0,
 			.m_VertexOffset = 0
@@ -131,18 +133,30 @@ namespace lum::render {
 
 	}
 
-	void SkyboxPass::SetCubemapFaceImage( rhi::ImageHandle img, CubemapFace face ) {
+	void SkyboxPass::SetEquirectangularCubemapImage( std::array<ImageData, 6>& faces ) {
 
-		LUM_ASSERT( m_Ctx( ).m_RenderDevice( ).IsValid( img ), "Invalid CubemapFace::{} image handle", EnumName( face ) );
+		m_Ctx( ).m_RenderDevice( ).DestroyImage( m_CubemapImage );
 
-		m_CubemapImages[ ToUnderlyingEnum( face ) ] = img;
+		create_cubemap_image( { faces[ 0 ].m_Width, faces[ 0 ].m_Height } );
+
+		rhi::CommandBuffer cmdBuff{};
+
+		for (usize i = 0; i < faces.size( ); i++) {
+
+			auto& face = faces[ i ];
+
+			LUM_ASSERT( face.m_Width == face.m_Height, "Invalid cubemap face size ({}x{})", face.m_Width, face.m_Height );
+
+			rhi::cmd::TransferImage transfer{};
+			transfer.m_DataHandle = ResourceRegistry::GetStatic( ).CacheImage( face );
+			transfer.m_Image = m_CubemapImage;
+			transfer.m_ArrayLayer = i;
+			cmdBuff.Push( transfer );
+
+		}
 
 	}
 
-	void SkyboxPass::SetEquirectangularCubemapImage( const Path& path ) {
-
-
-	}
 
 	void SkyboxPass::setup_cubemap_mesh( ) {
 

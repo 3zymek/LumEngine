@@ -207,6 +207,9 @@ namespace lum::rhi::cmd {
 		// Handle of the destination image resource.
 		ImageHandle m_Image{};
 
+		// Layer of image array/cube to transfer.
+		uint32 m_ArrayLayer = 0;
+
 	};
 
 

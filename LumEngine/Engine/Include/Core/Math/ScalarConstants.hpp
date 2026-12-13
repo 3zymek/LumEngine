@@ -5,6 +5,8 @@
 //=============================================================================//
 #pragma once
 
+#include <limits>
+
 #include "Core/CoreTypes.hpp"
 
 namespace lum {

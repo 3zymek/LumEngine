@@ -176,7 +176,7 @@ namespace lum::rhi::vk {
 		PipelineFactory m_PipelineFactory{};
 
 
-
+		// ===========================================================
 		// Native Vulkan instance, logical device, surface and presentation chain.
 		// ===========================================================
 
@@ -204,8 +204,20 @@ namespace lum::rhi::vk {
 		std::vector<VkSemaphore> m_RenderFinishedSemaphores{};
 
 		detail::InFlightArray<VkFence> m_InFlightFences{};
+		
 		// Per-frame upload buffers and deferred temporary staging-buffer releases.
-		detail::InFlightArray<VulkanBuffer> m_StagingBuffers{};
+
+		class StagingBuffer {
+		public:
+
+			void ClearOffset( ) noexcept { m_CurrentOffset = 0; }
+
+			VulkanBuffer m_Buffer{};
+			usize m_CurrentOffset = 0;
+
+		};
+
+		detail::InFlightArray<StagingBuffer> m_StagingBuffers{};
 		detail::InFlightArray<std::queue<BufferHandle>> m_TemporaryStagingBuffers{};
 
 		// Pipeline layout tracked to apply compatible push constant updates.

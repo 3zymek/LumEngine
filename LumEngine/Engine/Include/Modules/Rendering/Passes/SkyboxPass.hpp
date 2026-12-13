@@ -16,8 +16,8 @@
 #include <vector>
 
 #include "Core/CoreTypes.hpp"
+#include "Core/Utils/ResourceLoader.hpp"
 #include "Core/Utils/SafePtr.hpp"
-#include "Platform/FileSystem/Path.hpp"
 #include "Rendering/Pipeline/GraphTypes.hpp"
 #include "Rendering/Pipeline/RenderPass.hpp"
 #include "Rendering/RenderingTypes.hpp"
@@ -30,27 +30,13 @@
 
 namespace lum::render {
 
-	enum class CubemapFace : uint8 {
-
-		PositiveX = 0U,
-		NegativeX = 1U,
-
-		PositiveY = 2U,
-		NegativeY = 3U,
-
-		PositiveZ = 4U,
-		NegativeZ = 5U
-
-	};
-
 	class SkyboxPass : public IRenderPass {
 	public:
 
 		void Setup( const PassSetupInfo& info, PassBuilder& builder ) override;
 		void Execute( PassContext& ctx ) override;
 
-		void SetCubemapFaceImage( rhi::ImageHandle img, CubemapFace face );
-		void SetEquirectangularCubemapImage( const Path& path );
+		void SetEquirectangularCubemapImage( std::array<ImageData, 6>& faces );
 
 	private:
 
@@ -64,8 +50,6 @@ namespace lum::render {
 		rhi::ResourceSetHandle m_ResourceSet{};
 		rhi::SamplerHandle m_Sampler{};
 		rhi::PipelineHandle m_Pipeline{};
-
-		std::array<rhi::ImageHandle, 6> m_CubemapImages{};
 
 		static const inline std::vector<rhi::Vertex> s_CubemapVertices = {
 			{ { 1.0f, 1.0f, 1.0f },{ 0.0f, 0.0f, -1.0f } },

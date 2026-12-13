@@ -11,19 +11,23 @@
 /* \                                                 / */
 /*******************************************************/
 #pragma once
+
+#include <array>
+
 #include "Core/CoreDefines.hpp"
 #include "Core/CoreTypes.hpp"
-#include "Core/Math/Mat4.hpp"
-#include "Core/Math/Vec4.hpp"
 #include "Core/Math/Vec3.hpp"
 #include "Core/Utils/Assert.hpp"
 #include "Core/Utils/SafePtr.hpp"
+#include "Core/Utils/ResourceLoader.hpp"
 
 namespace lum {
 
 	struct CTransform;
 	struct CStaticMesh;
 	struct CMaterialInstance;
+
+	class Path;
 
 	namespace rhi {
 		class IRenderDevice;
@@ -66,6 +70,8 @@ namespace lum {
 			SafePtr<CMaterialInstance> m_Material = nullptr;
 
 		};
+
+		std::array<ImageData, 6> LoadEquirectangularToCubemap( const Path& path );
 
 	} // namespace render
 
