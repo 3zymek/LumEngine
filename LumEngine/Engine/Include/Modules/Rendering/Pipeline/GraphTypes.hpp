@@ -12,6 +12,7 @@
 /*******************************************************/
 #pragma once
 
+#include <utility>
 #include <vector>
 
 #include "Core/CoreTypes.hpp"
@@ -51,8 +52,7 @@ namespace lum::render {
 		GraphImageCreateInfo m_CreateInfo{};
 		rhi::ImageHandle m_Handle{};
 
-		std::vector<GraphPassID> m_Writers{};
-		std::vector<GraphPassID> m_Readers{};
+		std::vector<std::pair<GraphPassID, ResourceAccess>> m_Accesses{};
 
 	};
 

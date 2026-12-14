@@ -25,15 +25,15 @@
 
 namespace lum::render {
 
-	rhi::ImageHandle PassContext::GetColorImage(const GraphImageID id) const {
+	rhi::ImageHandle PassContext::GetColorImage(const GraphImageID id, ResourceAccess access) const {
 
-		m_Declarations.ValidateImage(id, m_PassName, rhi::ImageUse::ColorAttachment, ResourceAccess::Write);
+		m_Declarations.ValidateImage(id, m_PassName, rhi::ImageUse::ColorAttachment, access);
 		return m_Images()[static_cast<GraphID>(id)].m_Handle;
 
 	}
-	rhi::ImageHandle PassContext::GetDepthStencilImage( const GraphImageID id ) const {
+	rhi::ImageHandle PassContext::GetDepthStencilImage( const GraphImageID id, ResourceAccess access ) const {
 
-		m_Declarations.ValidateImage( id, m_PassName, rhi::ImageUse::DepthStencilAttachment, ResourceAccess::Write );
+		m_Declarations.ValidateImage( id, m_PassName, rhi::ImageUse::DepthStencilAttachment, access );
 		return m_Images( )[ static_cast<GraphID>(id) ].m_Handle;
 
 	}

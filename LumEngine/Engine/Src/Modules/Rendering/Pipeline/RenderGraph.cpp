@@ -76,12 +76,7 @@ namespace lum::render {
 
 		// Fill image dependencies
 		for (auto& [imageId, decl] : graphPass.m_Declarations.m_Images) {
-			if (decl.m_Access == ResourceAccess::Read) {
-				m_Images[ imageId.m_Value ].m_Readers.push_back( passId );
-			}
-			else {
-				m_Images[ imageId.m_Value ].m_Writers.push_back( passId );
-			}
+			m_Images[ imageId.m_Value ].m_Accesses.push_back( { passId, decl.m_Access } );
 		}
 
 		PassContext ctx{};

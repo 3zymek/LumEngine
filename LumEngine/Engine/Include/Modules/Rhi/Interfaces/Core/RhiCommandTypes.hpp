@@ -169,13 +169,13 @@ namespace lum::rhi::cmd {
 		ResourceSetHandle m_SetHandle{};
 
 		// Image resources to associate with the resource set. (max is 4)
-		FixedVector<UpdateImageInfo, 4> m_ImageInfos{};
+		FixedVector<UpdateImageInfo, 16> m_ImageInfos{};
 
 		// Buffer resources to associate with the resource set. (max is 4)
-		FixedVector<UpdateBufferInfo, 4> m_BufferInfos{};
+		FixedVector<UpdateBufferInfo, 12> m_BufferInfos{};
 
 		// Sampler resources to associate with the resource set. (max is 4)
-		FixedVector<UpdateSamplerInfo, 4> m_SamplerInfos{};
+		FixedVector<UpdateSamplerInfo, 6> m_SamplerInfos{};
 
 	};
 

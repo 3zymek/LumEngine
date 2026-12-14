@@ -67,12 +67,12 @@ namespace lum::render {
 			PassBuilder builder{};
 
 			auto equi = LoadEquirectangularToCubemap(
-				ResourceLoader::ResolveResourcePath( ResourceRoot::External, "texutres/og_sky.png" )
+				ResourceLoader::ResolveResourcePath( ResourceRoot::External, "textures/og_sky.png" )
 			);
 
-			m_SkyboxPass.SetEquirectangularCubemapImage( equi );
-
+			m_SkyboxPass.SetInputs( m_LightPass.GetOutputs( ), m_GeometryPass.GetOutputs( ).m_Depth );
 			m_SkyboxPass.Setup( info, builder );
+			m_SkyboxPass.SetEquirectangularCubemapImage( equi );
 			m_Graph.RegisterPass( builder, m_SkyboxPass );
 
 		}
@@ -81,7 +81,7 @@ namespace lum::render {
 
 			PassBuilder builder{};
 
-			m_ScreenPass.SetInputs( m_LightPass.GetOutputs( ) );
+			m_ScreenPass.SetInputs( m_SkyboxPass.GetOutputImage( ) );
 			m_ScreenPass.Setup( info, builder );
 			m_Graph.RegisterPass( builder, m_ScreenPass );
 

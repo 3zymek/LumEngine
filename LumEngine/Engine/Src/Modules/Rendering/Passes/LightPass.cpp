@@ -207,7 +207,7 @@ namespace lum::render {
 
 
 		rhi::RenderingAttachment litAttachment{};
-		litAttachment.m_Image = ctx.GetColorImage(m_Lit);
+		litAttachment.m_Image = ctx.GetColorImage(m_Lit, ResourceAccess::Write);
 		litAttachment.m_StoreOp = rhi::StoreOp::Store;
 		litAttachment.m_LoadOp = rhi::LoadOp::Clear;
 		litAttachment.m_ClearValue = litAttachment.m_ClearValue.Color({ 0.0f, 0.0f, 0.0f, 0.0f });

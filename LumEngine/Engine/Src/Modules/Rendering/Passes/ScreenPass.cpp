@@ -70,7 +70,7 @@ namespace lum::render {
 		auto& cmdBuff = ctx.GetCommandBuffer( );
 
 		rhi::RenderingAttachment swapchainAttachment{};
-		swapchainAttachment.m_Image = ctx.GetColorImage( k_SwapchainImageId );
+		swapchainAttachment.m_Image = ctx.GetColorImage( k_SwapchainImageId, ResourceAccess::Write );
 		swapchainAttachment.m_StoreOp = rhi::StoreOp::Store;
 		swapchainAttachment.m_LoadOp = rhi::LoadOp::Clear;
 		swapchainAttachment.m_ClearValue = swapchainAttachment.m_ClearValue.Color( { 0.0f, 0.0f, 0.0f, 0.0f } );

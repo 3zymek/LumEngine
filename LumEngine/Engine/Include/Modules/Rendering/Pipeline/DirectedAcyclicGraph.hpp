@@ -39,10 +39,31 @@ namespace lum::render::detail {
 			std::vector<PassNode> passNodes( passCount );
 
 			for (const auto& image : images) {
-				for (auto w : image.m_Writers) {
-					for (auto r : image.m_Readers) {
-						AddDependency( passNodes, w, r );
+
+				GraphPassID prevWrite = GraphPassID::Null( );
+
+				if (!image.m_Accesses.empty( ) && image.m_Accesses[ 0 ].second == ResourceAccess::Write) {
+					prevWrite = image.m_Accesses[ 0 ].first;
+				}
+
+				for (usize i = 1; i < image.m_Accesses.size( ); i++) {
+
+					auto [currPass, currAccess] = image.m_Accesses[ i ];
+
+					if (currAccess == ResourceAccess::Read) {
+						if (prevWrite != GraphPassID::Null( )) {
+							AddDependency( passNodes, prevWrite, currPass );
+						}
 					}
+					else {
+						if (prevWrite != GraphPassID::Null( )) {
+							AddDependency( passNodes, prevWrite, currPass );
+						}
+						
+						prevWrite = currPass;
+
+					}
+
 				}
 			}
 

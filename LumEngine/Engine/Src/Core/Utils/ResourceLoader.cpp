@@ -31,9 +31,7 @@ namespace lum {
 		uint8 formatCast = ToUnderlyingEnum(expectedFormat);
 
 		if (!FileSystem::Exists(filepath)) {
-			return Result<ImageData>::Failure(
-				FormatString("File {} doesn't exist", filepath.ToString())
-			);
+			return Result<ImageData>::Failure("File doesn't exist");
 		}
 
 		ImageData texture{};

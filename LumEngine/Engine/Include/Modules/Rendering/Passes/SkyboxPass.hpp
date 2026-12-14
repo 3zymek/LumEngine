@@ -45,7 +45,6 @@ namespace lum::render {
 
 		SafePtr<RendererContext> m_Ctx = nullptr;
 
-		GraphImageID m_OutputImage{};
 		rhi::ImageHandle m_CubemapImage{};
 		rhi::BufferHandle m_VertexBuffer{};
 		rhi::BufferHandle m_ElementBuffer{};

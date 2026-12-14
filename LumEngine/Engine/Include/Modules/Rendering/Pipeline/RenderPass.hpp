@@ -54,8 +54,8 @@ namespace lum::render {
 	class PassContext {
 	public:
 
-		rhi::ImageHandle GetColorImage( const GraphImageID id ) const;
-		rhi::ImageHandle GetDepthStencilImage( const GraphImageID id ) const;
+		rhi::ImageHandle GetColorImage( const GraphImageID id, ResourceAccess access ) const;
+		rhi::ImageHandle GetDepthStencilImage( const GraphImageID id, ResourceAccess access ) const;
 		rhi::ImageHandle GetSampledImage( const GraphImageID id ) const;
 
 		rhi::CommandBuffer& GetCommandBuffer( ) noexcept { return m_CommandBuffer; }
