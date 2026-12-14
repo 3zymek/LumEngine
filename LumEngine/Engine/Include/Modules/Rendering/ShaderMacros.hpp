@@ -54,3 +54,4 @@
 
 
 #define LUMSB_SKYBOX_ARRAY 3
+#define LUMSB_SKYBOX_SAMPLER 4

@@ -11,6 +11,7 @@
 /* \                                                 / */
 /*******************************************************/
 #include "Modules/Rendering/ShaderMacros.hpp"
+#include "ShaderTypes.slang"
 
 float3 Fresnel(float cosTheta, float3 f0)
 {
@@ -124,22 +125,9 @@ Texture2D u_Normal;
 [vk_binding(LUMSB_LIGHT_SAMPLER, 0)]
 SamplerState u_Sampler;
 
-struct DirectionalLight
-{
-    float4 m_Direction;
-    float4 m_Color;
-    float m_Intensity;
-};
 [vk_binding(LUMSB_LIGHT_DIRECTIONAL, 0)]
 ConstantBuffer<DirectionalLight> u_DirectionalLight : register(b3, space0);
 
-struct CameraData
-{
-    float4x4 m_View;
-    float4x4 m_Projection;
-    float4x4 m_InvertedProjection;
-    float4 m_Position;
-};
 [vk_binding(LUMSB_CAMERA_DATA, 0)]
 ConstantBuffer<CameraData> u_CameraData;
 

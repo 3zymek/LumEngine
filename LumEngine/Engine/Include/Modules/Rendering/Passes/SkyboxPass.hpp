@@ -33,10 +33,11 @@ namespace lum::render {
 	class SkyboxPass : public IRenderPass {
 	public:
 
-		void Setup( const PassSetupInfo& info, PassBuilder& builder ) override;
-		void Execute( PassContext& ctx ) override;
+		void Setup(const PassSetupInfo& info, PassBuilder& builder) override;
+		void Execute(PassContext& ctx) override;
+		void OnResourcesCreated(PassContext& ctx) override;
 
-		void SetEquirectangularCubemapImage( std::array<ImageData, 6>& faces );
+		void SetEquirectangularCubemapImage(std::array<ImageData, 6>& faces);
 
 	private:
 
@@ -89,12 +90,12 @@ namespace lum::render {
 			1, 6, 2
 		};
 
-		void setup_cubemap_mesh( );
-		void create_cubemap_image( const rhi::Extent2D imageExtent );
-		void setup_resource_set( );
-		void update_resource_set( );
-		void setup_sampler( );
-		void setup_pipeline( );
+		void setup_cubemap_mesh();
+		void create_cubemap_image(const rhi::Extent2D imageExtent);
+		void setup_resource_set();
+		void update_resource_set(PassContext& ctx);
+		void setup_sampler();
+		void setup_pipeline();
 
 	};
 

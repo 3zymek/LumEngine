@@ -124,7 +124,7 @@ namespace lum::rhi {
 		RGBA = Red | Green | Blue | Alpha, // All color channels are writable.
 
 	};
-	LUM_ENABLE_ENUM_BITFLAG_OPERATIONS( lum::rhi::ColorComponentFlag );
+	LUM_ENABLE_ENUM_BITFLAG_OPERATIONS(lum::rhi::ColorComponentFlag);
 
 	using ColorComponentFlags = Flags<ColorComponentFlag>;
 
@@ -184,7 +184,7 @@ namespace lum::rhi {
 		std::vector<VertexBinding> m_Bindings{};
 
 	};
-	
+
 	enum class CompareOp : uint8 {
 		Never = 0U,     // Comparison always fails.
 		Less,           // Pass when the incoming value is less than the reference.
@@ -225,7 +225,8 @@ namespace lum::rhi {
 
 		bool m_DepthTestEnabled = false;
 		bool m_DepthWriteEnabled = true;
-		
+		CompareOp m_CompareOp = CompareOp::Less;
+
 		bool m_StencilTestEnabled = false;
 
 		StencilOpState m_FrontStencil{};
