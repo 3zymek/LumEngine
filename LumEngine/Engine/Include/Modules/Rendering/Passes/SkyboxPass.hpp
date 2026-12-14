@@ -37,13 +37,15 @@ namespace lum::render {
 		void Execute(PassContext& ctx) override;
 		void OnResourcesCreated(PassContext& ctx) override;
 
-		void SetEquirectangularCubemapImage(std::array<ImageData, 6>& faces);
+		void SetInputs( GraphImageID input, GraphImageID depth );
+		GraphImageID GetOutputImage( ) const noexcept;
+		void SetEquirectangularCubemapImage( std::array<ImageData, 6>& faces );
 
 	private:
 
 		SafePtr<RendererContext> m_Ctx = nullptr;
 
-		GraphImageID m_Output{};
+		GraphImageID m_OutputImage{};
 		rhi::ImageHandle m_CubemapImage{};
 		rhi::BufferHandle m_VertexBuffer{};
 		rhi::BufferHandle m_ElementBuffer{};
@@ -51,6 +53,9 @@ namespace lum::render {
 		rhi::ResourceSetHandle m_ResourceSet{};
 		rhi::SamplerHandle m_Sampler{};
 		rhi::PipelineHandle m_Pipeline{};
+
+		GraphImageID m_InputImage{};
+		GraphImageID m_DepthImage{};
 
 		static const inline std::vector<rhi::Vertex> s_CubemapVertices = {
 			{ { 1.0f, 1.0f, 1.0f },{ 0.0f, 0.0f, -1.0f } },

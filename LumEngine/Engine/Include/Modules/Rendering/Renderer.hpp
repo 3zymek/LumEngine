@@ -12,21 +12,12 @@
 /*******************************************************/
 #pragma once
 
-#include <vector>
-
-#include "Core/CoreDefines.hpp"
 #include "Rendering/Passes/GeometryPass.hpp"
 #include "Rendering/Passes/ScreenPass.hpp"
 #include "Rendering/Passes/LightPass.hpp"
+#include "Rendering/Passes/SkyboxPass.hpp"
 #include "Rendering/Pipeline/RenderGraph.hpp"
 #include "Rendering/RenderingTypes.hpp"
-#include "Rhi/Interfaces/Core/RhiBuffer.hpp"
-#include "Rhi/Interfaces/Core/RhiCommandBuffer.hpp"
-#include "Rhi/Interfaces/Core/RhiImage.hpp"
-#include "Rhi/Interfaces/Core/RhiPipeline.hpp"
-#include "Rhi/Interfaces/Core/RhiResourceSet.hpp"
-#include "Rhi/Interfaces/Core/RhiSampler.hpp"
-#include "Rhi/RhiTypes.hpp"
 
 namespace lum {
 
@@ -55,6 +46,7 @@ namespace lum {
 
 			GeometryPass m_GeometryPass{};
 			LightPass m_LightPass{};
+			SkyboxPass m_SkyboxPass{};
 			ScreenPass m_ScreenPass{};
 
 		};

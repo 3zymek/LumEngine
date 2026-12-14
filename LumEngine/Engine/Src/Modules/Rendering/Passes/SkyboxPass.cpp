@@ -41,15 +41,17 @@ namespace lum::render {
 
 	void SkyboxPass::Setup(const PassSetupInfo& info, PassBuilder& builder) {
 
-		SetName("Skybox");
+		LUM_ASSERT( m_Ctx( ).m_RenderDevice( ).IsValid( m_CubemapImage ), "Cubemap image must be created before Skybox Pass setup" );
+
+		SetName( "Skybox" );
 
 		info.m_RenderContext().Assert();
 		m_Ctx = info.m_RenderContext;
 
-		create_cubemap_image({ 1, 1 });
-		setup_cubemap_mesh();
-		setup_sampler();
-		setup_pipeline();
+		setup_cubemap_mesh( );
+		setup_resource_set( );
+		setup_sampler( );
+		setup_pipeline( );
 
 		{
 
@@ -64,14 +66,14 @@ namespace lum::render {
 			GraphImageCreateInfo graphInfo{};
 			graphInfo.m_RhiInfo = imgInfo;
 			graphInfo.m_AlignExtentToWindow = false;
-
-			m_Output = builder.CreateImage(graphInfo);
+			m_OutputImage = builder.CreateImage( graphInfo );
 
 			GraphImageDeclaration decl{};
 			decl.m_Access = ResourceAccess::Write;
 			decl.m_Stages = rhi::ShaderStageFlag::Fragment;
 			decl.m_Use = rhi::ImageUse::ColorAttachment;
-			builder.DeclareImageAccess(m_Output, decl);
+			builder.DeclareImageAccess( m_OutputImage, decl );
+
 
 		}
 
@@ -83,7 +85,7 @@ namespace lum::render {
 
 		rhi::RenderingAttachment attachment{};
 		attachment.m_ClearValue = attachment.m_ClearValue.Color({ 0.0f, 0.0f, 0.0f, 0.0f });
-		attachment.m_Image = ctx.GetColorImage(m_Output);
+		attachment.m_Image = ctx.GetColorImage(m_OutputImage);
 		attachment.m_LoadOp = rhi::LoadOp::Clear;
 		attachment.m_StoreOp = rhi::StoreOp::Store;
 
@@ -134,6 +136,17 @@ namespace lum::render {
 		update_resource_set(ctx);
 	}
 
+	void SkyboxPass::SetInputs( GraphImageID input, GraphImageID depth ) {
+
+
+
+	}
+
+	GraphImageID SkyboxPass::GetOutputImage( ) const noexcept {
+		return m_OutputImage;
+	}
+
+
 	void SkyboxPass::SetEquirectangularCubemapImage(std::array<ImageData, 6>& faces) {
 
 		m_Ctx().m_RenderDevice().DestroyImage(m_CubemapImage);
@@ -156,7 +169,7 @@ namespace lum::render {
 
 		}
 
-		m_Ctx().m_RenderDevice().SendCommandBuffer(cmdBuff);
+		m_Ctx( ).m_RenderDevice( ).SendCommandBuffer( cmdBuff );
 
 	}
 
