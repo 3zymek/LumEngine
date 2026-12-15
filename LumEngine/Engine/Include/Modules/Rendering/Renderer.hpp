@@ -35,14 +35,14 @@ namespace lum {
 
 			void Initialize(const RendererContext& ctx, ev::EventBus& bus);
 			void SubmitInstance(const RenderInstance& instance) noexcept;
-			void SubmitCameraData(const CameraData& data) noexcept;
+			void UpdateCameraData(const CameraData& data) noexcept;
 
 			void BeginFrame();
 			void EndFrame();
 
 		private:
 
-			CameraResources m_CameraResources{};
+			CameraUniform m_CameraUniform{};
 
 			RendererContext m_Ctx{};
 			RenderGraph m_Graph{};

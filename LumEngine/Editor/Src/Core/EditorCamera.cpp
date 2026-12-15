@@ -49,7 +49,7 @@ namespace lum::editor {
 		data.m_Up = up;
 		data.m_Fov = 60.0f;
 		data.m_AspectRatio = m_AspectRatio;
-		renderer.SubmitCameraData( data );
+		renderer.UpdateCameraData( data );
 	}
 
 } // namespace lum::editor

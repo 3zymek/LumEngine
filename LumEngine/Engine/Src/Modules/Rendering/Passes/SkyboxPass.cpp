@@ -18,7 +18,6 @@
 #include "Core/CoreTypes.hpp"
 #include "Core/Utils/Assert.hpp"
 #include "Core/Utils/ResourceLoader.hpp"
-#include "Core/Utils/TypeUtils.hpp"
 #include "Platform/FileSystem/Path.hpp"
 #include "Rendering/Pipeline/GraphTypes.hpp"
 #include "Rendering/Pipeline/RenderPass.hpp"

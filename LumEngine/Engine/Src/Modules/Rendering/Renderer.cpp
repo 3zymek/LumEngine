@@ -32,8 +32,7 @@
 #include "Core/Utils/ResourceLoader.hpp"
 #include "Core/Utils/ResourceRegistry.hpp"
 #include "Rendering/Passes/LightPass.hpp"
-#include "Rendering/ShaderMacros.hpp"
-#include "Rhi/Interfaces/Core/RhiCommandTypes.hpp"
+#include "Rendering/RenderingTypes.hpp"
 
 namespace lum::render {
 
@@ -41,13 +40,13 @@ namespace lum::render {
 
 		m_Ctx = ctx;
 
-		m_CameraResources.Initialize(m_Ctx);
+		m_CameraUniform.Initialize(m_Ctx);
 
 		m_Graph.Initialize(m_Ctx);
 
 		render::PassSetupInfo info{};
 		info.m_RenderContext = m_Ctx;
-		info.m_CameraDataSet = m_CameraResources.m_ResourceSet;
+		info.m_CameraUniform = m_CameraUniform;
 
 		{
 
@@ -102,8 +101,8 @@ namespace lum::render {
 
 	}
 
-	void Renderer::SubmitCameraData(const CameraData& data) noexcept {
-		m_CameraResources.SendCamera(data);
+	void Renderer::UpdateCameraData(const CameraData& data) noexcept {
+		m_CameraUniform.UpdateCameraData(data);
 	}
 
 	void Renderer::BeginFrame() {
@@ -184,10 +183,9 @@ namespace lum::render {
 
 		// DEBUG ///////////////////////////////////////////////////////////
 
-		m_CameraResources.UpdateBuffer();
+		m_CameraUniform.SendToGPU();
 
 		m_Graph.ExecuteAll();
-
 
 		m_Ctx.m_RenderDevice().EndFrame();
 

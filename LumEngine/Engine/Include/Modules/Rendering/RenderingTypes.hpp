@@ -16,10 +16,14 @@
 
 #include "Core/CoreDefines.hpp"
 #include "Core/CoreTypes.hpp"
+#include "Core/Math/Mat4.hpp"
 #include "Core/Math/Vec3.hpp"
+#include "Core/Math/Vec4.hpp"
 #include "Core/Utils/Assert.hpp"
-#include "Core/Utils/SafePtr.hpp"
 #include "Core/Utils/ResourceLoader.hpp"
+#include "Core/Utils/SafePtr.hpp"
+#include "Rhi/Interfaces/Core/RhiBuffer.hpp"
+#include "Rhi/Interfaces/Core/RhiResourceSet.hpp"
 
 namespace lum {
 
@@ -45,13 +49,12 @@ namespace lum {
 			SafePtr<rhi::IRenderDevice> m_RenderDevice = nullptr;
 			SafePtr<ev::EventBus> m_EventBus = nullptr;
 
-			void Assert() const {
-				LUM_ASSERT(m_RenderDevice, "RendererContext: IRenderDevice is nullptr");
-				LUM_ASSERT(m_EventBus, "RendererContext: EventBus is nullptr");
+			void Assert( ) const {
+				LUM_ASSERT( m_RenderDevice, "RendererContext: IRenderDevice is nullptr" );
+				LUM_ASSERT( m_EventBus, "RendererContext: EventBus is nullptr" );
 			}
 
 		};
-
 
 		struct CameraData {
 
@@ -64,24 +67,32 @@ namespace lum {
 
 		};
 
-		class CameraResources {
-		public:
+		struct CameraGPU {
+			Matrix4 m_View{};
+			Matrix4 m_Projection{};
+			Matrix4 m_InvertedProjection{};
+			Vector4 m_Position{};
+		};
 
-			void Initialize(RendererContext& ctx);
-			void SendCamera(CameraData& data);
-			void UpdateBuffer();
+
+		class CameraUniform {
+		public:
 
 			rhi::ResourceLayoutHandle m_ResourceLayout{};
 			rhi::ResourceSetHandle m_ResourceSet{};
 			rhi::BufferHandle m_Buffer{};
+
+			void Initialize( RendererContext& ctx );
+			void UpdateCameraData( const CameraData& data );
+			void SendToGPU( );
 
 		private:
 
 			SafePtr<RendererContext> m_Ctx = nullptr;
 			CameraGPU m_PendingCamera{};
 
-			void setup();
-			void update_resource_set();
+			void setup( );
+			void update_resource_set( );
 
 		};
 
@@ -93,7 +104,7 @@ namespace lum {
 
 		};
 
-		std::array<ImageData, 6> LoadEquirectangularToCubemap(const Path& path);
+		std::array<ImageData, 6> LoadEquirectangularToCubemap( const Path& path );
 
 	} // namespace render
 
