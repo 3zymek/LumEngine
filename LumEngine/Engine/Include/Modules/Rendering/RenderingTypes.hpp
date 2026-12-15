@@ -45,12 +45,13 @@ namespace lum {
 			SafePtr<rhi::IRenderDevice> m_RenderDevice = nullptr;
 			SafePtr<ev::EventBus> m_EventBus = nullptr;
 
-			void Assert( ) const {
-				LUM_ASSERT( m_RenderDevice, "RendererContext: IRenderDevice is nullptr" );
-				LUM_ASSERT( m_EventBus, "RendererContext: EventBus is nullptr" );
+			void Assert() const {
+				LUM_ASSERT(m_RenderDevice, "RendererContext: IRenderDevice is nullptr");
+				LUM_ASSERT(m_EventBus, "RendererContext: EventBus is nullptr");
 			}
 
 		};
+
 
 		struct CameraData {
 
@@ -63,6 +64,27 @@ namespace lum {
 
 		};
 
+		class CameraResources {
+		public:
+
+			void Initialize(RendererContext& ctx);
+			void SendCamera(CameraData& data);
+			void UpdateBuffer();
+
+			rhi::ResourceLayoutHandle m_ResourceLayout{};
+			rhi::ResourceSetHandle m_ResourceSet{};
+			rhi::BufferHandle m_Buffer{};
+
+		private:
+
+			SafePtr<RendererContext> m_Ctx = nullptr;
+			CameraGPU m_PendingCamera{};
+
+			void setup();
+			void update_resource_set();
+
+		};
+
 		struct LUM_API RenderInstance {
 
 			SafePtr<CTransform> m_Transform = nullptr;
@@ -71,7 +93,7 @@ namespace lum {
 
 		};
 
-		std::array<ImageData, 6> LoadEquirectangularToCubemap( const Path& path );
+		std::array<ImageData, 6> LoadEquirectangularToCubemap(const Path& path);
 
 	} // namespace render
 

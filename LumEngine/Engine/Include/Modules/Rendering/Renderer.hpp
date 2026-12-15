@@ -27,6 +27,7 @@ namespace lum {
 
 	namespace render {
 
+
 		class Renderer {
 		public:
 
@@ -40,6 +41,8 @@ namespace lum {
 			void EndFrame();
 
 		private:
+
+			CameraResources m_CameraResources{};
 
 			RendererContext m_Ctx{};
 			RenderGraph m_Graph{};

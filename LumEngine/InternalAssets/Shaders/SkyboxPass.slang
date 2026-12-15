@@ -21,6 +21,8 @@ struct VertexInput
 
 struct VertexOutput
 {
+    float4 sv_Position : SV_Position;
+
     [vk_location(0)]
     float3 m_Direction;
 };
@@ -38,6 +40,9 @@ SamplerState u_EnvironmentSampler;
 VertexOutput VSMain(VertexInput inp)
 {
     VertexOutput output;
+    float3x3 viewRot = (float3x3)u_CameraData.m_View;
+    float4 viewPos = float4(mul(viewRot, inp.m_Position), 1.0);
+    output.sv_Position = mul(u_CameraData.m_Projection, viewPos);
     output.m_Direction = inp.m_Position;
     return output;
 }

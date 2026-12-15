@@ -37,9 +37,9 @@ namespace lum::render {
 		void Execute(PassContext& ctx) override;
 		void OnResourcesCreated(PassContext& ctx) override;
 
-		void SetInputs( GraphImageID input, GraphImageID depth );
-		GraphImageID GetOutputImage( ) const noexcept;
-		void SetEquirectangularCubemapImage( std::array<ImageData, 6>& faces );
+		void SetInputs(GraphImageID input, GraphImageID depth);
+		GraphImageID GetOutputImage() const noexcept;
+		void SetEquirectangularCubemapImage(std::array<ImageData, 6>& faces);
 
 	private:
 
@@ -52,6 +52,8 @@ namespace lum::render {
 		rhi::ResourceSetHandle m_ResourceSet{};
 		rhi::SamplerHandle m_Sampler{};
 		rhi::PipelineHandle m_Pipeline{};
+
+		bool m_UpdateResourceSet = false;
 
 		GraphImageID m_InputImage{};
 		GraphImageID m_DepthImage{};
@@ -97,7 +99,7 @@ namespace lum::render {
 		void setup_cubemap_mesh();
 		void create_cubemap_image(const rhi::Extent2D imageExtent);
 		void setup_resource_set();
-		void update_resource_set(PassContext& ctx);
+		void update_resource_set(rhi::CommandBuffer& ctx);
 		void setup_sampler();
 		void setup_pipeline();
 

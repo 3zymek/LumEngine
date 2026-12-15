@@ -70,13 +70,6 @@ namespace lum::render {
 
 			rhi::ResourceLayoutCreateInfo info{};
 
-			rhi::ResourceSetBinding cameraBinding{};
-			cameraBinding.m_Binding = LUMSB_CAMERA_DATA;
-			cameraBinding.m_ResourceCount = 1;
-			cameraBinding.m_ShaderStages = rhi::ShaderStageFlag::Fragment;
-			cameraBinding.m_Type = rhi::ResourceType::UniformBuffer;
-			info.m_Bindings.push_back(cameraBinding);
-
 			rhi::ResourceSetBinding albedoBinding{};
 			albedoBinding.m_Binding = LUMSB_LIGHT_ALBEDO;
 			albedoBinding.m_ResourceCount = 1;

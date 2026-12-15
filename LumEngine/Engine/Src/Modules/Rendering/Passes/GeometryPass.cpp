@@ -11,7 +11,6 @@
 /* \                                                 / */
 /*******************************************************/
 
-
 // Header file impl
 #include "Rendering/Passes/GeometryPass.hpp"
 
@@ -35,6 +34,8 @@ namespace lum::render {
 	void GeometryPass::Setup(const PassSetupInfo& info, PassBuilder& builder) {
 
 		SetName("Geometry");
+
+		m_CameraDataSet = info.m_CameraDataSet;
 
 		m_Ctx = info.m_RenderContext;
 
@@ -155,6 +156,7 @@ namespace lum::render {
 
 			rhi::PipelineCreateInfo info{};
 			info.m_Layout.m_ResourceLayouts.push_back(m_ResourceLayout);
+			info.m_Layout.m_ResourceLayouts.push_back(m_CameraDataSet);
 
 			rhi::PushConstantRange range{};
 			range.m_Offset = 0;
@@ -222,14 +224,6 @@ namespace lum::render {
 
 		rhi::cmd::UpdateResourceSet updateRes{};
 
-		rhi::UpdateBufferInfo updateCameraBuffer{};
-		updateCameraBuffer.m_ArrayIndex = 0;
-		updateCameraBuffer.m_Binding = 0;
-		updateCameraBuffer.m_BufferHandle = m_CameraUbo;
-		updateCameraBuffer.m_Offset = 0;
-		updateCameraBuffer.m_Range = sizeof(CameraGPU);
-		updateRes.m_BufferInfos.PushBack(updateCameraBuffer);
-
 		rhi::UpdateBufferInfo updateMaterialBuffer{};
 		updateMaterialBuffer.m_ArrayIndex = 0;
 		updateMaterialBuffer.m_Binding = 1;
@@ -249,7 +243,6 @@ namespace lum::render {
 
 		auto& cmdBuffer = ctx.GetCommandBuffer();
 
-		send_camera(cmdBuffer);
 		send_materials(cmdBuffer);
 
 		rhi::RenderingAttachment colorAttachment{};
@@ -287,6 +280,12 @@ namespace lum::render {
 
 		cmdBuffer.Push(rhi::cmd::SetScissors{});
 		cmdBuffer.Push(rhi::cmd::SetViewport{});
+
+		rhi::cmd::BindResourceSet bindSet{ .m_SetHandle = m_ResourceSet };
+		cmdBuffer.Push(bindSet);
+
+		rhi::cmd::BindResourceSet bindCameraSet{};
+		cmdBuffer.Push(bindCameraSet);
 
 		uint32 drawIndex = 0;
 		for (auto& instance : m_PendingInstances) {
@@ -326,7 +325,6 @@ namespace lum::render {
 
 	void GeometryPass::draw_instance(const RenderInstance& instance, uint32 drawIndex, rhi::CommandBuffer& cmdBuffer) noexcept {
 
-		rhi::cmd::BindResourceSet bindSet{ .m_SetHandle = m_ResourceSet };
 		cmdBuffer.Push(bindSet);
 
 		auto& pushData = m_DrawPushConstants[drawIndex];
@@ -401,17 +399,6 @@ namespace lum::render {
 		updateMaterials.m_DataSize = sizeof(m_MaterialData);
 		updateMaterials.m_NewData = m_MaterialData.data();
 		cmdBuffer.Push(updateMaterials);
-
-	}
-
-	void GeometryPass::send_camera(rhi::CommandBuffer& cmdBuffer) noexcept {
-
-		rhi::cmd::UpdateBuffer updateBuffer{};
-		updateBuffer.m_Buffer = m_CameraUbo;
-		updateBuffer.m_DataSize = sizeof(CameraGPU);
-		updateBuffer.m_NewData = &m_PendingCamera;
-		updateBuffer.m_Offset = 0;
-		cmdBuffer.Push(updateBuffer);
 
 	}
 

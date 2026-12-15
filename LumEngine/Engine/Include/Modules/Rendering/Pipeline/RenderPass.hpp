@@ -34,8 +34,8 @@ namespace lum::render {
 	class PassBuilder {
 	public:
 
-		GraphImageID CreateImage( const GraphImageCreateInfo& info );
-		void DeclareImageAccess( const GraphImageID id, const GraphImageDeclaration& decl ) noexcept;
+		GraphImageID CreateImage(const GraphImageCreateInfo& info);
+		void DeclareImageAccess(const GraphImageID id, const GraphImageDeclaration& decl) noexcept;
 
 	private:
 
@@ -49,16 +49,17 @@ namespace lum::render {
 
 	struct PassSetupInfo {
 		SafePtr<render::RendererContext> m_RenderContext = nullptr;
+		rhi::ResourceSetHandle m_CameraDataSet{};
 	};
 
 	class PassContext {
 	public:
 
-		rhi::ImageHandle GetColorImage( const GraphImageID id, ResourceAccess access ) const;
-		rhi::ImageHandle GetDepthStencilImage( const GraphImageID id, ResourceAccess access ) const;
-		rhi::ImageHandle GetSampledImage( const GraphImageID id ) const;
+		rhi::ImageHandle GetColorImage(const GraphImageID id, ResourceAccess access) const;
+		rhi::ImageHandle GetDepthStencilImage(const GraphImageID id, ResourceAccess access) const;
+		rhi::ImageHandle GetSampledImage(const GraphImageID id) const;
 
-		rhi::CommandBuffer& GetCommandBuffer( ) noexcept { return m_CommandBuffer; }
+		rhi::CommandBuffer& GetCommandBuffer() noexcept { return m_CommandBuffer; }
 
 	private:
 
@@ -75,15 +76,15 @@ namespace lum::render {
 	class IRenderPass {
 	public:
 
-		virtual ~IRenderPass( ) = default;
+		virtual ~IRenderPass() = default;
 
-		virtual void Setup( const PassSetupInfo& info, PassBuilder& builder ) = 0;
-		virtual void Execute( PassContext& ctx ) = 0;
-		virtual void OnResize( PassContext& ctx, uint32 width, uint32 height ) {}
-		virtual void OnResourcesCreated( PassContext& ctx ) {}
+		virtual void Setup(const PassSetupInfo& info, PassBuilder& builder) = 0;
+		virtual void Execute(PassContext& ctx) = 0;
+		virtual void OnResize(PassContext& ctx, uint32 width, uint32 height) {}
+		virtual void OnResourcesCreated(PassContext& ctx) {}
 
-		void SetName( const String& name ) { m_Name = name; }
-		const StringView GetName( ) const noexcept { return m_Name; }
+		void SetName(const String& name) { m_Name = name; }
+		const StringView GetName() const noexcept { return m_Name; }
 
 	protected:
 
