@@ -11,8 +11,6 @@
 /* \                                                 / */
 /*******************************************************/
 
-#include "Rhi/Backends/Vulkan/VulkanPch.hpp"
-
 // Header file impl
 #include "Rhi/Backends/Vulkan/Core/RhiDevice_vulkan.hpp"
 
@@ -589,7 +587,14 @@ namespace lum::rhi::vk {
 				if (vkCmdBuffer == VK_NULL_HANDLE ||
 					m_BoundPipelineLayout == VK_NULL_HANDLE ||
 					!m_ResourceSets.Contains(cmd.m_SetHandle)) {
-					LUM_LOG_WARN("BindResourceSet: Skipping bind; commandBufferNull={}, pipelineLayoutNull={}, setId={}, setGeneration={}, setExists={}.", static_cast<uint32>(vkCmdBuffer == VK_NULL_HANDLE), static_cast<uint32>(m_BoundPipelineLayout == VK_NULL_HANDLE), cmd.m_SetHandle.m_Id, cmd.m_SetHandle.m_Generation, static_cast<uint32>(m_ResourceSets.Contains(cmd.m_SetHandle)));
+					LUM_LOG_WARN(
+						"BindResourceSet: Skipping bind; commandBufferNull={}, pipelineLayoutNull={}, setId={}, setGeneration={}, setExists={}.", 
+						static_cast<uint32>(vkCmdBuffer == VK_NULL_HANDLE), 
+						static_cast<uint32>(m_BoundPipelineLayout == VK_NULL_HANDLE), 
+						cmd.m_SetHandle.m_Id, 
+						cmd.m_SetHandle.m_Generation, 
+						static_cast<uint32>(m_ResourceSets.Contains(cmd.m_SetHandle))
+					);
 					return;
 				}
 
@@ -604,7 +609,7 @@ namespace lum::rhi::vk {
 					vkCmdBuffer,
 					VK_PIPELINE_BIND_POINT_GRAPHICS,
 					m_BoundPipelineLayout,
-					0,
+					cmd.m_SetIndex,
 					1,
 					&set.m_VkResourceSet,
 					0,

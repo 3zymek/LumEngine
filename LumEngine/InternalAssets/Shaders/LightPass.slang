@@ -70,7 +70,7 @@ struct LightingContext
 void CalculateDirectionalLight(inout float3 result, LightingContext ctx)
 {
     float shadow = 0.01;
-    float3 l = normalize(-u_DirectionalLight.m_Direction.xyz);
+    float3 l = normalize(-mul((float3x3)u_CameraData.m_View, u_DirectionalLight.m_Direction.xyz));
 
     float3 h = normalize(ctx.m_V + l);
     float nDotL = max(dot(ctx.m_N, l), 0.0);
@@ -113,19 +113,19 @@ VertexOutput VertexMain(VertexInput input)
 
 // Fragment shader
 
-[vk_binding(LUMSB_LIGHT_ALBEDO, 0)]
+[vk_binding(LUMSB_LIGHT_ALBEDO, 1)]
 Texture2D u_Albedo;
 
-[vk_binding(LUMSB_LIGHT_DEPTH, 0)]
+[vk_binding(LUMSB_LIGHT_DEPTH, 1)]
 Texture2D u_Depth;
 
-[vk_binding(LUMSB_LIGHT_NORMAL, 0)]
+[vk_binding(LUMSB_LIGHT_NORMAL, 1)]
 Texture2D u_Normal;
 
-[vk_binding(LUMSB_LIGHT_SAMPLER, 0)]
+[vk_binding(LUMSB_LIGHT_SAMPLER, 1)]
 SamplerState u_Sampler;
 
-[vk_binding(LUMSB_LIGHT_DIRECTIONAL, 0)]
+[vk_binding(LUMSB_LIGHT_DIRECTIONAL, 1)]
 ConstantBuffer<DirectionalLight> u_DirectionalLight : register(b3, space0);
 
 [vk_binding(LUMSB_CAMERA_DATA, 0)]
@@ -148,9 +148,13 @@ FragmentOutput FragmentMain(FragmentInput input)
     float4 albedo = u_Albedo.Sample(u_Sampler, input.m_UV);
     float roughness = albedo.a;
 
-    float4 normal = u_Normal.Sample(u_Sampler, input.m_UV);
-    float metalness = normal.a;
-    float3 normalMap = normal.rgb;
+    float4 worldNormal = u_Normal.Sample(u_Sampler, input.m_UV);
+    float3 viewNormal = normalize(
+        mul((float3x3)u_CameraData.m_View, worldNormal.xyz)
+    );
+
+    float metalness = worldNormal.a;
+    float3 normalMap = viewNormal.rgb;
 
     float depth = u_Depth.Sample(u_Sampler, input.m_UV).r;
 
@@ -163,7 +167,7 @@ FragmentOutput FragmentMain(FragmentInput input)
     viewPos /= viewPos.w;
     float3 fragPos = viewPos.xyz;
 
-    float3 v = normalize(u_CameraData.m_Position.xyz - fragPos);
+    float3 v = normalize(-fragPos);
     float3 n = normalize(normalMap);
 
     float3 f0 = lerp(float3(0.04), albedo.rgb, metalness);

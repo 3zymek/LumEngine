@@ -64,7 +64,7 @@ MaterialPushConstant pc_Draw;
 [vk_binding(LUMSB_CAMERA_DATA, 0)]
 ConstantBuffer<CameraData> u_CameraData : register(b0, space0);
 
-[vk_binding(LUMSB_MATERIAL_DATA, 0)]
+[vk_binding(LUMSB_MATERIAL_DATA, 1)]
 StructuredBuffer<MaterialData> u_MaterialData : register(t1, space0);
 
 [shader("vertex")]
@@ -103,6 +103,7 @@ struct FragmentOutput
 
     [vk_location(1)]
     float4 sv_Normal : SV_Target1;
+
 };
 
 [shader("fragment")]

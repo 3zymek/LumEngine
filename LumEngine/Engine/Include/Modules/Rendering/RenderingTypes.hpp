@@ -27,19 +27,18 @@
 
 namespace lum {
 
+	//====Forward declarations=====
 	struct CTransform;
 	struct CStaticMesh;
 	struct CMaterialInstance;
-
 	class Path;
-
 	namespace rhi {
 		class IRenderDevice;
 	} // namespace rhi
-
 	namespace ev {
 		class EventBus;
 	} // namespace ev
+	//=============================
 
 	namespace render {
 
@@ -68,10 +67,12 @@ namespace lum {
 		};
 
 		struct CameraGPU {
+
 			Matrix4 m_View{};
 			Matrix4 m_Projection{};
 			Matrix4 m_InvertedProjection{};
 			Vector4 m_Position{};
+
 		};
 
 

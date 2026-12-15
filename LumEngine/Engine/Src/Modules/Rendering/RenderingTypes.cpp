@@ -66,7 +66,7 @@ namespace lum::render {
 
 		rhi::cmd::UpdateBuffer update{};
 		update.m_Buffer = m_Buffer;
-		update.m_DataSize = sizeof( m_PendingCamera );
+		update.m_DataSize = sizeof( CameraGPU );
 		update.m_NewData = &m_PendingCamera;
 		update.m_Offset = 0;
 
@@ -94,9 +94,11 @@ namespace lum::render {
 		}
 
 		{ // Resource Set
+
 			rhi::ResourceSetCreateInfo info{};
 			info.m_Layout = m_ResourceLayout;
 			m_ResourceSet = m_Ctx( ).m_RenderDevice( ).CreateResourceSet( info );
+
 		}
 
 		{ // Uniform Buffer
@@ -119,7 +121,7 @@ namespace lum::render {
 		bufferInfo.m_Binding = LUMSB_CAMERA_DATA;
 		bufferInfo.m_BufferHandle = m_Buffer;
 		bufferInfo.m_Offset = 0;
-		bufferInfo.m_Range = sizeof( m_PendingCamera );
+		bufferInfo.m_Range = sizeof( CameraGPU );
 		updateSet.m_BufferInfos.PushBack( bufferInfo );
 
 		rhi::CommandBuffer cmdBuff{};

@@ -68,6 +68,7 @@ namespace lum::render {
 
 		{
 
+			/*
 			PassBuilder builder{};
 
 			auto equi = LoadEquirectangularToCubemap(
@@ -78,16 +79,18 @@ namespace lum::render {
 			m_SkyboxPass.Setup(info, builder);
 			m_SkyboxPass.SetEquirectangularCubemapImage(equi);
 			m_Graph.RegisterPass(builder, m_SkyboxPass);
+			*/
 
 		}
 
 		{
-
+			
 			PassBuilder builder{};
 
-			m_ScreenPass.SetInputs(m_SkyboxPass.GetOutputImage());
+			m_ScreenPass.SetInputs(m_LightPass.GetOutputs());
 			m_ScreenPass.Setup(info, builder);
 			m_Graph.RegisterPass(builder, m_ScreenPass);
+			
 
 		}
 
@@ -102,7 +105,9 @@ namespace lum::render {
 	}
 
 	void Renderer::UpdateCameraData(const CameraData& data) noexcept {
+
 		m_CameraUniform.UpdateCameraData(data);
+
 	}
 
 	void Renderer::BeginFrame() {
@@ -112,6 +117,8 @@ namespace lum::render {
 
 		if (!m_Ctx.m_RenderDevice().BeginFrame())
 			return;
+
+		m_CameraUniform.SendToGPU( );
 
 		// DEBUG ///////////////////////////////////////////////////////////
 
@@ -182,8 +189,6 @@ namespace lum::render {
 
 
 		// DEBUG ///////////////////////////////////////////////////////////
-
-		m_CameraUniform.SendToGPU();
 
 		m_Graph.ExecuteAll();
 

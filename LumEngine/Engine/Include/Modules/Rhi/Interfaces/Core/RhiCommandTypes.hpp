@@ -189,6 +189,10 @@ namespace lum::rhi::cmd {
 
 		// Handle of the resource set to bind.
 		ResourceSetHandle m_SetHandle{};
+
+		// Index on which this set should be bound
+		uint32 m_SetIndex = 0;
+
 	};
 
 	/* @brief Command for transferring image data.

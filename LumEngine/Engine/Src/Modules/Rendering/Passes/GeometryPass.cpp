@@ -42,9 +42,10 @@ namespace lum::render {
 
 		SetName( "Geometry" );
 
-		m_CameraUniform = info.m_CameraUniform;
-
+		info.m_RenderContext( ).Assert( );
 		m_Ctx = info.m_RenderContext;
+
+		m_CameraUniform = info.m_CameraUniform;
 
 		auto extent = m_Ctx( ).m_RenderDevice( ).GetSwapchainExtent( );
 
@@ -134,11 +135,6 @@ namespace lum::render {
 		}
 
 		{ // Resource layout
-			rhi::ResourceSetBinding cameraBinding{};
-			cameraBinding.m_Binding = LUMSB_CAMERA_DATA;
-			cameraBinding.m_ResourceCount = 1;
-			cameraBinding.m_ShaderStages = rhi::ShaderStageFlag::Vertex;
-			cameraBinding.m_Type = rhi::ResourceType::UniformBuffer;
 
 			rhi::ResourceSetBinding materialBinding{};
 			materialBinding.m_Binding = LUMSB_MATERIAL_DATA;
@@ -147,7 +143,6 @@ namespace lum::render {
 			materialBinding.m_Type = rhi::ResourceType::StorageBuffer;
 
 			rhi::ResourceLayoutCreateInfo info{};
-			info.m_Bindings.push_back( cameraBinding );
 			info.m_Bindings.push_back( materialBinding );
 			m_ResourceLayout = m_Ctx( ).m_RenderDevice( ).CreateResourceLayout( info );
 
@@ -218,9 +213,11 @@ namespace lum::render {
 		}
 
 		{ // Resource set
+
 			rhi::ResourceSetCreateInfo info{};
 			info.m_Layout = m_ResourceLayout;
 			m_ResourceSet = m_Ctx( ).m_RenderDevice( ).CreateResourceSet( info );
+
 		}
 
 		rhi::cmd::UpdateResourceSet updateRes{};
@@ -271,7 +268,6 @@ namespace lum::render {
 		beginRendering.m_DepthAttachment = depthAttachment;
 		beginRendering.m_RenderArea = m_Ctx( ).m_RenderDevice( ).GetSwapchainExtent( );
 
-
 		cmdBuffer.Push( beginRendering );
 
 		rhi::cmd::BindGraphicsPipeline bindPip{
@@ -282,11 +278,17 @@ namespace lum::render {
 		cmdBuffer.Push( rhi::cmd::SetScissors{} );
 		cmdBuffer.Push( rhi::cmd::SetViewport{} );
 
-		rhi::cmd::BindResourceSet bindSet{ .m_SetHandle = m_ResourceSet };
-		cmdBuffer.Push( bindSet );
-
-		rhi::cmd::BindResourceSet bindCameraSet{};
+		rhi::cmd::BindResourceSet bindCameraSet{
+			.m_SetHandle = m_CameraUniform().m_ResourceSet,
+			.m_SetIndex = 0
+		};
 		cmdBuffer.Push( bindCameraSet );
+
+		rhi::cmd::BindResourceSet bindSet{ 
+			.m_SetHandle = m_ResourceSet,
+			.m_SetIndex = 1
+		};
+		cmdBuffer.Push( bindSet );
 
 		uint32 drawIndex = 0;
 		for (auto& instance : m_PendingInstances) {

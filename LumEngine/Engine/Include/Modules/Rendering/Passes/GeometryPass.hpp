@@ -78,8 +78,10 @@ namespace lum::render {
 
 	private:
 
-		GeometryOutputs m_Outputs{};
 		SafePtr<RendererContext> m_Ctx = nullptr;
+		SafePtr<const CameraUniform> m_CameraUniform = nullptr;
+
+		GeometryOutputs m_Outputs{};
 
 		std::array<MaterialGPU, limits::k_MaxDrawCallsPerFrame + 1> m_MaterialData{};
 		std::array<DrawPushConstants, limits::k_MaxDrawCallsPerFrame> m_DrawPushConstants{};
@@ -95,8 +97,6 @@ namespace lum::render {
 		rhi::ResourceSetHandle m_ResourceSet{};
 		rhi::BufferHandle m_MaterialUbo{};
 		rhi::PipelineHandle m_GeometryPipeline{};
-
-		SafePtr<const CameraUniform> m_CameraUniform = nullptr;
 
 		void draw_instance( const RenderInstance& instance, uint32 drawIndex, rhi::CommandBuffer& cmdBuffer ) noexcept;
 		void draw_mesh( const RenderInstance& instance, rhi::CommandBuffer& cmdBuffer ) noexcept;

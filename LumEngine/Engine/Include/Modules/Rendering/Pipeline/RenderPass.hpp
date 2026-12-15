@@ -50,7 +50,7 @@ namespace lum::render {
 
 	struct PassSetupInfo {
 		SafePtr<render::RendererContext> m_RenderContext = nullptr;
-		CameraUniform m_CameraUniform{};
+		SafePtr<const CameraUniform> m_CameraUniform{};
 	};
 
 	class PassContext {
