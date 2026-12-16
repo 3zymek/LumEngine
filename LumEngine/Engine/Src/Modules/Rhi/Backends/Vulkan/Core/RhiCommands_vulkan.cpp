@@ -631,8 +631,15 @@ namespace lum::rhi::vk {
 				}
 
 				const auto& data = cachedData.Value();
+				const bool hasFloatPixels = !data.m_FloatPixels.empty();
+				const void* pixelData = hasFloatPixels
+					? static_cast<const void*>(data.m_FloatPixels.data())
+					: static_cast<const void*>(data.m_Pixels.data());
+				const VkDeviceSize dataSize = hasFloatPixels
+					? static_cast<VkDeviceSize>(data.m_FloatPixels.size() * sizeof(float32))
+					: static_cast<VkDeviceSize>(data.m_Pixels.size());
 
-				if (data.m_Width == 0 || data.m_Height == 0 || data.m_Pixels.empty()) {
+				if (data.m_Width == 0 || data.m_Height == 0 || dataSize == 0) {
 					LUM_LOG_WARN("TransferImage: Invalid image dimensions or pixel data.");
 					return;
 				}
@@ -668,8 +675,6 @@ namespace lum::rhi::vk {
 					stagingOffset = (stagingOffset + alignment - 1) & ~(alignment - 1);
 				}
 
-				const VkDeviceSize dataSize = static_cast<VkDeviceSize>(data.m_Pixels.size());
-
 				if (dataSize == 0) {
 					LUM_LOG_WARN("TransferImage: Invalid staging buffer range.");
 					return;
@@ -680,7 +685,7 @@ namespace lum::rhi::vk {
 					BufferCreateInfo bufferInfo{};
 					bufferInfo.m_BufferSize = dataSize;
 					bufferInfo.m_DataSize = dataSize;
-					bufferInfo.m_Data = data.m_Pixels.data();
+					bufferInfo.m_Data = pixelData;
 					bufferInfo.m_Usage = BufferUsageFlag::TransferSource;
 
 					BufferHandle fallbackBufferHandle = CreateBuffer(bufferInfo);
@@ -712,7 +717,7 @@ namespace lum::rhi::vk {
 
 					std::memcpy(
 						mapped,
-						data.m_Pixels.data(),
+						pixelData,
 						static_cast<usize>(dataSize)
 					);
 

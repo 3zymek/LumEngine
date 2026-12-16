@@ -134,12 +134,12 @@ namespace lum::render {
 
 		auto faceUvToDir = [](usize faceIdx, float32 u, float32 v) -> Vector3 {
 			switch (faceIdx) {
-			case 0: return { u, -v,  1.0f }; // +Z (Front)
-			case 1: return { -u, -v, -1.0f }; // -Z (Back)
-			case 2: return { 1.0f, -v, -u }; // +X (Right)
-			case 3: return { -1.0f, -v,  u }; // -X (Left)
-			case 4: return { u,  1.0f,  v }; // +Y (Top)
-			case 5: return { u, -1.0f, -v }; // -Y (Bottom)
+			case 0: return { 1.0f, -v, -u }; // +X (Right)
+			case 1: return { -1.0f, -v,  u }; // -X (Left)
+			case 2: return { u,  1.0f,  v }; // +Y (Top)
+			case 3: return { u, -1.0f, -v }; // -Y (Bottom)
+			case 4: return { u, -v,  1.0f }; // +Z (Front)
+			case 5: return { -u, -v, -1.0f }; // -Z (Back)
 			default: return { 0.0f, 0.0f, 1.0f };
 			}
 			};

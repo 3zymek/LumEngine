@@ -33,8 +33,8 @@
 #include "Rhi/Interfaces/Core/RhiSampler.hpp"
 #include "Rhi/Interfaces/Core/RhiShader.hpp"
 #include "Rhi/RhiTypes.hpp"
-#include <Core/Utils/ResourceRegistry.hpp>
-#include <Rhi/Interfaces/Core/RhiCommandBuffer.hpp>
+#include "Core/Utils/ResourceRegistry.hpp"
+#include "Rhi/Interfaces/Core/RhiCommandBuffer.hpp"
 
 namespace lum::render {
 
@@ -76,19 +76,19 @@ namespace lum::render {
 
 	}
 
-	void SkyboxPass::Execute(PassContext& ctx) {
+	void SkyboxPass::Execute( PassContext& ctx ) {
 
-		auto& cmdBuff = ctx.GetCommandBuffer();
+		auto& cmdBuff = ctx.GetCommandBuffer( );
 
 		rhi::RenderingAttachment outputAttachment{};
-		outputAttachment.m_Image = ctx.GetColorImage(m_InputImage, ResourceAccess::Write);
+		outputAttachment.m_Image = ctx.GetColorImage( m_InputImage, ResourceAccess::Write );
 		outputAttachment.m_LoadOp = rhi::LoadOp::Load;
 		outputAttachment.m_StoreOp = rhi::StoreOp::Store;
 
 		rhi::RenderingAttachment depthAttachment{};
 		depthAttachment.m_Image = ctx.GetDepthStencilImage(m_DepthImage, ResourceAccess::Read);
 		depthAttachment.m_LoadOp = rhi::LoadOp::Load;
-		depthAttachment.m_StoreOp = rhi::StoreOp::DontCare;
+		depthAttachment.m_StoreOp = rhi::StoreOp::Store;
 
 		rhi::cmd::BeginRendering beginRendering{};
 		beginRendering.m_ColorAttachments.PushBack(outputAttachment);
@@ -161,6 +161,29 @@ namespace lum::render {
 
 		m_Ctx().m_RenderDevice().DestroyImage(m_CubemapImage);
 
+		// Store sampled cubemap faces as float4, matching TextureCube<float4>.
+		for (auto& face : faces) {
+			const usize pixelCount = static_cast<usize>(face.m_Width) * face.m_Height;
+			LUM_ASSERT(face.m_Channels >= 1 && face.m_Channels <= 4, "Cubemap face must have 1-4 channels");
+			LUM_ASSERT(face.m_Pixels.size() >= pixelCount * face.m_Channels, "Cubemap face has invalid byte pixel data");
+
+			std::vector<float32> rgbaPixels(pixelCount * 4, 1.0f);
+			for (usize pixel = 0; pixel < pixelCount; ++pixel) {
+				const usize src = pixel * static_cast<usize>(face.m_Channels);
+				const usize dst = pixel * 4;
+				const float32 r = face.m_Pixels[src] / 255.0f;
+				rgbaPixels[dst + 0] = r;
+				rgbaPixels[dst + 1] = face.m_Channels > 1 ? face.m_Pixels[src + 1] / 255.0f : r;
+				rgbaPixels[dst + 2] = face.m_Channels > 2 ? face.m_Pixels[src + 2] / 255.0f : r;
+				rgbaPixels[dst + 3] = face.m_Channels > 3 ? face.m_Pixels[src + 3] / 255.0f : 1.0f;
+			}
+
+			face.m_Pixels.clear();
+			face.m_FloatPixels = std::move(rgbaPixels);
+			face.m_Channels = 4;
+			face.m_IsHdr = true;
+		}
+
 		create_cubemap_image({ faces[0].m_Width, faces[0].m_Height });
 
 		rhi::CommandBuffer cmdBuff{};
@@ -211,12 +234,13 @@ namespace lum::render {
 
 	void SkyboxPass::create_cubemap_image(const rhi::Extent2D imageExtent) {
 
+
 		rhi::ImageCreateInfo info{};
 		info.m_ArrayLayers = 6;
 		info.m_MipmapLevels = 1;
 		info.m_Extent = { imageExtent.m_Width, imageExtent.m_Height, 1 };
 		info.m_Dimension = rhi::ImageDimension::Image2D;
-		info.m_Format = rhi::ImageFormat::RGBA16_FLOAT;
+		info.m_Format = rhi::ImageFormat::RGBA32_FLOAT;
 		info.m_SampleCount = rhi::SampleCount::Sample1;
 		info.m_ViewType = rhi::ImageViewType::ImageCube;
 		info.m_UsageFlags = rhi::ImageUsageFlag::ShaderSampled | rhi::ImageUsageFlag::TransferDestination;
@@ -279,15 +303,35 @@ namespace lum::render {
 
 	}
 
-	void SkyboxPass::setup_pipeline() {
+	void SkyboxPass::setup_pipeline( ) {
 
 		rhi::PipelineCreateInfo info{};
+		info.m_Layout.m_ResourceLayouts.push_back( m_CameraUniform( ).m_ResourceLayout );
+		info.m_Layout.m_ResourceLayouts.push_back( m_ResourceLayout );
+
+		rhi::ColorBlendAttachment attachment{};
+		attachment.m_BlendEnabled = false;
+		attachment.m_ColorMask = rhi::ColorComponentFlag::RGBA;
+		info.m_ColorBlendPass.m_Attachments = { 
+			attachment
+		};
+		info.m_ColorAttachmentFormats = { 
+			rhi::ImageFormat::RGBA16_FLOAT 
+		};
+
 		info.m_VertexInputPass = VertexLayoutConfiguration::GetStatic().GetDefaultConfiguration();
 
-		info.m_AssemblyPass.m_Topology = rhi::PrimitiveTopology::TriangleList;
+		auto& depth = info.m_DepthStencilPass;
+		depth.m_DepthTestEnabled = true;
+		depth.m_CompareOp = rhi::CompareOp::LessOrEqual;
+		depth.m_DepthWriteEnabled = false;
 
-		info.m_Layout.m_ResourceLayouts.push_back(m_CameraUniform().m_ResourceLayout);
-		info.m_Layout.m_ResourceLayouts.push_back(m_ResourceLayout);
+		auto& rast = info.m_RasterizationPass;
+		rast.m_CullMode = rhi::CullMode::None;
+		rast.m_DepthBiasEnabled = false;
+		rast.m_PolygonMode = rhi::PolygonMode::Fill;
+		rast.m_FrontFace = rhi::FrontFace::CounterClockwise;
+		rast.m_RasterizerEnabled = true;
 
 		rhi::ShaderInfo vert{};
 		vert.m_EntryPoint = "VSMain";
@@ -305,17 +349,7 @@ namespace lum::render {
 		frag.m_Stage = rhi::ShaderStageFlag::Fragment;
 		info.m_ShaderInfos.push_back(frag);
 
-		info.m_RasterizationPass.m_CullMode = rhi::CullMode::None;
-
-		auto& depth = info.m_DepthStencilPass;
-		//depth.m_DepthTestEnabled = true;
-		//depth.m_CompareOp = rhi::CompareOp::Always;
-		depth.m_DepthWriteEnabled = false;
-
-		rhi::ColorBlendAttachment attachment{};
-		attachment.m_BlendEnabled = false;
-		info.m_ColorBlendPass.m_Attachments.push_back(attachment);
-		info.m_ColorAttachmentFormats.push_back(rhi::ImageFormat::RGBA16_FLOAT);
+		info.m_AssemblyPass.m_Topology = rhi::PrimitiveTopology::TriangleList;
 
 		m_Pipeline = m_Ctx().m_RenderDevice().CreatePipeline(info);
 

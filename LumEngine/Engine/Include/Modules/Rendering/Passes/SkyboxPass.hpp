@@ -27,19 +27,20 @@
 #include "Rhi/Interfaces/Core/RhiResourceSet.hpp"
 #include "Rhi/Interfaces/Core/RhiSampler.hpp"
 #include "Rhi/RhiTypes.hpp"
+#include <Rhi/Interfaces/Core/RhiCommandBuffer.hpp>
 
 namespace lum::render {
 
 	class SkyboxPass : public IRenderPass {
 	public:
 
-		void Setup(const PassSetupInfo& info, PassBuilder& builder) override;
-		void Execute(PassContext& ctx) override;
-		void OnResourcesCreated(PassContext& ctx) override;
+		void Setup( const PassSetupInfo& info, PassBuilder& builder ) override;
+		void Execute( PassContext& ctx ) override;
+		void OnResourcesCreated( PassContext& ctx ) override;
 
-		void SetInputs(GraphImageID input, GraphImageID depth);
-		GraphImageID GetOutputImage() const noexcept;
-		void SetEquirectangularCubemapImage(std::array<ImageData, 6>& faces);
+		void SetInputs( GraphImageID input, GraphImageID depth );
+		GraphImageID GetOutputImage( ) const noexcept;
+		void SetEquirectangularCubemapImage( std::array<ImageData, 6>& faces );
 
 	private:
 
@@ -60,6 +61,7 @@ namespace lum::render {
 		GraphImageID m_DepthImage{};
 
 		static const inline std::vector<rhi::Vertex> s_CubemapVertices = {
+
 			{ { 1.0f, 1.0f, 1.0f },{ 0.0f, 0.0f, -1.0f } },
 			{ { 1.0f, -1.0f, 1.0f },{ 0.0f, 0.0f, -1.0f } },
 			{ { -1.0f, -1.0f, 1.0f },{ 0.0f, 0.0f, -1.0f } },
@@ -69,9 +71,11 @@ namespace lum::render {
 			{ { 1.0f, -1.0f, -1.0f },{ 0.0f, 0.0f, 0.0f } },
 			{ { -1.0f, -1.0f, -1.0f },{ 0.0f, 0.0f, 0.0f } },
 			{ { -1.0f, 1.0f, -1.0f },{ 0.0f, 0.0f, 0.0f } }
+			
 		};
 
 		static const inline std::vector<uint32> s_CubemapIndices = {
+
 			// +Z
 			0, 1, 2,
 			0, 2, 3,
@@ -95,14 +99,15 @@ namespace lum::render {
 			// -Y
 			1, 5, 6,
 			1, 6, 2
+
 		};
 
-		void setup_cubemap_mesh();
-		void create_cubemap_image(const rhi::Extent2D imageExtent);
-		void setup_resource_set();
-		void update_resource_set(rhi::CommandBuffer& ctx);
-		void setup_sampler();
-		void setup_pipeline();
+		void setup_cubemap_mesh( );
+		void create_cubemap_image( const rhi::Extent2D imageExtent );
+		void setup_resource_set( );
+		void update_resource_set( rhi::CommandBuffer& ctx );
+		void setup_sampler( );
+		void setup_pipeline( );
 
 	};
 

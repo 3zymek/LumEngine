@@ -15,9 +15,6 @@
 #include "Rendering/Passes/LightPass.hpp"
 
 #include "Core/CoreTypes.hpp"
-#include "Core/Math/MathUtils.hpp"
-#include "Core/Math/MatrixOperations.hpp"
-#include "Core/Math/Vec4.hpp"
 #include "Core/Utils/ResourceLoader.hpp"
 #include "Core/Utils/SafePtr.hpp"
 #include "Rendering/Passes/GeometryPass.hpp"
@@ -33,7 +30,8 @@
 #include "Rhi/Interfaces/Core/RhiPipeline.hpp"
 #include "Rhi/Interfaces/Core/RhiResourceSet.hpp"
 #include "Rhi/Interfaces/Core/RhiSampler.hpp"
-#include <Rhi/Interfaces/Core/RhiShader.hpp>
+#include "Rhi/Interfaces/Core/RhiShader.hpp"
+#include "Rendering/VertexLayoutConfig.hpp"
 
 namespace lum::render {
 
@@ -256,7 +254,8 @@ namespace lum::render {
 			litBlend.m_BlendEnabled = false;
 			litBlend.m_ColorMask = rhi::ColorComponentFlag::RGBA;
 			info.m_ColorBlendPass.m_Attachments = { litBlend };
-			info.m_VertexInputPass = {};
+
+			info.m_VertexInputPass = VertexLayoutConfiguration::GetStatic( ).GetDefaultConfiguration( );
 			info.m_RasterizationPass.m_CullMode = rhi::CullMode::None;
 			info.m_DepthStencilPass.m_DepthTestEnabled = false;
 			info.m_DepthStencilPass.m_DepthWriteEnabled = false;

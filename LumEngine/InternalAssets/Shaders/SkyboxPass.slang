@@ -40,11 +40,19 @@ SamplerState u_EnvironmentSampler;
 VertexOutput VSMain(VertexInput inp)
 {
     VertexOutput output;
+    
+    // Calculate world space -> view space -> clip space
     float3x3 viewRot = (float3x3)u_CameraData.m_View;
     float4 viewPos = float4(mul(viewRot, inp.m_Position), 1.0);
-    output.sv_Position = mul(u_CameraData.m_Projection, viewPos);
+    float4 clipSpaced = mul(u_CameraData.m_Projection, viewPos);
+
+    // Forced z = z / w (w / w = 1) for skybox to be the furthest fragment
+    output.sv_Position = float4(clipSpaced.xy, clipSpaced.w, clipSpaced.w);
+
+    // Direction is position of vertex because camera is in view space an cubemap vertices are [0 - 1]
     output.m_Direction = inp.m_Position;
     return output;
+    
 }
 
 struct FragmentInput
@@ -63,9 +71,6 @@ struct FragmentOutput
 FragmentOutput FSMain(FragmentInput inp)
 {
     FragmentOutput output;
-    output.sv_Color = float4(1.0, 1.0, 1.0, 1.0);
-    // output.sv_Color = u_EnvironmentMap.Sample(
-    // u_EnvironmentSampler,
-    // normalize(inp.m_Direction));
+    output.sv_Color = u_EnvironmentMap.Sample( u_EnvironmentSampler, normalize(inp.m_Direction));
     return output;
 }

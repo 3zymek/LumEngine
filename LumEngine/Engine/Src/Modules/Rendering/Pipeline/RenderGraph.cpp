@@ -88,7 +88,7 @@ namespace lum::render {
 
 		m_Ctx( ).m_RenderDevice( ).SendCommandBuffer( ctx.m_CommandBuffer );
 
-		m_Passes.push_front( { passId, graphPass } );
+		m_Passes.push_back( { passId, graphPass } );
 
 	}
 
