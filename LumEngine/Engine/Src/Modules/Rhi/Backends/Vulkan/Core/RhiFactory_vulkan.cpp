@@ -16,7 +16,6 @@
 // Header implementation file
 #include "Rhi/Backends/Vulkan/Core/RhiDevice_vulkan.hpp"
 
-#include "Core/CoreTypes.hpp"
 #include "Core/Utils/LogMacros.hpp"
 #include "Rhi/Backends/Vulkan/Core/RhiBuffer_vulkan.hpp"
 #include "Rhi/Backends/Vulkan/Utils/BufferFactory.hpp"
@@ -30,7 +29,6 @@
 #include "Rhi/Interfaces/Core/RhiSampler.hpp"
 
 namespace lum::rhi::vk {
-
 
 	BufferHandle VulkanDevice::CreateBuffer( const BufferCreateInfo& info ) noexcept {
 

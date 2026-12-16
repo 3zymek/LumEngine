@@ -58,7 +58,7 @@ namespace lum::render {
 		uint32 _m_Pad[ 3 ]{};
 	};
 
-	struct GeometryOutputs {
+	struct GeometryOutput {
 		GraphImageID m_Albedo{};
 		GraphImageID m_Normal{};
 		GraphImageID m_Depth{};
@@ -72,7 +72,7 @@ namespace lum::render {
 
 		void SubmitInstance( const RenderInstance& instance );
 
-		GeometryOutputs GetOutputs( ) const noexcept {
+		GeometryOutput GetOutput( ) const noexcept {
 			return m_Outputs;
 		}
 
@@ -81,7 +81,7 @@ namespace lum::render {
 		SafePtr<RendererContext> m_Ctx = nullptr;
 		SafePtr<const CameraUniform> m_CameraUniform = nullptr;
 
-		GeometryOutputs m_Outputs{};
+		GeometryOutput m_Outputs{};
 
 		std::array<MaterialGPU, limits::k_MaxDrawCallsPerFrame + 1> m_MaterialData{};
 		std::array<DrawPushConstants, limits::k_MaxDrawCallsPerFrame> m_DrawPushConstants{};

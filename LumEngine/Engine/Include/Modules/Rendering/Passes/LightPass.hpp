@@ -62,7 +62,7 @@ namespace lum::render {
 		void OnResourcesCreated(PassContext& ctx) override;
 		void OnResize(PassContext& ctx, uint32 width, uint32 height) override;
 
-		void SetInputs(GeometryOutputs out) noexcept;
+		void SetInputs(GeometryOutput out) noexcept;
 		GraphImageID GetOutputs() noexcept;
 
 		void SetDirectionalLight(const DirectionalLight& light) noexcept;

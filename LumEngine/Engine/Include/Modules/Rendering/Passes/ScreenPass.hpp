@@ -24,7 +24,7 @@
 namespace lum::render {
 
 	class RendererContext;
-	struct GeometryOutputs;
+	struct GeometryOutput;
 
 	class ScreenPass : public IRenderPass {
 	public:

@@ -115,7 +115,7 @@ namespace lum::render {
 		update_resource_set( ctx );
 	}
 
-	void LightPass::SetInputs( GeometryOutputs out ) noexcept {
+	void LightPass::SetInputs( GeometryOutput out ) noexcept {
 		m_Albedo = out.m_Albedo;
 		m_Depth = out.m_Depth;
 		m_Normal = out.m_Normal;

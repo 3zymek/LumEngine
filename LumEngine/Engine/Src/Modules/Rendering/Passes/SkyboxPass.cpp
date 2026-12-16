@@ -234,7 +234,6 @@ namespace lum::render {
 
 	void SkyboxPass::create_cubemap_image(const rhi::Extent2D imageExtent) {
 
-
 		rhi::ImageCreateInfo info{};
 		info.m_ArrayLayers = 6;
 		info.m_MipmapLevels = 1;
