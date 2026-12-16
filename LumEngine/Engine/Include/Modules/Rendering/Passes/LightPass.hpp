@@ -33,10 +33,10 @@ namespace lum::render {
 
 	class DeferredBuffer;
 
-	struct LUM_API DirectionalLight{
+	struct LUM_API DirectionalLight {
 
-		Vector4 m_Direction = Vector4( 0.0f, 0.0f, -1.0f, 0.0f );
-		Vector4 m_Color = Vector4( 1.0f );
+		Vector4 m_Direction = Vector4(0.0f, 0.0f, -1.0f, 0.0f);
+		Vector4 m_Color = Vector4(1.0f);
 		float32 m_Intensity = 1.0f;
 
 	};
@@ -57,15 +57,15 @@ namespace lum::render {
 	class LightPass : public IRenderPass {
 	public:
 
-		void Setup( const PassSetupInfo& info, PassBuilder& builder ) override;
-		void Execute( PassContext& ctx ) override;
-		void OnResourcesCreated( PassContext& ctx ) override;
-		void OnResize( PassContext& ctx, uint32 width, uint32 height ) override;
+		void Setup(const PassSetupInfo& info, PassBuilder& builder) override;
+		void Execute(PassContext& ctx) override;
+		void OnResourcesCreated(PassContext& ctx) override;
+		void OnResize(PassContext& ctx, uint32 width, uint32 height) override;
 
-		void SetInputs( GeometryOutputs out ) noexcept;
-		GraphImageID GetOutputs( ) noexcept;
+		void SetInputs(GeometryOutputs out) noexcept;
+		GraphImageID GetOutputs() noexcept;
 
-		void SetDirectionalLight( const DirectionalLight& light ) noexcept;
+		void SetDirectionalLight(const DirectionalLight& light) noexcept;
 
 	private:
 
@@ -87,12 +87,12 @@ namespace lum::render {
 		rhi::ResourceLayoutHandle m_ResourceLayout{};
 		rhi::ResourceSetHandle m_ResourceSet{};
 
-		void setup_images( PassBuilder& builder );
-		void setup_resource_set( );
-		void setup_pipeline( );
-		void setup_sampler( );
-		void setup_buffer( );
-		void update_resource_set( PassContext& ctx ) noexcept;
+		void setup_images(PassBuilder& builder);
+		void setup_resource_set();
+		void setup_pipeline();
+		void setup_sampler();
+		void setup_buffer();
+		void update_resource_set(PassContext& ctx) noexcept;
 
 	};
 

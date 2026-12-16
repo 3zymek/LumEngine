@@ -30,10 +30,10 @@ struct VertexOutput
 [vk_binding(LUMSB_CAMERA_DATA, 0)]
 ConstantBuffer<CameraData> u_CameraData;
 
-[vk_binding(LUMSB_SKYBOX_ARRAY, 0)]
+[vk_binding(LUMSB_SKYBOX_ARRAY, 1)]
 TextureCube<float4> u_EnvironmentMap;
 
-[vk_binding(LUMSB_SKYBOX_SAMPLER, 0)]
+[vk_binding(LUMSB_SKYBOX_SAMPLER, 1)]
 SamplerState u_EnvironmentSampler;
 
 [shader("vertex")]
@@ -63,8 +63,9 @@ struct FragmentOutput
 FragmentOutput FSMain(FragmentInput inp)
 {
     FragmentOutput output;
-    output.sv_Color = u_EnvironmentMap.Sample(
-        u_EnvironmentSampler,
-        normalize(inp.m_Direction));
+    output.sv_Color = float4(1.0, 1.0, 1.0, 1.0);
+    // output.sv_Color = u_EnvironmentMap.Sample(
+    // u_EnvironmentSampler,
+    // normalize(inp.m_Direction));
     return output;
 }

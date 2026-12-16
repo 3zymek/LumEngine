@@ -44,6 +44,7 @@ namespace lum::render {
 	private:
 
 		SafePtr<RendererContext> m_Ctx = nullptr;
+		SafePtr<const CameraUniform> m_CameraUniform = nullptr;
 
 		rhi::ImageHandle m_CubemapImage{};
 		rhi::BufferHandle m_VertexBuffer{};

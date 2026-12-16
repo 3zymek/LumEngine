@@ -47,6 +47,8 @@ namespace lum::render {
 		info.m_RenderContext().Assert();
 		m_Ctx = info.m_RenderContext;
 
+		m_CameraUniform = info.m_CameraUniform;
+
 		setup_cubemap_mesh();
 		setup_resource_set();
 		setup_sampler();
@@ -115,8 +117,15 @@ namespace lum::render {
 		cmdBuff.Push(setScissors);
 		cmdBuff.Push(setViewport);
 
+		rhi::cmd::BindResourceSet bindCameraSet = {
+			.m_SetHandle = m_CameraUniform().m_ResourceSet,
+			.m_SetIndex = 0
+		};
+		cmdBuff.Push(bindCameraSet);
+
 		rhi::cmd::BindResourceSet bindSet{
-			.m_SetHandle = m_ResourceSet
+			.m_SetHandle = m_ResourceSet,
+			.m_SetIndex = 1
 		};
 		cmdBuff.Push(bindSet);
 
@@ -277,6 +286,7 @@ namespace lum::render {
 
 		info.m_AssemblyPass.m_Topology = rhi::PrimitiveTopology::TriangleList;
 
+		info.m_Layout.m_ResourceLayouts.push_back(m_CameraUniform().m_ResourceLayout);
 		info.m_Layout.m_ResourceLayouts.push_back(m_ResourceLayout);
 
 		rhi::ShaderInfo vert{};
@@ -295,11 +305,11 @@ namespace lum::render {
 		frag.m_Stage = rhi::ShaderStageFlag::Fragment;
 		info.m_ShaderInfos.push_back(frag);
 
-		info.m_RasterizationPass.m_CullMode = rhi::CullMode::Front;
+		info.m_RasterizationPass.m_CullMode = rhi::CullMode::None;
 
 		auto& depth = info.m_DepthStencilPass;
-		depth.m_DepthTestEnabled = true;
-		depth.m_CompareOp = rhi::CompareOp::Always;
+		//depth.m_DepthTestEnabled = true;
+		//depth.m_CompareOp = rhi::CompareOp::Always;
 		depth.m_DepthWriteEnabled = false;
 
 		rhi::ColorBlendAttachment attachment{};

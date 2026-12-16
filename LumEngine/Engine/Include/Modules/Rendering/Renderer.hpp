@@ -27,7 +27,6 @@ namespace lum {
 
 	namespace render {
 
-
 		class Renderer {
 		public:
 
