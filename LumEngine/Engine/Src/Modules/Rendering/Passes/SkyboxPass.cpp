@@ -40,8 +40,6 @@ namespace lum::render {
 
 	void SkyboxPass::Setup(const PassSetupInfo& info, PassBuilder& builder) {
 
-		//LUM_ASSERT( m_Ctx( ).m_RenderDevice( ).IsValid( m_CubemapImage ), "Cubemap image must be created before Skybox Pass setup" );
-
 		SetName("Skybox");
 
 		info.m_RenderContext().Assert();
@@ -76,12 +74,12 @@ namespace lum::render {
 
 	}
 
-	void SkyboxPass::Execute( PassContext& ctx ) {
+	void SkyboxPass::Execute(PassContext& ctx) {
 
-		auto& cmdBuff = ctx.GetCommandBuffer( );
+		auto& cmdBuff = ctx.GetCommandBuffer();
 
 		rhi::RenderingAttachment outputAttachment{};
-		outputAttachment.m_Image = ctx.GetColorImage( m_InputImage, ResourceAccess::Write );
+		outputAttachment.m_Image = ctx.GetColorImage(m_InputImage, ResourceAccess::Write);
 		outputAttachment.m_LoadOp = rhi::LoadOp::Load;
 		outputAttachment.m_StoreOp = rhi::StoreOp::Store;
 
@@ -302,20 +300,20 @@ namespace lum::render {
 
 	}
 
-	void SkyboxPass::setup_pipeline( ) {
+	void SkyboxPass::setup_pipeline() {
 
 		rhi::PipelineCreateInfo info{};
-		info.m_Layout.m_ResourceLayouts.push_back( m_CameraUniform( ).m_ResourceLayout );
-		info.m_Layout.m_ResourceLayouts.push_back( m_ResourceLayout );
+		info.m_Layout.m_ResourceLayouts.push_back(m_CameraUniform().m_ResourceLayout);
+		info.m_Layout.m_ResourceLayouts.push_back(m_ResourceLayout);
 
 		rhi::ColorBlendAttachment attachment{};
 		attachment.m_BlendEnabled = false;
 		attachment.m_ColorMask = rhi::ColorComponentFlag::RGBA;
-		info.m_ColorBlendPass.m_Attachments = { 
+		info.m_ColorBlendPass.m_Attachments = {
 			attachment
 		};
-		info.m_ColorAttachmentFormats = { 
-			rhi::ImageFormat::RGBA16_FLOAT 
+		info.m_ColorAttachmentFormats = {
+			rhi::ImageFormat::RGBA16_FLOAT
 		};
 
 		info.m_VertexInputPass = VertexLayoutConfiguration::GetStatic().GetDefaultConfiguration();

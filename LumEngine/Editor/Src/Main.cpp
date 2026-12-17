@@ -7,15 +7,17 @@
 #include "Rhi/Backends/Vulkan/Core/RhiDevice_vulkan.hpp"
 #include "Rhi/Interfaces/Core/RhiCommandTypes.hpp"
 #include "Rhi/Interfaces/Core/RhiDevice.hpp"
-#include <Core/CoreTypes.hpp>
-#include <glfw3.h>
-#include <Rhi/RhiTypes.hpp>
-#include <vector>
+#include "Core/CoreTypes.hpp"
+#include "Rhi/RhiTypes.hpp"
 #include "Core/Math/Mat4.hpp"
 #include "Rendering/VertexLayoutConfig.hpp"
 #include "Engine.hpp"
-#include <filesystem>
 #include "Event/Events/WindowEvents.hpp"
+#include "Editor.hpp"
+
+#include <vector>
+#include <filesystem>
+#include <glfw3.h>
 
 int main(int argc, char* argv[]) {
 
@@ -32,37 +34,9 @@ int main(int argc, char* argv[]) {
 	lum::ResourceLoader::SetRoot(std::filesystem::current_path().parent_path() / "LumEngine");
 	*/
 
-	lum::EngineCreateInfo info{};
-	info.m_ApplicationName = "LumEngine";
-#if defined(WIN32)
-	info.m_ProjectDir = "C:/Users/szymek/Desktop/lumen_assets";
-#elif defined(__APPLE__)
-	info.m_ProjectDir = "/Users/br.eeziak/Desktop/lumen_assets";
-#endif
-
-	lum::Engine engine{};
-
-	engine.Initialize(info);
-	lum::editor::EditorCamera editorCamera{};
-
-	engine.EventBus().SubscribePermanently<lum::EWindowResized>(
-		[&](const lum::EWindowResized& ev) {
-			lum::float64 ar = static_cast<lum::float64>(ev.m_Width) / static_cast<lum::float64>(ev.m_Height);
-			editorCamera.SetAspectRatio(ar);
-		}
-	);
-
-	while (engine.Running()) {
-
-		engine.BeginFrame();
-		editorCamera.Update(engine.GetDeltaTime(), engine.Render().m_Renderer);
-
-		engine.Tick();
-
-		engine.EndFrame();
-
-	}
-
-	engine.Finalize();
+	lum::editor::Editor editor(argc, argv);
+	editor.Initialize();
+	editor.Run();
+	editor.Finalize();
 
 }
