@@ -2,7 +2,6 @@
 #include <QPainter>
 #include <QPaintEvent>
 
-#include "Core/ViewportWidget.hpp"
 #include "Engine.hpp"
 #include "Event/EventBus.hpp"
 #include "Event/Events/WindowEvents.hpp"

@@ -12,7 +12,7 @@
 /*******************************************************/
 
 // Header file impl
-#include "Core/EditorCamera.hpp"
+#include "Core/Utils/EditorCamera.hpp"
 
 #include "Core/Math/MathUtils.hpp"
 #include "Modules/Platform/Input/Input.hpp"

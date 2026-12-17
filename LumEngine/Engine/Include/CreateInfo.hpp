@@ -15,28 +15,44 @@
 #include "Core/CoreTypes.hpp"
 #include "Core/Utils/SafePtr.hpp"
 #include "Platform/FileSystem/Path.hpp"
+#include "Platform/SurfaceProvider.hpp"
 #include "Platform/Window.hpp"
 
 namespace lum {
 
 	namespace input { class IInputProvider; }
-	class IRenderContext;
+
+	enum class RenderingBackend : uint8 {
+		Vulkan = 0U,
+		DirectX12
+	};
 
 	struct EngineCreateInfo {
 
-		Path m_ProjectDir{};
-		String m_ProjectName = "MyLumenProject";
-		String m_ApplicationName = "MyLumenApp";
+		struct General {
 
-		WindowCreateInfo m_Window{};
+			Path m_ProjectDir{};
+			String m_ProjectName = "MyLumenProject";
+			String m_ApplicationName = "MyLumenApp";
 
-		SafePtr<IRenderContext> m_RenderContext = nullptr;
-		SafePtr<input::IInputProvider> m_InputProvider = nullptr;
+		} m_General;
 
-		//bool m_Vsync = false;
-		uint32 m_MaxFps = 60;
+		struct Platform {
 
-		//rhi::RenderBackend m_RenderingBackend;
+			WindowCreateInfo m_WindowInfo{};
+			SafePtr<ISurfaceProvider> m_SurfaceProvider = nullptr; // Override if you want engine to not create it's native window
+			SafePtr<input::IInputProvider> m_InputProvider = nullptr;
+
+		} m_Platform;
+
+		struct Rendering {
+
+			RenderingBackend m_Backend = RenderingBackend::Vulkan;
+			uint32 m_MaxFps = 60;
+			//bool m_Vsync = false;
+
+		} m_Rendering;
+
 
 	};
 

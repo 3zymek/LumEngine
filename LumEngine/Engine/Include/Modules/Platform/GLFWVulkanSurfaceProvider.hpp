@@ -24,8 +24,7 @@ namespace lum {
 	class GLFWVulkanSurfaceProvider : public IVulkanSurfaceProvider {
 	public:
 
-		GLFWVulkanSurfaceProvider( GLFWwindow* window ) : m_Window( window ) {}
-
+		explicit GLFWVulkanSurfaceProvider( GLFWwindow* window ) : m_Window( window ) {}
 		VkSurfaceKHR CreateSurface( VkInstance instance ) const override;
 
 	private:

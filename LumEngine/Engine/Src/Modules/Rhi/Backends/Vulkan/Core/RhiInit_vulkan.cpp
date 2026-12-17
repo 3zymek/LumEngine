@@ -11,7 +11,16 @@
 /* \                                                 / */
 /*******************************************************/
 
-#include "Rhi/Backends/Vulkan/VulkanPch.hpp"
+#if defined(_WIN32)
+#	ifndef WIN32_LEAN_AND_MEAN
+#		define WIN32_LEAN_AND_MEAN
+#	endif
+#	ifndef NOMINMAX
+#		define NOMINMAX
+#	endif
+#	include <windows.h>
+#	include <vulkan/vulkan_win32.h>
+#endif
 
 // Header implementation file
 #include "Rhi/Backends/Vulkan/Core/RhiDevice_vulkan.hpp"
@@ -35,21 +44,31 @@ namespace lum::rhi::vk {
 
 	void VulkanDevice::create_vk_instance( const RenderDeviceCreateInfo& info ) noexcept {
 
-		std::vector<const char*> layers = {
-			"VK_LAYER_KHRONOS_validation"
+		auto addUnique = []( std::vector<const char*>& list, const char* name ) {
+			if (std::find( list.begin( ), list.end( ), name ) == list.end( )) {
+				list.push_back( name );
+			}
 		};
 
+		std::vector<const char*> layers{};
 		std::vector<const char*> extensions = info.m_InstanceExtensions;
+
 		if (info.m_EnableValidation) {
-			extensions.push_back( VK_EXT_DEBUG_UTILS_EXTENSION_NAME );
+			layers.push_back( "VK_LAYER_KHRONOS_validation" );
+			addUnique( extensions, VK_EXT_DEBUG_UTILS_EXTENSION_NAME );
 		}
 
-#		if defined(__APPLE__)
-		extensions.push_back( VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME );
+		addUnique( extensions, VK_KHR_SURFACE_EXTENSION_NAME );
+
+#		if defined(_WIN32)
+			addUnique( extensions, VK_KHR_WIN32_SURFACE_EXTENSION_NAME );
+#		elif defined(__APPLE__)
+			addUnique( extensions, VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME );
+			addUnique( extensions, VK_EXT_METAL_SURFACE_EXTENSION_NAME );
 #		endif
 
-
 		VkApplicationInfo appInfo{};
+		appInfo.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
 		appInfo.apiVersion = VK_MAKE_VERSION( 1, 3, 0 );
 		appInfo.engineVersion = VK_MAKE_VERSION( 0, 3, 0 );
 		appInfo.pApplicationName = "Blank";

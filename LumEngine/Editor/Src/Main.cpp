@@ -1,23 +1,17 @@
-#include "Core/EditorCamera.hpp"
-#include "Core/Utils/OwningPtr.hpp"
-#include "Core/Utils/ResourceLoader.hpp"
-#include "Event/EventBus.hpp"
-#include "Platform/GLFWVulkanSurfaceProvider.hpp"
-#include "Platform/Window.hpp"
-#include "Rhi/Backends/Vulkan/Core/RhiDevice_vulkan.hpp"
-#include "Rhi/Interfaces/Core/RhiCommandTypes.hpp"
-#include "Rhi/Interfaces/Core/RhiDevice.hpp"
-#include "Core/CoreTypes.hpp"
-#include "Rhi/RhiTypes.hpp"
-#include "Core/Math/Mat4.hpp"
-#include "Rendering/VertexLayoutConfig.hpp"
-#include "Engine.hpp"
-#include "Event/Events/WindowEvents.hpp"
-#include "Editor.hpp"
+/*******************************************************/
+/* /                                                 \ */
+/*|-------------------|LumEngine|---------------------|*/
+/*|            Cross-Platform Game Engine             |*/
+/*|===================================================|*/
+/*|                    GitHub:                        |*/
+/*|       https://github.com/3zymek/LumEngine         |*/
+/*|                                                   |*/
+/*|        Copyright (c) 2025-present 3zymek          |*/
+/*|          Licensed under the MIT License           |*/
+/* \                                                 / */
+/*******************************************************/
 
-#include <vector>
-#include <filesystem>
-#include <glfw3.h>
+#include "Editor.hpp"
 
 int main(int argc, char* argv[]) {
 

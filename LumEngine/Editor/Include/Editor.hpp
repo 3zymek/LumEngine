@@ -12,35 +12,34 @@
 /*******************************************************/
 #pragma once
 
-#include "EditorPch.hpp"
+#include <qapplication.h>
+#include <qmainwindow.h>
+
+#include "Core/Utils/EditorCamera.hpp"
 #include "CreateInfo.hpp"
+#include "EditorPch.hpp"
 #include "Engine.hpp"
-#include "Core/Utils/Logger.hpp"
-#include "Core/EditorCamera.hpp"
-#include "Core/ViewportWidget.hpp"
 
 namespace lum::editor {
 
-    class Editor {
-    public:
+	class Editor {
+	public:
 
-        Editor(int argc, char* argv[]) : m_QtApp(argc, argv) {}
+		Editor( int argc, char* argv[ ] ) : m_QApp( argc, argv ) {}
 
-        void Initialize();
-        void Run();
-        void Finalize();
+		void Initialize( );
+		void Run( );
+		void Finalize( );
 
-    private:
+	private:
 
-        QApplication m_QtApp;
-        Engine m_Engine{};
-        EditorCamera m_EditorCamera{};
+		QApplication m_QApp;
+		Engine m_Engine{};
+		EditorCamera m_EditorCamera{};
 
-        //ViewportWidget m_Viewport{};
+		QMainWindow* m_QWindow = nullptr;
+		QLabel* m_QLabel = nullptr;
 
-        QMainWindow* m_Window = nullptr;
-        QLabel* m_Label = nullptr;
-
-    };
+	};
 
 }

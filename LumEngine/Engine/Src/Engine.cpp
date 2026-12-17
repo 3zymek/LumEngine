@@ -13,11 +13,14 @@
 
 
 
-#include "Core/Utils/SafePtr.hpp"
 #include "Core/CoreTypes.hpp"
 #include "Core/Utils/ResourceLoader.hpp"
+#include "Core/Utils/SafePtr.hpp"
 #include "CreateInfo.hpp"
 #include "Engine.hpp"
+#include "Entity/TransformSystem.hpp"
+#include "RenderModule.hpp"
+#include "SceneModule.hpp"
 
 namespace lum {
 
@@ -25,41 +28,41 @@ namespace lum {
 	// Public
 	//=======================================================//
 
-	void Engine::Initialize(EngineCreateInfo& info) {
+	void Engine::Initialize( EngineCreateInfo& info ) {
 
-		ResourceLoader::SetProjectRoot(info.m_ProjectDir);
+		ResourceLoader::SetProjectRoot( info.m_General.m_ProjectDir );
 
-		m_AudioModule.Initialize(m_EventBus);
-		m_Platform.Initialize(info, m_EventBus);
+		m_AudioModule.Initialize( m_EventBus );
+		m_Platform.Initialize( info, m_EventBus );
 
 		{
 			RenderModuleCreateInfo desc{};
 			desc.m_EventBus = m_EventBus;
-			desc.m_RenderDevice = m_Platform.m_RenderDevice();
-			m_RenderModule.Initialize(desc);
+			desc.m_RenderDevice = m_Platform.m_RenderDevice( );
+			m_RenderModule.Initialize( desc );
 		}
 
 		{
 			SceneModuleCreateInfo desc{};
-			m_SceneModule.Initialize(desc);
+			m_SceneModule.Initialize( desc );
 		}
 
 	}
-	void Engine::BeginFrame() {
+	void Engine::BeginFrame( ) {
 
 		m_FrameStart = Clock::now( );
 
-		if (m_Platform.m_Window.HasValue())
-			m_Platform.m_Window.Value().Update();
+		if (m_Platform.m_Window.HasValue( ))
+			m_Platform.m_Window.Value( ).Update( );
 
-		m_EventBus.FlushEvents();
+		m_EventBus.FlushEvents( );
 
-		m_RenderModule.m_Renderer.BeginFrame();
+		m_RenderModule.m_Renderer.BeginFrame( );
 
 	}
-	void Engine::EndFrame() {
+	void Engine::EndFrame( ) {
 
-		m_RenderModule.m_Renderer.EndFrame();
+		m_RenderModule.m_Renderer.EndFrame( );
 
 		if (m_MaxFps <= 0) {
 
@@ -76,25 +79,25 @@ namespace lum {
 		m_LastDelta = Clock::now( );
 
 	}
-	void Engine::Tick() {
+	void Engine::Tick( ) {
 
-		auto scene = m_SceneModule.m_SceneMgr.GetCurrentScene();
+		auto scene = m_SceneModule.m_SceneMgr.GetCurrentScene( );
 
 		if (scene) {
-			TransformSystem::Update(scene.Ref());
-			m_AudioModule.m_AudioMgr.UpdateInstances(scene().m_EntityMgr);
+			TransformSystem::Update( scene.Ref( ) );
+			m_AudioModule.m_AudioMgr.UpdateInstances( scene( ).m_EntityMgr );
 		}
 
-		m_AudioModule.m_AudioDevice().SubmitFrame();
+		m_AudioModule.m_AudioDevice( ).SubmitFrame( );
 
 	}
-	void Engine::Finalize() {
+	void Engine::Finalize( ) {
 
-		m_Platform.Finalize();
+		m_Platform.Finalize( );
 
 	}
 
-	float64 Engine::GetDeltaTime() const noexcept {
+	float64 Engine::GetDeltaTime( ) const noexcept {
 		return m_DeltaTime;
 	}
 

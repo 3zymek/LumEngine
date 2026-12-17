@@ -18,11 +18,11 @@
 #include "CreateInfo.hpp"
 #include "Platform/Window.hpp"
 #include "Platform/Input/InputProvider.hpp"
-#include "Rhi/Interfaces/Core/RhiDevice.hpp"
 
 namespace lum {
 
 	namespace rhi { class IRenderDevice; }
+	namespace ev { class EventBus; }
 
 	/* @brief Configuration parameters for initializing the platform lifecycle module.
 	*
@@ -37,7 +37,7 @@ namespace lum {
 		* and binds m_ActiveRenderContext directly to this pointer. Leave nullptr to
 		* allow the engine to instantiate its default context and create all essentials for rendering.
 		*/
-		SafePtr<IRenderContext> m_CustomRenderContext = nullptr;
+		//SafePtr<IRenderContext> m_CustomRenderContext = nullptr;
 
 		/* @brief Optional custom input handling subsystem.
 		*
@@ -57,9 +57,15 @@ namespace lum {
 
 		OwningPtr<rhi::IRenderDevice> m_RenderDevice = nullptr;
 		OwningPtr<input::IInputProvider> m_InputProvider = nullptr;
+		OwningPtr<ISurfaceProvider> m_SurfaceProvider = nullptr;
 
 		void Initialize(EngineCreateInfo& info, ev::EventBus& bus);
 		void Finalize();
+
+	private:
+
+		template<RenderingBackend tBackend>
+		void setup_rendering_context( EngineCreateInfo::Platform& info, ev::EventBus& bus );
 
 	};
 

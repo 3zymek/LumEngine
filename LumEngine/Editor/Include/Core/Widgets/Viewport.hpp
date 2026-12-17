@@ -1,8 +1,19 @@
+/*******************************************************/
+/* /                                                 \ */
+/*|-------------------|LumEngine|---------------------|*/
+/*|            Cross-Platform Game Engine             |*/
+/*|===================================================|*/
+/*|                    GitHub:                        |*/
+/*|       https://github.com/3zymek/LumEngine         |*/
+/*|                                                   |*/
+/*|        Copyright (c) 2025-present 3zymek          |*/
+/*|          Licensed under the MIT License           |*/
+/* \                                                 / */
+/*******************************************************/
 #pragma once
 
-#include "Core/EditorCamera.hpp"
-#include "Core/Utils/SafePtr.hpp"
-#include "EditorPch.hpp"
+#include <qtmetamacros.h>
+#include <qwidget.h>
 
 namespace lum {
 
@@ -14,6 +25,19 @@ namespace lum {
 }
 
 namespace lum::editor {
+
+	class ViewportWidget : public QWidget {
+
+		Q_OBJECT
+
+	public:
+
+
+
+	private:
+
+
+	};
 
 	/*
 	struct ViewportCreateInfo {
