@@ -13,6 +13,8 @@
 
 #include <QTimer>
 #include <QTextEdit>
+#include <QVBoxLayout>
+#include <QPushButton>
 
 #include "Editor.hpp"
 #include "Platform/QtContextCreator.hpp"
@@ -46,7 +48,7 @@ namespace lum::editor {
 		//m_Engine.Scene().m_SceneMgr.SetScene("scene.lsc");
 
 		{
-			//ViewportCreateInfo	info{};
+			//ViewportCreateInfo info{};
 			//info.m_RenderDevice = m_Engine.Platform().m_RenderDevice();
 			//info.m_RenderContext = m_RenderContext.get( );
 			//info.m_EventBus = m_Engine.EventBus();
@@ -54,11 +56,16 @@ namespace lum::editor {
 			//m_Viewport.Initialize( info );
 		}
 
+		static auto* layout = new QVBoxLayout();
+		layout->addWidget(new QPushButton("Pierwszy"));
+		layout->addWidget(new QPushButton("Drugi"));
+		layout->addWidget(new QPushButton("Trzeci"));
+
 		m_Label = new QLabel();
 		m_Label->setText("LumEngine is peak");
 		m_Label->setAlignment(Qt::AlignCenter);
 
-		m_Window->setCentralWidget(m_Label);
+		m_Window->setCentralWidget(&layout);
 		//m_Window->setCentralWidget(&m_Viewport);
 		m_Window->show();
 

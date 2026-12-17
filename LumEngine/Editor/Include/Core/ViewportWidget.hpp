@@ -15,6 +15,7 @@ namespace lum {
 
 namespace lum::editor {
 
+	/*
 	struct ViewportCreateInfo {
 		SafePtr<rhi::IRenderDevice> m_RenderDevice = nullptr;
 		SafePtr<IRenderContext> m_RenderContext = nullptr;
@@ -22,25 +23,24 @@ namespace lum::editor {
 		SafePtr<Engine> m_Engine = nullptr;
 	};
 
-	/*
 	class ViewportWindow : public QWindow {
 
 		Q_OBJECT
 
 	public:
 
-		ViewportWindow( ) {
-			setSurfaceType( QSurface::RasterSurface );
+		ViewportWindow() {
+			setSurfaceType(QSurface::RasterSurface);
 		}
-		~ViewportWindow( ) override = default;
+		~ViewportWindow() override = default;
 
 	protected:
 
-		bool event( QEvent* event ) override {
-			if (event->type( ) == QEvent::UpdateRequest) {
+		bool event(QEvent* event) override {
+			if (event->type() == QEvent::UpdateRequest) {
 				return true;
 			}
-			return QWindow::event( event );
+			return QWindow::event(event);
 		}
 
 	};
@@ -51,20 +51,20 @@ namespace lum::editor {
 
 	public:
 
-		explicit ViewportWidget( QWidget* parent = nullptr );
-		~ViewportWidget( ) override = default;
+		explicit ViewportWidget(QWidget* parent = nullptr);
+		~ViewportWidget() override = default;
 
-		void Initialize( const ViewportCreateInfo& info );
+		void Initialize(const ViewportCreateInfo& info);
 
-		LUM_NODISCARD void* GetNativeHandle( ) const;
+		LUM_NODISCARD void* GetNativeHandle() const;
 
 	protected:
 
-		void resizeEvent( QResizeEvent* event ) override;
-		void mousePressEvent( QMouseEvent* event ) override;
-		void mouseReleaseEvent( QMouseEvent* event ) override;
-		void mouseMoveEvent( QMouseEvent* event ) override;
-		void keyPressEvent( QKeyEvent* event ) override;
+		void resizeEvent(QResizeEvent* event) override;
+		void mousePressEvent(QMouseEvent* event) override;
+		void mouseReleaseEvent(QMouseEvent* event) override;
+		void mouseMoveEvent(QMouseEvent* event) override;
+		void keyPressEvent(QKeyEvent* event) override;
 
 	private:
 
