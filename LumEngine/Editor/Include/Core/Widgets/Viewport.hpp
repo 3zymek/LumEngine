@@ -12,8 +12,12 @@
 /*******************************************************/
 #pragma once
 
-#include <qtmetamacros.h>
-#include <qwidget.h>
+#include <QWidget>
+#include <QWindow>
+
+#include "Core/Utils/OwningPtr.hpp"
+#include "CreateInfo.hpp"
+#include "Platform/SurfaceProvider.hpp"
 
 namespace lum {
 
@@ -32,10 +36,14 @@ namespace lum::editor {
 
 	public:
 
-
+		void SetupSurface( EngineCreateInfo& info );
+		SafePtr<ISurfaceProvider> GetSurfaceProvider( ) { return m_SurfaceProvider.Ptr(); }
 
 	private:
 
+		OwningPtr<QWidget> m_QWindowContainer = nullptr;
+		OwningPtr<QWindow> m_QWindow = nullptr;
+		OwningPtr<ISurfaceProvider> m_SurfaceProvider = nullptr;
 
 	};
 

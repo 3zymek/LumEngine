@@ -13,19 +13,19 @@
 
 #include "Rhi/Backends/Vulkan/VulkanPch.hpp"
 
+#include <QWindow>
 #include <vulkan/vulkan_core.h>
-#include <qwindow.h>
 
+#include "Core/Utils/Assert.hpp"
 #include "Core/Utils/LogMacros.hpp"
 #include "Platform/QtVulkanSurfaceProvider.hpp"
 
 #if defined(_WIN32)
 
-#	define VK_USE_PLATFORM_WIN32_KHR
 #	include <qwindowdefs_win.h>
-#	include <windows.h>
 #	include <volk.h>
 #	include <vulkan/vulkan_win32.h>
+#	include <windows.h>
 
 #elif defined(__APPLE__)
 
@@ -61,7 +61,12 @@ namespace lum::editor {
 		info.hwnd = hwnd;
 		info.hinstance = exeModule;
 
-		if (vkCreateWin32SurfaceKHR( instance, &info, nullptr, &surface ) != VK_SUCCESS) {
+		auto vkCreateWin32SurfaceKHR_fn = reinterpret_cast<PFN_vkCreateWin32SurfaceKHR>(
+			vkGetInstanceProcAddr( instance, "vkCreateWin32SurfaceKHR" ));
+
+		LUM_ASSERT( vkCreateWin32SurfaceKHR_fn, "vkCreateWin32SurfaceKHR function pointer not found" );
+
+		if (vkCreateWin32SurfaceKHR_fn( instance, &info, nullptr, &surface ) != VK_SUCCESS) {
 			LUM_LOG_FATAL( "Failed to create Windows Qt Vulkan Surface" );
 			return VK_NULL_HANDLE;
 		}

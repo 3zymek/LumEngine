@@ -150,7 +150,7 @@ namespace lum {
 		return result;
 	}
 
-	Matrix4 Perspective(float32 fov, float32 aspect, float32 near, float32 far) {
+	Matrix4 Perspective(float32 fov, float32 aspect, float32 nearPlane, float32 farPlane) {
 		float32 tanHalf = tan(fov * 0.5f);
 
 		Matrix4 result(0.0f);
@@ -158,10 +158,10 @@ namespace lum {
 		result.m_Data[0] = 1.0f / (aspect * tanHalf);
 		result.m_Data[5] = 1.0f / tanHalf;
 
-		result.m_Data[10] = -(far + near) / (far - near);
+		result.m_Data[10] = -(farPlane + nearPlane) / (farPlane - nearPlane);
 		result.m_Data[11] = -1.0f;
 
-		result.m_Data[14] = -(2.0f * far * near) / (far - near);
+		result.m_Data[14] = -(2.0f * farPlane * nearPlane) / (farPlane - nearPlane);
 
 		result[1][1] *= -1.0f;
 
@@ -170,16 +170,16 @@ namespace lum {
 
 	Matrix4 Orthographic(float32 left, float32 right,
 		float32 bottom, float32 top,
-		float32 near, float32 far) {
+		float32 nearPlane, float32 farPlane ) {
 		Matrix4 result(1.0f);
 
 		result.m_Data[0] = 2.0f / (right - left);
 		result.m_Data[5] = 2.0f / (top - bottom);
-		result.m_Data[10] = -2.0f / (far - near);
+		result.m_Data[10] = -2.0f / (farPlane - nearPlane);
 
 		result.m_Data[12] = -(right + left) / (right - left);
 		result.m_Data[13] = -(top + bottom) / (top - bottom);
-		result.m_Data[14] = -(far + near) / (far - near);
+		result.m_Data[14] = -(farPlane + nearPlane) / (farPlane - nearPlane);
 
 		return result;
 	}

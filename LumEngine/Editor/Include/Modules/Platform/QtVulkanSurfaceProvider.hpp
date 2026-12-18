@@ -22,6 +22,7 @@ class QWindow;
 namespace lum::editor {
 
 	class QtVulkanSurfaceProvider : public IVulkanSurfaceProvider {
+	public:
 
 		explicit QtVulkanSurfaceProvider( QWindow* window );
 		VkSurfaceKHR CreateSurface( VkInstance instance ) const override;

@@ -53,21 +53,15 @@ namespace lum::input {
 		/* @brief Mouse button virtual keys mapped into unified input stream. */
 		MouseLeft,
 		MouseRight,
-		MouseMiddle,
-
-		/* @brief Total count of valid virtual key entries.
-		* Useful for sizing fixed arrays storing key states (down/pressed/up).
-		*/
-		MaxCount
+		MouseMiddle
 	};
 
-	/* @brief Total number of virtual key code entries available in the Key enum. */
-#	define LUM_MAX_KEYS ToUnderlyingEnum( Key::MaxCount )
+#	define LUM_MAX_KEY_CODES t_EnumCount<lum::input::Key>
 
 	/* @brief Compile-time assertion ensuring input mapping array size matches Key::MaxCount precisely.
 	* @param size Size of the platform-specific key map array (e.g., s_KeyMap.size()).
 	*/
 #	define LUM_ASSERT_KEY_ARRAY_SIZE( size ) \
-		LUM_SASSERT( size == static_cast<int32>(lum::input::Key::MaxCount) && "Key map array size mismatch!" )
+		LUM_SASSERT( size == static_cast<int32>(t_EnumCount<input::Key>) && "Key map array size mismatch!" )
 
 } // namespace lum::input

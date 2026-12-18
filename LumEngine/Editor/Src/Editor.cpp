@@ -43,8 +43,12 @@ namespace lum::editor {
 		info.m_General.m_ProjectDir = "/Users/br.eeziak/Desktop/lumen_assets";
 #		endif
 
+		m_Viewport.SetupSurface( info );
+
 		info.m_Platform.m_WindowInfo.m_Width = 1280;
 		info.m_Platform.m_WindowInfo.m_Height = 720;
+		info.m_Platform.m_SurfaceProvider = m_Viewport.GetSurfaceProvider( );
+
 		m_Engine.Initialize(info);
 
 		//m_Engine.Scene().m_SceneMgr.LoadScene("scene.lsc");
@@ -62,9 +66,7 @@ namespace lum::editor {
 		auto* widget = new QWidget();
 
 		auto* layout = new QVBoxLayout(widget);
-		layout->addWidget(new QPushButton("First"));
-		layout->addWidget(new QPushButton("Second"));
-		layout->addWidget(new QPushButton("Third"));
+		layout->addWidget(&m_Viewport);
 
 		m_QLabel = new QLabel();
 		m_QLabel->setText("LumEngine is peak");

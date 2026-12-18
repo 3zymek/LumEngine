@@ -15,7 +15,7 @@ if(APPLE)
     add_compile_options(-fcolor-diagnostics)
 endif()
 
-# ── QT CONFIGURATION ──────────────────────────────────────────────────────────
+# -- QT CONFIGURATION ──────────────────────────────────────────────────────────
 if(WIN32)
     set(CMAKE_PREFIX_PATH "${CMAKE_SOURCE_DIR}/LumEngine/External/Qt/6.6.3/msvc2019_64/lib/cmake/Qt6")
 elseif(APPLE)
@@ -100,6 +100,7 @@ target_compile_definitions(LumEngine PRIVATE
     GLFW_INCLUDE_VULKAN
 )
 
+# -- LIB CONFIGURATION ----------------------------------------------------------
 if(WIN32)
     set( FMOD_LIB_DIR "${CMAKE_SOURCE_DIR}/LumEngine/External/Fmod/Lib/fmod_vc.lib" )
 elseif(APPLE)
@@ -184,6 +185,11 @@ if(APPLE)
     set_target_properties(LumEngineEditor PROPERTIES
         BUILD_RPATH "${DYLIB_DIR}"
     )
+endif()
+
+if(WIN32)
+    target_compile_definitions(LumEngineEditor PRIVATE NOMINMAX)
+    target_compile_definitions(LumEngineEditor PRIVATE VK_USE_PLATFORM_WIN32_KHR)
 endif()
 
 # ── POST-BUILD COPY QT DLLs ──────────────────────────────────────────────────

@@ -12,13 +12,15 @@
 /*******************************************************/
 #pragma once
 
-#include <qapplication.h>
-#include <qmainwindow.h>
+#include <QApplication>
+#include <QMainWindow>
 
+#include "Core/Widgets/Viewport.hpp"
 #include "Core/Utils/EditorCamera.hpp"
 #include "CreateInfo.hpp"
 #include "EditorPch.hpp"
 #include "Engine.hpp"
+
 
 namespace lum::editor {
 
@@ -39,6 +41,8 @@ namespace lum::editor {
 
 		QMainWindow* m_QWindow = nullptr;
 		QLabel* m_QLabel = nullptr;
+
+		ViewportWidget m_Viewport{};
 
 	};
 

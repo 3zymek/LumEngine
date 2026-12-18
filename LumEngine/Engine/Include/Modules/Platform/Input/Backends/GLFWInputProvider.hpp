@@ -5,13 +5,15 @@
 //=============================================================================//
 #pragma once
 
+#include <glfw3.h>
+#include <array>
+
 #include "Core/CoreTypes.hpp"
 #include "Core/Utils/SafePtr.hpp"
 #include "Platform/Input/InputProvider.hpp"
 #include "Platform/Input/KeyCodes.hpp"
+#include "Core/Math/Vec2.hpp"
 
-#include <array>
-#include <glfw3.h>
 
 namespace lum::input {
 
@@ -51,7 +53,7 @@ namespace lum::input {
 		* Indexed directly via static_cast<uint32>(Key::...); order must match
 		* the Key enum layout precisely.
 		*/
-		static inline constexpr std::array<int32, LUM_MAX_KEYS> s_KeyMap = {
+		static inline constexpr std::array<int32, LUM_MAX_KEY_CODES> s_KeyMap = {
 			GLFW_KEY_SPACE,
 			GLFW_KEY_APOSTROPHE,
 			GLFW_KEY_COMMA,
