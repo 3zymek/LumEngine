@@ -13,13 +13,21 @@
 
 namespace lum {
 
-	VkSurfaceKHR GLFWVulkanSurfaceProvider::CreateSurface( VkInstance instance ) const {
+	VkSurfaceKHR GLFWVulkanSurfaceProvider::CreateSurface(VkInstance instance) const {
 
 		VkSurfaceKHR surface = VK_NULL_HANDLE;
-		if (glfwCreateWindowSurface( instance, &m_Window( ), nullptr, &surface ) != VK_SUCCESS) {
-			LUM_LOG_FATAL( "Failed to create VkSurfaceKHR!" );
-			return VK_NULL_HANDLE;
-		}
+		const char* glfwError = nullptr;
+		const int glfwCode = glfwGetError(&glfwError);
+
+		const VkResult vkResult = glfwCreateWindowSurface(instance, &m_Window(), nullptr, &surface);
+
+		LUM_ASSERT(
+			vkResult == VK_SUCCESS,
+			"Failed to create VkSurfaceKHR (VkResult={}, glfwCode={}, glfwError={})",
+			static_cast<int>(vkResult),
+			glfwCode,
+			glfwError ? glfwError : "none"
+		);
 		return surface;
 
 	}

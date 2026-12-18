@@ -11,14 +11,14 @@
 /* \                                                 / */
 /*******************************************************/
 
-#include <qboxlayout.h>
-#include <qlabel.h>
-#include <qmainwindow.h>
-#include <qnamespace.h>
-#include <qobject.h>
-#include <qpushbutton.h>
-#include <qtimer.h>
-#include <qwidget.h>
+#include <QBoxLayout>
+#include <QLabel>
+#include <QMainWindow>
+#include <Qt>
+#include <QObject>
+#include <QPushButton>
+#include <QTimer>
+#include <QWidget>
 
 #include "CreateInfo.hpp"
 #include "Editor.hpp"
@@ -26,11 +26,11 @@
 
 namespace lum::editor {
 
-	void Editor::Initialize( ) {
+	void Editor::Initialize() {
 
-		m_QWindow = new QMainWindow( );
-		m_QWindow->setWindowTitle( "LumEngine Editor" );
-		m_QWindow->resize( 1280, 720 );
+		m_QWindow = new QMainWindow();
+		m_QWindow->setWindowTitle("LumEngine Editor");
+		m_QWindow->resize(1280, 720);
 
 		//m_RenderContext = QtContextCreator::Create( QtContextCreator::Api::OpenGL );
 		//m_RenderContext->Initialize( );
@@ -45,7 +45,7 @@ namespace lum::editor {
 
 		info.m_Platform.m_WindowInfo.m_Width = 1280;
 		info.m_Platform.m_WindowInfo.m_Height = 720;
-		m_Engine.Initialize( info );
+		m_Engine.Initialize(info);
 
 		//m_Engine.Scene().m_SceneMgr.LoadScene("scene.lsc");
 		//m_Engine.Scene().m_SceneMgr.SetScene("scene.lsc");
@@ -59,20 +59,20 @@ namespace lum::editor {
 			//m_Viewport.Initialize( info );
 		}
 
-		auto* widget = new QWidget( );
+		auto* widget = new QWidget();
 
-		auto* layout = new QVBoxLayout( widget );
-		layout->addWidget( new QPushButton( "First" ) );
-		layout->addWidget( new QPushButton( "Second" ) );
-		layout->addWidget( new QPushButton( "Third" ) );
+		auto* layout = new QVBoxLayout(widget);
+		layout->addWidget(new QPushButton("First"));
+		layout->addWidget(new QPushButton("Second"));
+		layout->addWidget(new QPushButton("Third"));
 
-		m_QLabel = new QLabel( );
-		m_QLabel->setText( "LumEngine is peak" );
-		m_QLabel->setAlignment( Qt::AlignCenter );
+		m_QLabel = new QLabel();
+		m_QLabel->setText("LumEngine is peak");
+		m_QLabel->setAlignment(Qt::AlignCenter);
 
-		m_QWindow->setCentralWidget( widget );
+		m_QWindow->setCentralWidget(widget);
 		//m_Window->setCentralWidget(&m_Viewport);
-		m_QWindow->show( );
+		m_QWindow->show();
 
 		//EWindowResized initialResizeEvent{};
 		//initialResizeEvent.m_Width = 1280;
@@ -81,39 +81,39 @@ namespace lum::editor {
 
 		//m_Viewport.SetTexture( m_Engine.Render( ).m_Renderer.GetFrameTexture( ) );
 
-		m_Engine.EventBus( ).SubscribePermanently<lum::EWindowResized>(
-			[ & ]( const lum::EWindowResized& ev ) {
+		m_Engine.EventBus().SubscribePermanently<lum::EWindowResized>(
+			[&](const lum::EWindowResized& ev) {
 				lum::float64 ar = static_cast<lum::float64>(ev.m_Width) / static_cast<lum::float64>(ev.m_Height);
-				m_EditorCamera.SetAspectRatio( ar );
+				m_EditorCamera.SetAspectRatio(ar);
 			}
 		);
 
-		QTimer* timer = new QTimer( m_QWindow );
+		QTimer* timer = new QTimer(m_QWindow);
 		QObject::connect(
 			timer,
 			&QTimer::timeout,
-			[ & ]( ) {
+			[&]() {
 
-				m_Engine.BeginFrame( );
-				m_EditorCamera.Update( m_Engine.GetDeltaTime( ), m_Engine.Render( ).m_Renderer );
+				m_Engine.BeginFrame();
+				m_EditorCamera.Update(m_Engine.GetDeltaTime(), m_Engine.Render().m_Renderer);
 
-				m_Engine.Tick( );
+				m_Engine.Tick();
 
-				m_Engine.EndFrame( );
+				m_Engine.EndFrame();
 
 			}
 		);
-		timer->start( 0 );
+		timer->start(0);
 
 	}
 
-	void Editor::Run( ) {
-		m_QApp.exec( );
+	void Editor::Run() {
+		m_QApp.exec();
 	}
 
-	void Editor::Finalize( ) {
+	void Editor::Finalize() {
 
-		m_Engine.Finalize( );
+		m_Engine.Finalize();
 
 	}
 

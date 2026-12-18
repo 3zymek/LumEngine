@@ -4,8 +4,6 @@
 //
 //=============================================================================//
 
-#include "Platform/QtContextCreator.hpp"
-#include "Platform/QtOpenGLContext.hpp"
 
 namespace lum::editor {
 	/*
