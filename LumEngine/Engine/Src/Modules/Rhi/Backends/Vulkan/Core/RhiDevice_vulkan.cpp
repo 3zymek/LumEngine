@@ -146,47 +146,72 @@ namespace lum::rhi::vk {
 
 		assert_device( );
 
-		vkWaitForFences( m_LogicalDevice, 1, &m_InFlightFences[ m_CurrentFrameIndex ], VK_TRUE, UINT64_MAX );
+		auto waitResult = LUM_VK_RESULT_CHECK(
+			vkWaitForFences( m_LogicalDevice, 1, &m_InFlightFences[ m_CurrentFrameIndex ], VK_TRUE, UINT64_MAX )
+		);
+
+		if (!waitResult) {
+			m_BeginRenderingFailed = true;
+			return false;
+		}
 
 		uint32 imageIndex{};
+
+		if (m_RecreateSwapchain) {
+			handle_resize( );
+			m_RecreateSwapchain = false;
+			return false;
+		}
 
 		VkResult result = vkAcquireNextImageKHR(
 			m_LogicalDevice,
 			m_Swapchain,
-			UINT64_MAX,
+			16'000'000, // 16 ms
 			m_ImageAvailableSemaphores[ m_CurrentFrameIndex ],
 			VK_NULL_HANDLE,
 			&imageIndex
 		);
 
 		if (result == VK_ERROR_OUT_OF_DATE_KHR) {
-			handle_resize( );
+			m_RecreateSwapchain = true;
 			return false;
 		}
-
-		if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR)
+		else if (result != VK_SUCCESS && result != VK_SUBOPTIMAL_KHR)
 			return false;
 
 		m_CurrentSwapchainImageIndex = imageIndex;
 
-		vkResetFences(
+		auto resetFenceResult = LUM_VK_RESULT_CHECK( vkResetFences(
 			m_LogicalDevice, 1,
 			&m_InFlightFences[ m_CurrentFrameIndex ]
-		);
+		) );
+
+		if (!resetFenceResult) {
+			return false;
+		}
+
+		m_BeginRenderingFailed = false;
 
 		return true;
 
 	}
 	void VulkanDevice::EndFrame( ) {
 
+		if (m_BeginRenderingFailed) {
+			return;
+		}
+
 		// Begin recording
 		VkCommandBuffer& commandBuffer = m_CmdBuffers[ m_CurrentFrameIndex ];
-		vkResetCommandBuffer( commandBuffer, 0 );
+		if (!LUM_VK_RESULT_CHECK( vkResetCommandBuffer( commandBuffer, 0 ))) {
+			return;
+		}
 
 		VkCommandBufferBeginInfo beginInfo{};
 		beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
-		vkBeginCommandBuffer( commandBuffer, &beginInfo );
-
+		if (!LUM_VK_RESULT_CHECK( vkBeginCommandBuffer( commandBuffer, &beginInfo ) )) {
+			return;
+		}
 
 		process_commands( commandBuffer );
 
@@ -232,11 +257,13 @@ namespace lum::rhi::vk {
 		}
 
 		if (!LUM_VK_RESULT_CHECK( vkQueueSubmit2( m_GraphicsQueue, 1, &submitInfo, m_InFlightFences[ m_CurrentFrameIndex ] ) )) {
+			LUM_ASSERT( false, "" );
 			return;
 		}
+		m_CommandBuffersToFlush.clear( );
 
-
-
+		// Calculate Frame
+		m_CurrentFrameIndex = (m_CurrentFrameIndex + 1) % k_MaxFramesInFlight;
 
 		// Present
 		VkPresentInfoKHR presentInfo{};
@@ -247,12 +274,15 @@ namespace lum::rhi::vk {
 		presentInfo.pSwapchains = &m_Swapchain;
 		presentInfo.pImageIndices = &m_CurrentSwapchainImageIndex;
 
-		vkQueuePresentKHR( m_PresentQueue, &presentInfo );
-
-
-		// Calculate Frame
-		m_CurrentFrameIndex = (m_CurrentFrameIndex + 1) % k_MaxFramesInFlight;
-		m_CommandBuffersToFlush.clear( );
+		auto presentResult = vkQueuePresentKHR( m_PresentQueue, &presentInfo );
+		
+		if (presentResult == VK_SUBOPTIMAL_KHR || presentResult == VK_ERROR_OUT_OF_DATE_KHR) {
+			m_RecreateSwapchain = true;
+		}
+		else if (presentResult != VK_SUCCESS) {
+			LUM_LOG_DEBUG( "Failed to present frame wiht VkResult: '{}'", static_cast<int32>(presentResult) );
+			return;
+		}
 
 	}
 

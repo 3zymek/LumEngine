@@ -172,6 +172,8 @@ namespace lum::rhi::vk {
 		uint32 m_CurrentFrameIndex = 0;
 
 		bool m_IsInitialized = false;
+		bool m_RecreateSwapchain = false;
+		bool m_BeginRenderingFailed = false;
 
 		PipelineFactory m_PipelineFactory{};
 
