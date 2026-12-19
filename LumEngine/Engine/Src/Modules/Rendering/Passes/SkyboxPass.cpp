@@ -192,8 +192,6 @@ namespace lum::render {
 
 			LUM_ASSERT(face.m_Width == face.m_Height, "Invalid cubemap face size ({}x{})", face.m_Width, face.m_Height);
 
-			LUM_LOG_INFO("Cubemap ({}x{}) at index {}", face.m_Width, face.m_Height, i);
-
 			rhi::cmd::TransferImage transfer{};
 			transfer.m_DataHandle = ResourceRegistry::GetStatic().CacheImage(face);
 			transfer.m_Image = m_CubemapImage;

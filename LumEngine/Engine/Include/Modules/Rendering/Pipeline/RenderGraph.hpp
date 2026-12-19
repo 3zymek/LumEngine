@@ -54,6 +54,7 @@ namespace lum::render {
 		std::vector<GraphID> m_ExecutionOrder{};
 
 		bool m_WindowResized = false;
+		bool m_FirstFrame = true;
 		Vector2 m_WindowSize{};
 
 		void generate_barriers( PassContext& ctx );

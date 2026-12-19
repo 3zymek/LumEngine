@@ -14,6 +14,7 @@
 
 #include <QWidget>
 #include <QWindow>
+#include <QResizeEvent>
 
 #include "Core/Utils/OwningPtr.hpp"
 #include "CreateInfo.hpp"
@@ -34,15 +35,22 @@ namespace lum::editor {
 
 		Q_OBJECT
 
+	protected:
+
+		void resizeEvent( QResizeEvent* event ) override;
+
 	public:
 
+		void Initialize( ev::EventBus& bus );
 		void SetupSurface( EngineCreateInfo& info );
 		SafePtr<ISurfaceProvider> GetSurfaceProvider( ) { return m_SurfaceProvider.Ptr(); }
 
 	private:
 
-		OwningPtr<QWidget> m_QWindowContainer = nullptr;
-		OwningPtr<QWindow> m_QWindow = nullptr;
+		SafePtr<ev::EventBus> m_EventBus = nullptr;
+		// Qt owns both objects after they are parented/embedded.
+		SafePtr<QWidget> m_QWindowContainer = nullptr;
+		SafePtr<QWindow> m_QWindow = nullptr;
 		OwningPtr<ISurfaceProvider> m_SurfaceProvider = nullptr;
 
 	};

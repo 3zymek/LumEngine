@@ -109,7 +109,7 @@ namespace lum::render {
 		PassContext ctx{};
 		ctx.m_Images = m_Images;
 
-		if (m_WindowResized) {
+		if (m_WindowResized && !m_FirstFrame) {
 
 			auto extent = m_Ctx( ).m_RenderDevice( ).GetSwapchainExtent( );
 
@@ -127,12 +127,13 @@ namespace lum::render {
 		}
 
 		for (auto i : m_ExecutionOrder) {
+
 			auto& pass = m_Passes[ i ].second;
 
 			ctx.m_Declarations = pass.m_Declarations;
 			ctx.m_PassName = pass.m_Pass( ).GetName( );
 
-			if (m_WindowResized) {
+			if (m_WindowResized && !m_FirstFrame) {
 				pass.m_Pass( ).OnResize( ctx, m_WindowSize.m_X, m_WindowSize.m_Y );
 			}
 
@@ -141,22 +142,9 @@ namespace lum::render {
 
 		}
 
-		/*
-		for (auto& [id, pass] : m_Passes) {
-
-			ctx.m_Declarations = pass.m_Declarations;
-			ctx.m_PassName = pass.m_Pass( ).GetName( );
-
-			if (m_WindowResized) {
-				pass.m_Pass( ).OnResize( ctx, m_WindowSize.m_X, m_WindowSize.m_Y );
-			}
-
-			generate_barriers( ctx );
-			pass.m_Pass( ).Execute( ctx );
-
-		}*/
-
-		m_WindowResized = false;
+		if (!m_FirstFrame)
+			m_WindowResized = false;
+		else m_FirstFrame = false;
 
 		m_Ctx( ).m_RenderDevice( ).SendCommandBuffer( ctx.m_CommandBuffer );
 

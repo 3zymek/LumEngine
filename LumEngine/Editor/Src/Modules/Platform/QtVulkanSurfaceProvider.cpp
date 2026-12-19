@@ -38,11 +38,7 @@
 
 namespace lum::editor {
 
-	QtVulkanSurfaceProvider::QtVulkanSurfaceProvider( QWindow* window ) : m_Window( window ) {
-		if (m_Window) {
-			m_Window( ).create( );
-		}
-	}
+	QtVulkanSurfaceProvider::QtVulkanSurfaceProvider( QWindow* window ) : m_Window( window ) {}
 
 	VkSurfaceKHR QtVulkanSurfaceProvider::CreateSurface( VkInstance instance ) const {
 		if (!m_Window || instance == VK_NULL_HANDLE) {

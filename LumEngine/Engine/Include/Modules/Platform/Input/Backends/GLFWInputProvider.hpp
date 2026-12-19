@@ -92,7 +92,7 @@ namespace lum::input {
 		};
 
 		/* @brief Frame key-state tracker for single-press detection (KeyPressedOnce). */
-		static inline std::array<bool, LUM_MAX_KEYS> k_PressedKeysArray{};
+		static inline std::array<bool, LUM_MAX_KEY_CODES> k_PressedKeysArray{};
 
 		LUM_ASSERT_KEY_ARRAY_SIZE( s_KeyMap.size( ) );
 

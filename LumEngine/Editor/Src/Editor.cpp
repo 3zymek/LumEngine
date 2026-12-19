@@ -23,6 +23,7 @@
 #include "CreateInfo.hpp"
 #include "Editor.hpp"
 #include "Event/Events/WindowEvents.hpp"
+#include "Platform/QtInputProvider.hpp"
 
 namespace lum::editor {
 
@@ -43,52 +44,24 @@ namespace lum::editor {
 		info.m_General.m_ProjectDir = "/Users/br.eeziak/Desktop/lumen_assets";
 #		endif
 
-		m_Viewport.SetupSurface( info );
-
-		info.m_Platform.m_WindowInfo.m_Width = 1280;
-		info.m_Platform.m_WindowInfo.m_Height = 720;
-		info.m_Platform.m_SurfaceProvider = m_Viewport.GetSurfaceProvider( );
-
-		m_Engine.Initialize(info);
-
-		//m_Engine.Scene().m_SceneMgr.LoadScene("scene.lsc");
-		//m_Engine.Scene().m_SceneMgr.SetScene("scene.lsc");
-
-		{
-			//ViewportCreateInfo info{};
-			//info.m_RenderDevice = m_Engine.Platform().m_RenderDevice();
-			//info.m_RenderContext = m_RenderContext.get( );
-			//info.m_EventBus = m_Engine.EventBus();
-			//info.m_Engine = m_Engine;
-			//m_Viewport.Initialize( info );
-		}
-
-		auto* widget = new QWidget();
-
-		auto* layout = new QVBoxLayout(widget);
-		layout->addWidget(&m_Viewport);
-
-		m_QLabel = new QLabel();
-		m_QLabel->setText("LumEngine is peak");
-		m_QLabel->setAlignment(Qt::AlignCenter);
-
-		m_QWindow->setCentralWidget(widget);
-		//m_Window->setCentralWidget(&m_Viewport);
-		m_QWindow->show();
-
-		//EWindowResized initialResizeEvent{};
-		//initialResizeEvent.m_Width = 1280;
-		//initialResizeEvent.m_Height = 720;
-		//m_Engine.EventBus( ).Emit( initialResizeEvent );
-
-		//m_Viewport.SetTexture( m_Engine.Render( ).m_Renderer.GetFrameTexture( ) );
-
-		m_Engine.EventBus().SubscribePermanently<lum::EWindowResized>(
-			[&](const lum::EWindowResized& ev) {
+		m_Engine.EventBus( ).SubscribePermanently<lum::EWindowResized>(
+			[ & ]( const lum::EWindowResized& ev ) {
 				lum::float64 ar = static_cast<lum::float64>(ev.m_Width) / static_cast<lum::float64>(ev.m_Height);
-				m_EditorCamera.SetAspectRatio(ar);
+				m_EditorCamera.SetAspectRatio( ar );
 			}
 		);
+
+		m_Viewport.Initialize( m_Engine.EventBus( ) );
+		m_Viewport.SetupSurface( info );
+		m_QWindow->setCentralWidget( &m_Viewport );
+		m_QWindow->show( );
+
+		m_QApp.processEvents( );
+		m_InputProvider = OwningPtr<QtInputProvider>::Create( );
+
+		info.m_Platform.m_SurfaceProvider = m_Viewport.GetSurfaceProvider( );
+		info.m_Platform.m_InputProvider = m_InputProvider;
+		m_Engine.Initialize(info);
 
 		QTimer* timer = new QTimer(m_QWindow);
 		QObject::connect(

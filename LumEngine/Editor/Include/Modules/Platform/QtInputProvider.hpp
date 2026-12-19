@@ -13,11 +13,13 @@
 #pragma once
 
 #include <Qt>
+#include <QWidget>
 #include <array>
 
 #include "Platform/Input/InputProvider.hpp"
 #include "Platform/Input/KeyCodes.hpp"
 #include "Core/CoreTypes.hpp"
+#include "Core/Utils/SafePtr.hpp"
 
 namespace lum::editor {
 
@@ -28,7 +30,11 @@ namespace lum::editor {
 		bool KeyPressedOnce( input::Key key ) override;
 		Vector2 GetMousePosition( ) const override;
 
+		void SetFocusedWidget( QWidget* widget );
+
 	private:
+
+		SafePtr<QWidget> m_FocusedWidget = nullptr;
 
 		static inline constexpr std::array<int32, LUM_MAX_KEY_CODES> s_KeyMap = {
 			Qt::Key_Space,

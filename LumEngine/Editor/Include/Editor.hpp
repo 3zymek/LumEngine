@@ -20,6 +20,8 @@
 #include "CreateInfo.hpp"
 #include "EditorPch.hpp"
 #include "Engine.hpp"
+#include "Core/Utils/OwningPtr.hpp"
+#include "Platform/Input/InputProvider.hpp"
 
 
 namespace lum::editor {
@@ -43,6 +45,8 @@ namespace lum::editor {
 		QLabel* m_QLabel = nullptr;
 
 		ViewportWidget m_Viewport{};
+
+		OwningPtr<input::IInputProvider> m_InputProvider = nullptr;
 
 	};
 

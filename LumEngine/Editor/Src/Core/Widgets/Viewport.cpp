@@ -20,59 +20,55 @@
 #include "CreateInfo.hpp"
 #include "Engine.hpp"
 #include "Platform/QtVulkanSurfaceProvider.hpp"
+#include "Event/EventBus.hpp"
+#include "Event/Events/WindowEvents.hpp"
 
 namespace lum::editor {
+	
+	void ViewportWidget::resizeEvent( QResizeEvent* event ) {
+
+		auto size = event->size( );
+		QWidget::resizeEvent( event );
+
+		EWindowResized resized{};
+		resized.m_Width = size.width( );
+		resized.m_Height = size.height( );
+
+		m_EventBus( ).Emit<EWindowResized>( resized );
+		LUM_LOG_INFO( "viewport {}x{}", width( ), height( ) );
+		LUM_LOG_INFO( "container {}x{}", m_QWindowContainer( ).width( ), m_QWindowContainer( ).height( ) );
+		LUM_LOG_INFO( "QWindow {}x{}", m_QWindow( ).width( ), m_QWindow( ).height( ) );
+
+	}
 
 	void ViewportWidget::SetupSurface( EngineCreateInfo& info ) {
 
-		m_QWindow = OwningPtr<QWindow>::Create( );
+		m_QWindow = new QWindow( );
 		m_QWindow( ).setSurfaceType( QSurface::VulkanSurface );
-		m_QWindow( ).create( );
 
-		m_QWindowContainer = OwningPtr<QWidget>::Create( QWidget::createWindowContainer( m_QWindow.Ptr( ), this ) );
-		m_QWindowContainer( ).setFocusPolicy( Qt::StrongFocus );
+		m_QWindowContainer = QWidget::createWindowContainer( m_QWindow.Ptr( ), this );
+		m_QWindowContainer( ).setSizePolicy(
+			QSizePolicy::Expanding,
+			QSizePolicy::Expanding
+		);
 
-		if (auto* layout = this->layout( )) {
-			layout->addWidget( m_QWindowContainer.Ptr( ) );
-		}
+		auto* layout = new QVBoxLayout( this );
+		layout->setContentsMargins( 0, 0, 0, 0 );
+		layout->setSpacing( 0 );
+		layout->addWidget( m_QWindowContainer.Ptr( ) );
 
 		if (info.m_Rendering.m_Backend == RenderingBackend::Vulkan) {
 
-			m_SurfaceProvider = OwningPtr<QtVulkanSurfaceProvider>::Create( m_QWindow.Ptr() );
-
+			m_SurfaceProvider = OwningPtr<QtVulkanSurfaceProvider>::Create( m_QWindow.Ptr( ) );
 
 		}
 
 	}
 
-	/*
-		ViewportWidget::ViewportWidget(QWidget* parent) : QWidget(parent) {
+	void ViewportWidget::Initialize( ev::EventBus& bus ) {
 
-			m_Window = new ViewportWindow();
-			m_Container = QWidget::createWindowContainer(m_Window, this);
+		m_EventBus = bus;
 
-			auto* layout = new QVBoxLayout();
-			layout->setContentsMargins(0, 0, 0, 0);
-			layout->addWidget(m_Container);
-			setLayout(layout); //
-
-			m_Container->setFocusPolicy(Qt::StrongFocus); //
-
-		}
-
-		void ViewportWidget::Initialize(const ViewportCreateInfo& info) {
-
-			m_Ctx = info;
-
-			void* nativeHandle = GetNativeHandle();
-
-			if (m_Ctx.m_RenderDevice) {
-				qreal pixelRatio = devicePixelRatioF();
-				const uint32 width = SafeCast<uint32>(this->width() * pixelRatio);
-				const uint32 height = SafeCast<uint32>(this->height() * pixelRatio);
-				//m_Ctx.m_RenderDevice().createSwa
-			}
-
-		}*/
+	}
 
 } // namespace lum::editor
