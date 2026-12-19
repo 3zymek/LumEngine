@@ -34,15 +34,6 @@ namespace lum::render {
 		ctx.Assert( );
 		m_Ctx = ctx;
 
-		m_Ctx( ).m_EventBus( ).SubscribePermanently<EWindowResized>(
-			[ & ]( const EWindowResized& ev ) {
-
-				m_WindowResized = true;
-				m_WindowSize = Vector2( ev.m_Width, ev.m_Height );
-
-			}
-		);
-
 		GraphImage img{};
 		img.m_Handle = m_Ctx( ).m_RenderDevice( ).GetCurrentSwapchainImage( );
 		m_Images.Append( img, static_cast<GraphID>(k_SwapchainImageId) );
@@ -109,9 +100,13 @@ namespace lum::render {
 		PassContext ctx{};
 		ctx.m_Images = m_Images;
 
-		if (m_WindowResized && !m_FirstFrame) {
+		auto extent = m_Ctx( ).m_RenderDevice( ).GetSwapchainExtent( );
+		const bool extentChanged = extent.m_Width != m_LastSwaphainExtent.m_Width ||
+			extent.m_Height != m_LastSwaphainExtent.m_Height;
 
-			auto extent = m_Ctx( ).m_RenderDevice( ).GetSwapchainExtent( );
+		if (extentChanged && !m_FirstFrame) {
+
+			m_LastSwaphainExtent = extent;
 
 			for (auto& img : m_ImagesToAlign) {
 
@@ -133,8 +128,8 @@ namespace lum::render {
 			ctx.m_Declarations = pass.m_Declarations;
 			ctx.m_PassName = pass.m_Pass( ).GetName( );
 
-			if (m_WindowResized && !m_FirstFrame) {
-				pass.m_Pass( ).OnResize( ctx, m_WindowSize.m_X, m_WindowSize.m_Y );
+			if (extentChanged && !m_FirstFrame) {
+				pass.m_Pass( ).OnResize( ctx, extent.m_Width, extent.m_Height );
 			}
 
 			generate_barriers( ctx );
@@ -142,11 +137,10 @@ namespace lum::render {
 
 		}
 
-		if (!m_FirstFrame)
-			m_WindowResized = false;
-		else m_FirstFrame = false;
-
 		m_Ctx( ).m_RenderDevice( ).SendCommandBuffer( ctx.m_CommandBuffer );
+
+		if (m_FirstFrame)
+			m_FirstFrame = false;
 
 	}
 

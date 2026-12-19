@@ -53,9 +53,8 @@ namespace lum::render {
 		std::deque<std::pair<GraphPassID, GraphPass>> m_Passes{};
 		std::vector<GraphID> m_ExecutionOrder{};
 
-		bool m_WindowResized = false;
 		bool m_FirstFrame = true;
-		Vector2 m_WindowSize{};
+		rhi::Extent2D m_LastSwaphainExtent{};
 
 		void generate_barriers( PassContext& ctx );
 		void update_swapchain_image_handle( ) noexcept;

@@ -316,9 +316,6 @@ namespace lum::rhi::vk {
 			vkDestroySwapchainKHR(m_LogicalDevice, oldSwapchain, nullptr);
 		}
 
-		LUM_LOG_INFO( "New swapchain extent: {}x{}", m_SwapchainExtent.width, m_SwapchainExtent.height );
-		LUM_LOG_INFO( "Window size: {}x{}", m_WindowSize.m_X, m_WindowSize.m_Y );
-
 	}
 
 	void VulkanDevice::recreate_swapchain_primitives() noexcept {

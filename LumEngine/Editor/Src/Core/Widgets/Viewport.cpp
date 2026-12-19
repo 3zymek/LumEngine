@@ -35,9 +35,6 @@ namespace lum::editor {
 		resized.m_Height = size.height( );
 
 		m_EventBus( ).Emit<EWindowResized>( resized );
-		LUM_LOG_INFO( "viewport {}x{}", width( ), height( ) );
-		LUM_LOG_INFO( "container {}x{}", m_QWindowContainer( ).width( ), m_QWindowContainer( ).height( ) );
-		LUM_LOG_INFO( "QWindow {}x{}", m_QWindow( ).width( ), m_QWindow( ).height( ) );
 
 	}
 
