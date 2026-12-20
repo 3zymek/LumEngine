@@ -7,6 +7,7 @@
 #pragma once
 
 #include "Core/CoreTypes.hpp"
+#include "Core/Utils/Assert.hpp"
 
 namespace lum {
 
@@ -17,23 +18,30 @@ namespace lum {
 	template<uint32 tSize>
 	struct Bitset {
 
+		static_assert(tSize > 0, "Bitset size must be greater than 0");
+
 		/* @brief Internal storage containing packed bits. */
 		uint64 m_Bits[ (tSize + 63) / 64 ]{};
 
 		/* @brief Sets a bit at the specified index.
 		* @param bit Index of the bit to set.
+		* @param val True (1) or False (0)
 		*/
-		void Set( uint32 bit ) {
-			LUM_ASSERT( bit < tSize, "%ul out of range of %ul Bitset", bit, tSize );
-			m_Bits[ bit / 64 ] |= (1ULL << (bit % 64));
+		void Set( uint32 bit, bool val ) {
+			LUM_ASSERT( bit < tSize, "{} out of range of Bitset<{}>", bit, tSize );
+			const uint64 mask = (1ULL << (bit % 64));
+			if (val)
+				m_Bits[ bit / 64 ] |= mask;
+			else
+				m_Bits[ bit / 64 ] &= ~mask;
 		}
 
-		/* @brief Clears a bit at the specified index.
-		* @param bit Index of the bit to clear.
+		/* @brief Switches specific bit.
+		* @param bit Index of the bit to switch.
 		*/
-		void Reset( uint32 bit ) {
-			LUM_ASSERT( bit < tSize, "%ul out of range of %ul Bitset", bit, tSize );
-			m_Bits[ bit / 64 ] &= ~(1ULL << (bit % 64));
+		void Toggle( uint32 bit ) {
+			LUM_ASSERT( bit < tSize, "{} out of range of Bitset<{}>", bit, tSize );
+			m_Bits[ bit / 64 ] ^= (1ULL << (bit % 64));
 		}
 
 		/* @brief Checks whether a bit is set.
@@ -41,7 +49,7 @@ namespace lum {
 		* @return True if the bit is set, otherwise false.
 		*/
 		bool Has( uint32 bit ) const {
-			LUM_ASSERT( bit < tSize, "%ul out of range of %ul Bitset", bit, tSize );
+			LUM_ASSERT( bit < tSize, "{} out of range of Bitset<{}>", bit, tSize );
 			return (m_Bits[ bit / 64 ] & (1ULL << (bit % 64))) != 0;
 		}
 

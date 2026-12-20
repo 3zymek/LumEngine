@@ -25,13 +25,19 @@ namespace lum::input {
 
         virtual ~IInputProvider( ) = default;
 
-        /* @brief Checks whether a key is currently pressed. */
-        virtual bool KeyPressed( Key key ) = 0;
+        // Checks whether a key is currently pressed.
+        virtual bool IsKeyDown( Key key ) = 0;
 
-        /* @brief Checks whether a key was pressed once. */
-        virtual bool KeyPressedOnce( Key key ) = 0;
+        // Checks whether a key was pressed once.
+        virtual bool IsKeyPressed( Key key ) = 0;
 
-        /* @brief Returns the current mouse position. */
+        // Checks whether a mouse button is currently pressed.
+        virtual bool IsMouseDown( MouseButton button ) = 0;
+
+        // Checks whether a mouse button was pressed once.
+        virtual bool IsMousePressed( MouseButton button ) = 0;
+
+        // Returns the current mouse position.
         virtual Vector2 GetMousePosition( ) const = 0;
 
     };

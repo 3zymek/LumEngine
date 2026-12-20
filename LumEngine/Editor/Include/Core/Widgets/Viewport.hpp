@@ -43,6 +43,8 @@ namespace lum::editor {
 
 		void Initialize( ev::EventBus& bus );
 		void SetupSurface( EngineCreateInfo& info );
+		SafePtr<QWidget> GetWindowContainer( ) const noexcept { return m_QWindowContainer; }
+		SafePtr<QWindow> GetWindow( ) const noexcept { return m_QWindow; };
 		SafePtr<ISurfaceProvider> GetSurfaceProvider( ) { return m_SurfaceProvider.Ptr(); }
 
 	private:

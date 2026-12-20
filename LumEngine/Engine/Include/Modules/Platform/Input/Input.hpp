@@ -51,24 +51,40 @@ namespace lum {
 		} // namespace lum::input::detail
 
 		/* @brief Checks whether a key is currently held down.
-		*  @param key Key to query.
-		*  @return True if the key is currently pressed, otherwise false.
-		*/
-		inline bool KeyPressed( Key key ) noexcept {
-			return detail::g_InputProvider( ).KeyPressed( key );
+		 * @param key Key to query.
+		 * @return True if the key is currently pressed, otherwise false.
+		 */
+		inline bool IsKeyDown( Key key ) noexcept {
+			return detail::g_InputProvider( ).IsKeyDown( key );
 		}
 
-		/* @brief Checks whether a key was pressed during the current input state.
-		*  @param key Key to query.
-		*  @return True if the key has been pressed, otherwise false.
-		*
-		*  @note Unlike KeyPressed(), this function is intended to detect
-		*  a single key press rather than continuous input.
-		*/
-		inline bool KeyPressedOnce( Key key ) noexcept {
-			return detail::g_InputProvider( ).KeyPressedOnce( key );
+		/* @brief Checks whether a key transitioned to the pressed state on this frame.
+		 * @param key Key to query.
+		 * @return True if the key was just pressed, otherwise false.
+		 * @note Unlike IsKeyDown(), this detects a single press edge rather than continuous hold.
+		 */
+		inline bool IsKeyPressed( Key key ) noexcept {
+			return detail::g_InputProvider( ).IsKeyPressed( key );
 		}
 
+		/* @brief Checks whether a mouse button is currently held down.
+		 * @param button Mouse button to query.
+		 * @return True if the button is currently pressed, otherwise false.
+		 */
+		inline bool IsMouseDown( MouseButton button ) noexcept {
+			return detail::g_InputProvider( ).IsMouseDown( button );
+		}
+
+		/* @brief Checks whether a mouse button transitioned to the pressed state on this frame.
+		 * @param button Mouse button to query.
+		 * @return True if the button was just pressed, otherwise false.
+		 * @note Unlike IsMouseDown(), this detects a single press edge rather than continuous hold.
+		 */
+		inline bool IsMousePressed( MouseButton button ) noexcept {
+			return detail::g_InputProvider( ).IsMousePressed( button );
+		}
+
+	
 		/* @brief Returns the current mouse cursor position.
 		*  @return Mouse position in window coordinates.
 		*/

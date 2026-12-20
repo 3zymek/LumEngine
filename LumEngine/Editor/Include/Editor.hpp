@@ -15,13 +15,13 @@
 #include <QApplication>
 #include <QMainWindow>
 
-#include "Core/Widgets/Viewport.hpp"
 #include "Core/Utils/EditorCamera.hpp"
+#include "Core/Utils/OwningPtr.hpp"
+#include "Core/Widgets/Viewport.hpp"
 #include "CreateInfo.hpp"
 #include "EditorPch.hpp"
 #include "Engine.hpp"
-#include "Core/Utils/OwningPtr.hpp"
-#include "Platform/Input/InputProvider.hpp"
+#include "Platform/QtInputProvider.hpp"
 
 
 namespace lum::editor {
@@ -46,7 +46,7 @@ namespace lum::editor {
 
 		ViewportWidget m_Viewport{};
 
-		OwningPtr<input::IInputProvider> m_InputProvider = nullptr;
+		OwningPtr<QtInputProvider> m_InputProvider = nullptr;
 
 	};
 

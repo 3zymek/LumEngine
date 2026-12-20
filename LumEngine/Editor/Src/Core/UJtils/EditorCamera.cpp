@@ -22,7 +22,7 @@ namespace lum::editor {
 
 	void EditorCamera::Update(float64 deltaTime, render::Renderer& renderer) {
 
-		const bool looking = input::KeyPressed(Key::MouseRight);
+		const bool looking = input::IsMouseDown(input::MouseButton::Right);
 		if (looking) {
 			const Vector2 mousePosition = input::GetMousePosition();
 			if (m_HasLastMousePosition) {
@@ -49,12 +49,12 @@ namespace lum::editor {
 		const Vector3 up = Normalize(Cross(right, forward));
 
 		const float32 moveDistance = m_MovementSpeed * static_cast<float32>(deltaTime);
-		if (input::KeyPressed(Key::W)) m_Position += forward * moveDistance;
-		if (input::KeyPressed(Key::S)) m_Position -= forward * moveDistance;
-		if (input::KeyPressed(Key::D)) m_Position += right * moveDistance;
-		if (input::KeyPressed(Key::A)) m_Position -= right * moveDistance;
-		if (input::KeyPressed(Key::Space)) m_Position += worldUp * moveDistance;
-		if (input::KeyPressed(Key::LeftControl)) m_Position -= worldUp * moveDistance;
+		if (input::IsKeyDown(Key::W)) m_Position += forward * moveDistance;
+		if (input::IsKeyDown(Key::S)) m_Position -= forward * moveDistance;
+		if (input::IsKeyDown(Key::D)) m_Position += right * moveDistance;
+		if (input::IsKeyDown(Key::A)) m_Position -= right * moveDistance;
+		if (input::IsKeyDown(Key::Space)) m_Position += worldUp * moveDistance;
+		if (input::IsKeyDown(Key::LeftControl)) m_Position -= worldUp * moveDistance;
 
 		render::CameraData data{};
 		data.m_Position = m_Position;

@@ -48,6 +48,9 @@ namespace lum::editor {
 			QSizePolicy::Expanding,
 			QSizePolicy::Expanding
 		);
+		m_QWindowContainer( ).setFocusPolicy(
+			Qt::FocusPolicy::StrongFocus
+		);
 
 		auto* layout = new QVBoxLayout( this );
 		layout->setContentsMargins( 0, 0, 0, 0 );

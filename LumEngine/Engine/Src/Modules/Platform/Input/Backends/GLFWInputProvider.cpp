@@ -19,27 +19,47 @@ namespace lum::input {
 	// Public
 	//=======================================================//
 
-	bool GLFWInputProvider::KeyPressed( Key key ) {
+	bool GLFWInputProvider::IsKeyDown( Key key ) {
 
-		if (key == Key::MouseLeft || key == Key::MouseRight || key == Key::MouseMiddle) {
-			return glfwGetMouseButton( m_NativeWindow.Ptr( ), GetNativeKey( key ) ) == GLFW_PRESS;
-		}
-		return glfwGetKey( m_NativeWindow.Ptr( ), GetNativeKey( key ) ) == GLFW_PRESS;
+		return glfwGetKey( m_NativeWindow.Ptr( ), get_native_key( key ) ) == GLFW_PRESS;
 
 	}
 
-	bool GLFWInputProvider::KeyPressedOnce( Key key ) {
+	bool GLFWInputProvider::IsKeyPressed( Key key ) {
 
-		bool keyPressed = KeyPressed( key );
+		bool pressed = IsKeyDown( key );
 		int32 keyCode = ToUnderlyingEnum( key );
 
-		if (keyPressed && !k_PressedKeysArray[ keyCode ]) {
-			k_PressedKeysArray[ keyCode ] = true;
+		if (pressed && !m_PressedKeys.Has( keyCode )) {
+			m_PressedKeys.Set( keyCode, true );
 			return true;
 		}
 
-		if (!keyPressed)
-			k_PressedKeysArray[ keyCode ] = false;
+		if (!pressed)
+			m_PressedKeys.Set( keyCode, false );
+
+		return false;
+
+	}
+
+	bool GLFWInputProvider::IsMouseDown( MouseButton button ) {
+
+		return glfwGetMouseButton( m_NativeWindow.Ptr( ), get_native_button( button ) ) == GLFW_PRESS;
+
+	}
+
+	bool GLFWInputProvider::IsMousePressed( MouseButton button ) {
+
+		bool pressed = IsMouseDown( button );
+		uint32 buttonCode = ToUnderlyingEnum( button );
+
+		if (pressed && !m_PressedButtons.Has( buttonCode )) {
+			m_PressedButtons.Set( buttonCode, true );
+			return true;
+		}
+
+		if (!pressed)
+			m_PressedButtons.Set( buttonCode, false );
 
 		return false;
 
