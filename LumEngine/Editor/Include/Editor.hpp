@@ -29,11 +29,11 @@ namespace lum::editor {
 	class Editor {
 	public:
 
-		Editor( int argc, char* argv[ ] ) : m_QApp( argc, argv ) {}
+		Editor(int argc, char* argv[]) : m_QApp(argc, argv) {}
 
-		void Initialize( );
-		void Run( );
-		void Finalize( );
+		void Initialize();
+		void Run();
+		void Finalize();
 
 	private:
 
@@ -47,6 +47,8 @@ namespace lum::editor {
 		ViewportWidget m_Viewport{};
 
 		OwningPtr<QtInputProvider> m_InputProvider = nullptr;
+
+		void setup_viewport(EngineCreateInfo& info);
 
 	};
 

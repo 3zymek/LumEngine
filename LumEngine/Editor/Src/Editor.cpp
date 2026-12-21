@@ -19,6 +19,9 @@
 #include <QPushButton>
 #include <QTimer>
 #include <QWidget>
+#include <QLabel>
+#include <QSplitter>
+#include <QDockWidget>
 
 #include "CreateInfo.hpp"
 #include "Editor.hpp"
@@ -51,15 +54,49 @@ namespace lum::editor {
 			}
 		);
 
-		m_Viewport.Initialize(m_Engine.EventBus());
-		m_Viewport.SetupSurface(info);
-		m_QWindow->setCentralWidget(&m_Viewport);
-		m_QWindow->show();
+		setup_viewport(info);
 
-		m_QApp.processEvents();
-		m_InputProvider = OwningPtr<QtInputProvider>::Create();
-		m_InputProvider().SetTargetObject(m_Viewport.GetWindow().Ptr());
-		m_Viewport.GetWindow()().installEventFilter(m_InputProvider.Ptr());
+		auto* compInspector = new QLabel("Component inspector");
+		auto* console = new QLabel("Console");
+		auto* fileSystem = new QLabel("File system");
+		auto* sceneHierarchy = new QLabel("Scene hierarchy");
+
+		auto* hierarchyDock = new QDockWidget("Scene Hierarchy");
+		auto* consoleDock = new QDockWidget("Console");
+		auto* inspectorDock = new QDockWidget("Component Inspector");
+		auto* fileSystemDock = new QDockWidget("File System");
+		auto* viewportDock = new QDockWidget("Viewport");
+
+		hierarchyDock->setWidget(sceneHierarchy);
+		consoleDock->setWidget(console);
+		inspectorDock->setWidget(compInspector);
+		fileSystemDock->setWidget(fileSystem);
+		viewportDock->setWidget(&m_Viewport);
+
+		// Left
+		m_QWindow->addDockWidget(Qt::LeftDockWidgetArea, inspectorDock);
+		m_QWindow->addDockWidget(Qt::LeftDockWidgetArea, consoleDock);
+
+		m_QWindow->splitDockWidget(
+			inspectorDock, consoleDock, Qt::Vertical
+		);
+
+		// Middle
+		m_QWindow->addDockWidget(Qt::RightDockWidgetArea, viewportDock);
+		m_QWindow->addDockWidget(Qt::RightDockWidgetArea, fileSystemDock);
+
+		m_QWindow->splitDockWidget(
+			viewportDock, fileSystemDock, Qt::Vertical
+		);
+
+		// Right
+		m_QWindow->addDockWidget(Qt::RightDockWidgetArea, hierarchyDock);
+
+		m_QWindow->splitDockWidget(
+			viewportDock, hierarchyDock, Qt::Horizontal
+		);
+
+		//m_QWindow->setCentralWidget(viewportDock);
 
 		info.m_Platform.m_SurfaceProvider = m_Viewport.GetSurfaceProvider();
 		info.m_Platform.m_InputProvider = m_InputProvider;
@@ -70,7 +107,6 @@ namespace lum::editor {
 			timer,
 			&QTimer::timeout,
 			[&]() {
-
 
 				m_Engine.BeginFrame();
 				m_EditorCamera.Update(m_Engine.GetDeltaTime(), m_Engine.Render().m_Renderer);
@@ -95,6 +131,16 @@ namespace lum::editor {
 
 		m_Engine.Finalize();
 
+	}
+
+	void Editor::setup_viewport(EngineCreateInfo& info) {
+		m_Viewport.Initialize(m_Engine.EventBus());
+		m_Viewport.SetupSurface(info);
+		m_QWindow->setCentralWidget(&m_Viewport);
+		m_QWindow->show();
+		m_InputProvider = OwningPtr<QtInputProvider>::Create();
+		m_InputProvider().SetTargetObject(m_Viewport.GetWindow().Ptr());
+		m_Viewport.GetWindow()().installEventFilter(m_InputProvider.Ptr());
 	}
 
 }
