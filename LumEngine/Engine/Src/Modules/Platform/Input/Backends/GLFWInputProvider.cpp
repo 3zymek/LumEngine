@@ -19,56 +19,89 @@ namespace lum::input {
 	// Public
 	//=======================================================//
 
-	bool GLFWInputProvider::IsKeyDown( Key key ) {
+	void GLFWInputProvider::Update() {
 
-		return glfwGetKey( m_NativeWindow.Ptr( ), get_native_key( key ) ) == GLFW_PRESS;
+		m_LastKeys = m_CurrentKeys;
+		m_LastButtons = m_CurrentButtons;
 
 	}
 
-	bool GLFWInputProvider::IsKeyPressed( Key key ) {
+	bool GLFWInputProvider::IsKeyDown(Key key) {
 
-		bool pressed = IsKeyDown( key );
-		int32 keyCode = ToUnderlyingEnum( key );
+		return glfwGetKey(m_NativeWindow.Ptr(), get_native_key(key)) == GLFW_PRESS;
 
-		if (pressed && !m_PressedKeys.Has( keyCode )) {
-			m_PressedKeys.Set( keyCode, true );
+	}
+
+	bool GLFWInputProvider::IsKeyPressed(Key key) {
+
+		bool pressed = IsKeyDown(key);
+		int32 keyCode = ToUnderlyingEnum(key);
+
+		if (pressed && !m_CurrentKeys.Has(keyCode)) {
+			m_CurrentKeys.Set(keyCode, true);
 			return true;
 		}
 
 		if (!pressed)
-			m_PressedKeys.Set( keyCode, false );
+			m_CurrentKeys.Set(keyCode, false);
 
 		return false;
 
 	}
 
-	bool GLFWInputProvider::IsMouseDown( MouseButton button ) {
+	bool GLFWInputProvider::IsKeyReleased(Key key) {
 
-		return glfwGetMouseButton( m_NativeWindow.Ptr( ), get_native_button( button ) ) == GLFW_PRESS;
+		auto keyCode = ToUnderlyingEnum(key);
 
-	}
-
-	bool GLFWInputProvider::IsMousePressed( MouseButton button ) {
-
-		bool pressed = IsMouseDown( button );
-		uint32 buttonCode = ToUnderlyingEnum( button );
-
-		if (pressed && !m_PressedButtons.Has( buttonCode )) {
-			m_PressedButtons.Set( buttonCode, true );
+		if (!m_CurrentKeys.Has(keyCode) &&
+			m_LastKeys.Has(keyCode)) {
 			return true;
 		}
-
-		if (!pressed)
-			m_PressedButtons.Set( buttonCode, false );
 
 		return false;
 
 	}
 
-	Vector2 GLFWInputProvider::GetMousePosition( ) const {
+	bool GLFWInputProvider::IsMouseDown(MouseButton button) {
+
+		return glfwGetMouseButton(m_NativeWindow.Ptr(), get_native_button(button)) == GLFW_PRESS;
+
+	}
+
+	bool GLFWInputProvider::IsMousePressed(MouseButton button) {
+
+		bool pressed = IsMouseDown(button);
+		uint32 buttonCode = ToUnderlyingEnum(button);
+
+		if (pressed && !m_CurrentButtons.Has(buttonCode)) {
+			m_CurrentButtons.Set(buttonCode, true);
+			return true;
+		}
+
+		if (!pressed)
+			m_CurrentButtons.Set(buttonCode, false);
+
+		return false;
+
+	}
+
+	bool GLFWInputProvider::IsMouseReleased(input::MouseButton button) {
+
+		auto buttonCode = ToUnderlyingEnum(button);
+
+		if (m_LastButtons.Has(buttonCode) &&
+			!m_CurrentButtons.Has(buttonCode)) {
+			return true;
+		}
+
+		return false;
+
+	}
+
+	Vector2 GLFWInputProvider::GetMousePosition() const {
 		float64 x{}, y{};
-		glfwGetCursorPos( m_NativeWindow.Ptr( ), &x, &y );
-		return Vector2( SafeCast<float32>( x ), SafeCast<float32>( y ) );
+		glfwGetCursorPos(m_NativeWindow.Ptr(), &x, &y);
+		return Vector2(SafeCast<float32>(x), SafeCast<float32>(y));
 	}
 
 }

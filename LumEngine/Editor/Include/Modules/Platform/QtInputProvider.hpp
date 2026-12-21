@@ -29,19 +29,19 @@ namespace lum::editor {
 	class QtInputProvider final : public input::IInputProvider, public QObject {
 	public:
 
-		bool eventFilter( QObject* watched, QEvent* event ) override;
+		bool eventFilter(QObject* watched, QEvent* event) override;
 
-		bool IsKeyDown( input::Key key ) override;
-		bool IsKeyPressed( input::Key key ) override;
-		bool IsMouseDown( input::MouseButton button ) override;
-		bool IsMousePressed( input::MouseButton button ) override;
+		void Update() override;
+		bool IsKeyDown(input::Key key) override;
+		bool IsKeyPressed(input::Key key) override;
+		bool IsKeyReleased(input::Key key) override;
+		bool IsMouseDown(input::MouseButton button) override;
+		bool IsMousePressed(input::MouseButton button) override;
+		bool IsMouseReleased(input::MouseButton button) override;
 
-		// TODO: ADD KEY RELEASED, MOUSE RELEASED FUNCTIONS AND RESET THEIR STATE (NOT IN UPDATE())
+		Vector2 GetMousePosition() const override;
 
-		Vector2 GetMousePosition( ) const override;
-
-		void Update( );
-		void SetTargetObject( QObject* obj );
+		void SetTargetObject(QObject* obj);
 
 	private:
 
@@ -88,8 +88,8 @@ namespace lum::editor {
 		Bitset<LUM_MOUSE_BUTTONS_COUNT> m_CurrentPressedButtons{};
 		Bitset<LUM_MOUSE_BUTTONS_COUNT> m_LastPressedButtons{};
 
-		static Optional<input::Key> map_qt_key( int32 qtKey, Qt::KeyboardModifiers mods ) noexcept;
-		static Optional<input::MouseButton> map_qt_button( int32 qtButton ) noexcept;
+		static Optional<input::Key> map_qt_key(int32 qtKey, Qt::KeyboardModifiers mods) noexcept;
+		static Optional<input::MouseButton> map_qt_button(int32 qtButton) noexcept;
 
 	};
 

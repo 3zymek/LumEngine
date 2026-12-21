@@ -22,16 +22,19 @@ namespace lum::input {
 	* Handles platform-specific key and mouse state queries by mapping
 	* internal engine Key enum values to GLFW key codes.
 	*/
-	class GLFWInputProvider : public IInputProvider {
+	class GLFWInputProvider final : public IInputProvider {
 	public:
 
-		GLFWInputProvider( GLFWwindow& window ) : m_NativeWindow( window ) {}
+		GLFWInputProvider(GLFWwindow& window) : m_NativeWindow(window) {}
 
-		bool IsKeyDown( Key key ) override;
-		bool IsKeyPressed( Key key ) override;
-		bool IsMouseDown( MouseButton button ) override;
-		bool IsMousePressed( MouseButton button ) override;
-		Vector2 GetMousePosition( ) const override;
+		void Update() override;
+		bool IsKeyDown(Key key) override;
+		bool IsKeyPressed(Key key) override;
+		bool IsKeyReleased(Key key) override;
+		bool IsMouseDown(MouseButton button) override;
+		bool IsMousePressed(MouseButton button) override;
+		bool IsMouseReleased(MouseButton button) override;
+		Vector2 GetMousePosition() const override;
 
 	private:
 
@@ -69,24 +72,26 @@ namespace lum::input {
 			GLFW_KEY_RIGHT_SHIFT, GLFW_KEY_RIGHT_CONTROL, GLFW_KEY_RIGHT_ALT, GLFW_KEY_RIGHT_SUPER,
 			GLFW_KEY_MENU
 		};
-		LUM_ASSERT_KEY_ARRAY_SIZE( s_KeyMap.size( ) );
+		LUM_ASSERT_KEY_ARRAY_SIZE(s_KeyMap.size());
 
 		static inline constexpr std::array<int32, LUM_MOUSE_BUTTONS_COUNT> s_MouseButtonMap = {
 			GLFW_MOUSE_BUTTON_LEFT,
 			GLFW_MOUSE_BUTTON_RIGHT,
 			GLFW_MOUSE_BUTTON_MIDDLE
 		};
-		LUM_ASSERT_MOUSE_ARRAY_SIZE( s_MouseButtonMap.size( ) );
+		LUM_ASSERT_MOUSE_ARRAY_SIZE(s_MouseButtonMap.size());
 
-		Bitset<LUM_KEYS_COUNT> m_PressedKeys{};
-		Bitset<LUM_MOUSE_BUTTONS_COUNT> m_PressedButtons{};
+		Bitset<LUM_KEYS_COUNT> m_CurrentKeys{};
+		Bitset<LUM_KEYS_COUNT> m_LastKeys{};
+		Bitset<LUM_MOUSE_BUTTONS_COUNT> m_CurrentButtons{};
+		Bitset<LUM_MOUSE_BUTTONS_COUNT> m_LastButtons{};
 
-		inline uint32 get_native_key( Key key ) {
-			return s_KeyMap[ static_cast<uint32>(key) ];
+		inline uint32 get_native_key(Key key) {
+			return s_KeyMap[static_cast<uint32>(key)];
 		}
 
-		inline uint32 get_native_button( MouseButton button ) {
-			return s_KeyMap[ static_cast<uint32>(button) ];
+		inline uint32 get_native_button(MouseButton button) {
+			return s_KeyMap[static_cast<uint32>(button)];
 		}
 
 	};
