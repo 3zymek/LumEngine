@@ -17,7 +17,6 @@
 #include <type_traits>
 #include <vector>
 #include <bitset>
-#include <string>
 
 #include <MagicEnum/magic_enum.hpp>
 
@@ -31,7 +30,7 @@ namespace lum {
 	*/
 	template<cArithmetic tType>
 	inline constexpr tType MaxValue( ) {
-		return std::numeric_limits<tType>::max( );
+		return ( std::numeric_limits<tType>::max )( );
 	}
 
 	/* @brief Returns the minimum representable value for an arithmetic type.
