@@ -73,27 +73,32 @@ namespace lum::editor {
 		fileSystemDock->setWidget(fileSystem);
 		viewportDock->setWidget(&m_Viewport);
 
+		m_QWindow->setDockNestingEnabled(true);
+
 		// Left
 		m_QWindow->addDockWidget(Qt::LeftDockWidgetArea, inspectorDock);
 		m_QWindow->addDockWidget(Qt::LeftDockWidgetArea, consoleDock);
 
 		m_QWindow->splitDockWidget(
-			inspectorDock, consoleDock, Qt::Vertical
+			inspectorDock,
+			consoleDock,
+			Qt::Vertical
 		);
 
 		// Middle
 		m_QWindow->addDockWidget(Qt::RightDockWidgetArea, viewportDock);
-		m_QWindow->addDockWidget(Qt::RightDockWidgetArea, fileSystemDock);
-
+		m_QWindow->addDockWidget(Qt::RightDockWidgetArea, hierarchyDock);
 		m_QWindow->splitDockWidget(
-			viewportDock, fileSystemDock, Qt::Vertical
+			viewportDock,
+			hierarchyDock,
+			Qt::Horizontal
 		);
 
-		// Right
-		m_QWindow->addDockWidget(Qt::RightDockWidgetArea, hierarchyDock);
 
+		// Right
+		m_QWindow->addDockWidget(Qt::RightDockWidgetArea, fileSystemDock);
 		m_QWindow->splitDockWidget(
-			viewportDock, hierarchyDock, Qt::Horizontal
+			viewportDock, fileSystemDock, Qt::Vertical
 		);
 
 		//m_QWindow->setCentralWidget(viewportDock);
@@ -136,7 +141,6 @@ namespace lum::editor {
 	void Editor::setup_viewport(EngineCreateInfo& info) {
 		m_Viewport.Initialize(m_Engine.EventBus());
 		m_Viewport.SetupSurface(info);
-		m_QWindow->setCentralWidget(&m_Viewport);
 		m_QWindow->show();
 		m_InputProvider = OwningPtr<QtInputProvider>::Create();
 		m_InputProvider().SetTargetObject(m_Viewport.GetWindow().Ptr());
