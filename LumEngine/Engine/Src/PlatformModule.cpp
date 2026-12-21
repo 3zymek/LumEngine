@@ -34,28 +34,28 @@ namespace lum {
 	//---------------------------------------------------------
 
 	template<>
-	void PlatformModule::setup_rendering_context<RenderingBackend::Vulkan>( EngineCreateInfo::Platform& info, ev::EventBus& bus ) {
+	void PlatformModule::setup_rendering_context<RenderingBackend::Vulkan>(EngineCreateInfo::Platform& info, ev::EventBus& bus) {
 
-		m_RenderDevice = OwningPtr<rhi::vk::VulkanDevice>::Create( );
+		m_RenderDevice = OwningPtr<rhi::vk::VulkanDevice>::Create();
 		std::vector<const char*> extensions{};
 
 
 		rhi::RenderDeviceCreateInfo deviceInfo{};
 		deviceInfo.m_InstanceExtensions = extensions;
-		deviceInfo.m_EnableValidation = true;
+		deviceInfo.m_EnableValidation = false;
 		deviceInfo.m_EventBus = bus;
 
 		// If surface provider isn't set: create native window
 		if (!info.m_SurfaceProvider) {
 
 			m_Window = Window{};
-			m_Window.Value( ).Initialize( info.m_WindowInfo, bus );
+			m_Window.Value().Initialize(info.m_WindowInfo, bus);
 
 			uint32 count{};
-			const char** glfwExtensions = glfwGetRequiredInstanceExtensions( &count );
-			extensions = std::vector<const char*>( glfwExtensions, glfwExtensions + count );
+			const char** glfwExtensions = glfwGetRequiredInstanceExtensions(&count);
+			extensions = std::vector<const char*>(glfwExtensions, glfwExtensions + count);
 
-			m_SurfaceProvider = OwningPtr<GLFWVulkanSurfaceProvider>::Create( reinterpret_cast<GLFWwindow*>(m_Window.Value( ).GetNativeWindow( )) );
+			m_SurfaceProvider = OwningPtr<GLFWVulkanSurfaceProvider>::Create(reinterpret_cast<GLFWwindow*>(m_Window.Value().GetNativeWindow()));
 			deviceInfo.m_SurfaceProvider = m_SurfaceProvider;
 
 		}
@@ -65,12 +65,12 @@ namespace lum {
 
 		}
 
-		m_RenderDevice( ).Initialize( deviceInfo );
+		m_RenderDevice().Initialize(deviceInfo);
 
 	}
 
 	template<>
-	void PlatformModule::setup_rendering_context<RenderingBackend::DirectX12>( EngineCreateInfo::Platform& info, ev::EventBus& bus ) {
+	void PlatformModule::setup_rendering_context<RenderingBackend::DirectX12>(EngineCreateInfo::Platform& info, ev::EventBus& bus) {
 
 	}
 
@@ -80,44 +80,44 @@ namespace lum {
 	// Public
 	//---------------------------------------------------------
 
-	void PlatformModule::Initialize( EngineCreateInfo& info, ev::EventBus& bus ) {
+	void PlatformModule::Initialize(EngineCreateInfo& info, ev::EventBus& bus) {
 
 		auto& platform = info.m_Platform;
 
 		platform.m_WindowInfo.m_Title = info.m_General.m_ApplicationName;
 
 		switch (info.m_Rendering.m_Backend) {
-			case RenderingBackend::Vulkan:
-			{
-				setup_rendering_context<RenderingBackend::Vulkan>( info.m_Platform, bus );
-				break;
-			}
-			case RenderingBackend::DirectX12:
-			{
-				setup_rendering_context<RenderingBackend::DirectX12>( info.m_Platform, bus );
-				break;
-			}
+		case RenderingBackend::Vulkan:
+		{
+			setup_rendering_context<RenderingBackend::Vulkan>(info.m_Platform, bus);
+			break;
+		}
+		case RenderingBackend::DirectX12:
+		{
+			setup_rendering_context<RenderingBackend::DirectX12>(info.m_Platform, bus);
+			break;
+		}
 		}
 
 		if (info.m_Platform.m_InputProvider) {
-			input::detail::SetInputProvider( info.m_Platform.m_InputProvider.Ref( ) );
+			input::detail::SetInputProvider(info.m_Platform.m_InputProvider.Ref());
 		}
 		else {
 			if (!info.m_Platform.m_SurfaceProvider) {
 				m_InputProvider = OwningPtr<input::GLFWInputProvider>::Create(
-					*static_cast<GLFWwindow*>(m_Window.Value( ).GetNativeWindow( ))
+					*static_cast<GLFWwindow*>(m_Window.Value().GetNativeWindow())
 				);
-				input::detail::SetInputProvider( m_InputProvider.Ref( ) );
+				input::detail::SetInputProvider(m_InputProvider.Ref());
 			}
 			else {
-				LUM_ASSERT( false, "Custom SurfaceProvider requires an explicit InputProvider!" );
+				LUM_ASSERT(false, "Custom SurfaceProvider requires an explicit InputProvider!");
 			}
 		}
 
 	}
 
-	void PlatformModule::Finalize( ) {
-		m_RenderDevice( ).Finalize( );
+	void PlatformModule::Finalize() {
+		m_RenderDevice().Finalize();
 	}
 
 } // namespace lum

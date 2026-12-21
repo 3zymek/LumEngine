@@ -27,11 +27,11 @@
 
 namespace lum::editor {
 
-	void Editor::Initialize( ) {
+	void Editor::Initialize() {
 
-		m_QWindow = new QMainWindow( );
-		m_QWindow->setWindowTitle( "LumEngine Editor" );
-		m_QWindow->resize( 1280, 720 );
+		m_QWindow = new QMainWindow();
+		m_QWindow->setWindowTitle("LumEngine Editor");
+		m_QWindow->resize(1280, 720);
 
 		//m_RenderContext = QtContextCreator::Create( QtContextCreator::Api::OpenGL );
 		//m_RenderContext->Initialize( );
@@ -44,56 +44,56 @@ namespace lum::editor {
 		info.m_General.m_ProjectDir = "/Users/br.eeziak/Desktop/lumen_assets";
 #		endif
 
-		m_Engine.EventBus( ).SubscribePermanently<lum::EWindowResized>(
-			[ & ]( const lum::EWindowResized& ev ) {
+		m_Engine.EventBus().SubscribePermanently<lum::EWindowResized>(
+			[&](const lum::EWindowResized& ev) {
 				lum::float64 ar = static_cast<lum::float64>(ev.m_Width) / static_cast<lum::float64>(ev.m_Height);
-				m_EditorCamera.SetAspectRatio( ar );
+				m_EditorCamera.SetAspectRatio(ar);
 			}
 		);
 
-		m_Viewport.Initialize( m_Engine.EventBus( ) );
-		m_Viewport.SetupSurface( info );
-		m_QWindow->setCentralWidget( &m_Viewport );
-		m_QWindow->show( );
+		m_Viewport.Initialize(m_Engine.EventBus());
+		m_Viewport.SetupSurface(info);
+		m_QWindow->setCentralWidget(&m_Viewport);
+		m_QWindow->show();
 
-		m_QApp.processEvents( );
-		m_InputProvider = OwningPtr<QtInputProvider>::Create( );
-		m_InputProvider( ).SetTargetObject( m_Viewport.GetWindow( ).Ptr( ) );
-		m_Viewport.GetWindow( )().installEventFilter( m_InputProvider.Ptr( ) );
+		m_QApp.processEvents();
+		m_InputProvider = OwningPtr<QtInputProvider>::Create();
+		m_InputProvider().SetTargetObject(m_Viewport.GetWindow().Ptr());
+		m_Viewport.GetWindow()().installEventFilter(m_InputProvider.Ptr());
 
-		info.m_Platform.m_SurfaceProvider = m_Viewport.GetSurfaceProvider( );
+		info.m_Platform.m_SurfaceProvider = m_Viewport.GetSurfaceProvider();
 		info.m_Platform.m_InputProvider = m_InputProvider;
-		m_Engine.Initialize( info );
+		m_Engine.Initialize(info);
 
-		QTimer* timer = new QTimer( m_QWindow );
+		QTimer* timer = new QTimer(m_QWindow);
 		QObject::connect(
 			timer,
 			&QTimer::timeout,
-			[ & ]( ) {
+			[&]() {
 
 
-				m_Engine.BeginFrame( );
-				m_EditorCamera.Update( m_Engine.GetDeltaTime( ), m_Engine.Render( ).m_Renderer );
+				m_Engine.BeginFrame();
+				m_EditorCamera.Update(m_Engine.GetDeltaTime(), m_Engine.Render().m_Renderer);
 
-				m_Engine.Tick( );
+				m_Engine.Tick();
 
-				m_Engine.EndFrame( );
+				m_Engine.EndFrame();
 
-				m_InputProvider( ).Update( );
+				m_InputProvider().Update();
 
 			}
 		);
-		timer->start( 0 );
+		timer->start(0);
 
 	}
 
-	void Editor::Run( ) {
-		m_QApp.exec( );
+	void Editor::Run() {
+		m_QApp.exec();
 	}
 
-	void Editor::Finalize( ) {
+	void Editor::Finalize() {
 
-		m_Engine.Finalize( );
+		m_Engine.Finalize();
 
 	}
 

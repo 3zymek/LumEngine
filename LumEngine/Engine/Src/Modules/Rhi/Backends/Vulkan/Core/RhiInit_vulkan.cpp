@@ -290,6 +290,12 @@ namespace lum::rhi::vk {
 			);
 		}
 
+		if (m_SwapchainExtent.width == 0 || m_SwapchainExtent.height == 0) {
+			LUM_LOG_ERROR("Cannot create Vulkan swapchain with zero extent ({} x {}). Check the native Metal layer size.",
+				m_SwapchainExtent.width, m_SwapchainExtent.height);
+			return;
+		}
+
 		VkSwapchainCreateInfoKHR info{};
 		info.sType = VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR;
 		info.pQueueFamilyIndices = pQueueFamilyIndices;

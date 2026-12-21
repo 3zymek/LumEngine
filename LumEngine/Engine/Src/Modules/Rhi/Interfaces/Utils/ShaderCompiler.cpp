@@ -11,7 +11,6 @@
 /* \                                                 / */
 /*******************************************************/
 
-
 // Header impl file
 #include "Rhi/Interfaces/Utils/ShaderCompiler.hpp"
 

@@ -130,6 +130,11 @@ namespace lum::rhi::vk {
 		pipInfo.pDepthStencilState = &depthState;
 
 		auto shaderStages = setup_shader_modules( info );
+		if (shaderStages.empty()) {
+			vkDestroyPipelineLayout(m_RenderDevice().m_LogicalDevice, pipeline.m_VkLayout, nullptr);
+			pipeline.m_VkLayout = VK_NULL_HANDLE;
+			return Result<VulkanPipeline>::Failure("No pipeline shaders could be loaded.");
+		}
 		const bool hasInvalidShader = std::any_of(
 			shaderStages.begin( ), shaderStages.end( ),
 			[]( const VkPipelineShaderStageCreateInfo& stage ) { return stage.module == VK_NULL_HANDLE; }

@@ -1,6 +1,14 @@
 cmake_minimum_required(VERSION 3.20)
 project(LumEngine)
 
+if(APPLE)
+    enable_language(OBJCXX)
+    set_source_files_properties(
+        LumEngine/Editor/Src/Modules/Platform/QtVulkanSurfaceProvider.cpp
+        PROPERTIES LANGUAGE OBJCXX
+    )
+endif()
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -98,6 +106,8 @@ target_precompile_headers(LumEngine PRIVATE
 target_compile_definitions(LumEngine PRIVATE
     VK_NO_PROTOTYPES
     GLFW_INCLUDE_VULKAN
+    LUM_INTERNAL_ASSETS_DIR="${CMAKE_SOURCE_DIR}/LumEngine"
+    LUM_ENGINE_INCLUDE_DIR="${CMAKE_SOURCE_DIR}/LumEngine/Engine/Include"
 )
 
 # -- LIB CONFIGURATION ----------------------------------------------------------
@@ -178,6 +188,11 @@ target_link_libraries(LumEngineEditor PRIVATE
 )
 
 if(APPLE)
+    find_library(QUARTZCORE_FRAMEWORK QuartzCore REQUIRED)
+    target_link_libraries(LumEngineEditor PRIVATE ${QUARTZCORE_FRAMEWORK})
+endif()
+
+if(APPLE)
     set_target_properties(LumEngine PROPERTIES
         BUILD_RPATH "${DYLIB_DIR}"
     )
@@ -188,8 +203,10 @@ if(APPLE)
 endif()
 
 if(WIN32)
-    target_compile_definitions(LumEngineEditor PRIVATE NOMINMAX)
+    target_compile_definitions(LumEngine PRIVATE NOMINMAX)
     target_compile_definitions(LumEngineEditor PRIVATE VK_USE_PLATFORM_WIN32_KHR)
+elseif(APPLE)
+    target_compile_definitions(LumEngine PRIVATE VK_USE_PLATFORM_METAL_EXT)
 endif()
 
 # ── POST-BUILD COPY QT DLLs ──────────────────────────────────────────────────

@@ -30,6 +30,8 @@ namespace lum {
 
 	void Engine::Initialize( EngineCreateInfo& info ) {
 
+		ResourceLoader::SetRoot( LUM_INTERNAL_ASSETS_DIR );
+		ResourceLoader::SetEngineIncludeRoot( LUM_ENGINE_INCLUDE_DIR );
 		ResourceLoader::SetProjectRoot( info.m_General.m_ProjectDir );
 
 		m_AudioModule.Initialize( m_EventBus );

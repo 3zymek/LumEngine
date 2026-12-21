@@ -84,6 +84,11 @@ namespace lum {
 			s_InternalAssetsRoot = path / "InternalAssets";
 		}
 
+		/* @brief Sets the engine include directory used by shader compilation. */
+		static void SetEngineIncludeRoot(Path path) noexcept {
+			s_EngineIncludeRoot = path;
+		}
+
 		/* @brief Returns the engine root path as a string. */
 		LUM_NODISCARD static Path GetEngineIncludeRoot() noexcept { return s_EngineIncludeRoot; }
 

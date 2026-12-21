@@ -59,12 +59,37 @@ namespace lum::rhi::vk {
 		bind_commands_implementations( );
 
 		create_vk_instance( info );
+		if (m_Instance == VK_NULL_HANDLE) {
+			LUM_LOG_ERROR("Vulkan initialization stopped: instance creation failed");
+			m_IsInitialized = false;
+			return;
+		}
 		volkLoadInstance( m_Instance );
 		create_main_surface( );
+		if (m_MainSurface == VK_NULL_HANDLE) {
+			LUM_LOG_ERROR("Vulkan initialization stopped: surface creation failed");
+			m_IsInitialized = false;
+			return;
+		}
 		choose_adapter( );
+		if (m_Adapter.m_Device == VK_NULL_HANDLE) {
+			LUM_LOG_ERROR("Vulkan initialization stopped: no compatible physical device");
+			m_IsInitialized = false;
+			return;
+		}
 		create_logical_device( );
+		if (m_LogicalDevice == VK_NULL_HANDLE) {
+			LUM_LOG_ERROR("Vulkan initialization stopped: logical device creation failed");
+			m_IsInitialized = false;
+			return;
+		}
 		acquire_queues( );
 		recreate_swapchain( );
+		if (m_Swapchain == VK_NULL_HANDLE) {
+			LUM_LOG_ERROR("Vulkan initialization stopped: swapchain creation failed");
+			m_IsInitialized = false;
+			return;
+		}
 		recreate_swapchain_primitives( );
 		create_command_pool( );
 		allocate_command_buffers( );
