@@ -14,7 +14,6 @@
 
 #include <array>
 #include <Qt>
-#include <QWidget>
 
 #include "Core/CoreTypes.hpp"
 #include "Core/Utils/Bitset.hpp"

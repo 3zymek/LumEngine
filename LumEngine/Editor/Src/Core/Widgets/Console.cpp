@@ -1,0 +1,93 @@
+/*******************************************************/
+/* /                                                 \ */
+/*|-------------------|LumEngine|---------------------|*/
+/*|            Cross-Platform Game Engine             |*/
+/*|===================================================|*/
+/*|                    GitHub:                        |*/
+/*|       https://github.com/3zymek/LumEngine         |*/
+/*|                                                   |*/
+/*|        Copyright (c) 2025-present 3zymek          |*/
+/*|          Licensed under the MIT License           |*/
+/* \                                                 / */
+/*******************************************************/
+
+// Header impl file
+#include "Core/Widgets/Console.hpp"
+
+#include "Core/Utils/Logger.hpp"
+
+namespace lum::editor {
+
+    void ConsoleWidget::Initialize() {
+
+        m_Content = new QPlainTextEdit(this);
+        m_Content->setReadOnly(true);
+        auto font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+        font.setPointSize(15);
+        m_Content->setFont(font);
+
+        auto* layout = new QVBoxLayout(this);
+
+        m_Content->setSizePolicy(
+            QSizePolicy::Expanding,
+            QSizePolicy::Expanding
+        );
+
+        layout->addWidget(m_Content);
+
+    }
+
+    void ConsoleWidget::Update() {
+
+        auto& logs = Logger::Get().GetLogs();
+        usize currentSize = logs.size();
+
+        if (currentSize > m_PreviousLogsSize) {
+            for (usize i = m_PreviousLogsSize; i < currentSize; i++) {
+                auto& entry = logs[m_PreviousLogsSize + i];
+                String result = "";
+                result += "[" + entry.m_Time + "]";
+                result += " ";
+                result += entry.m_Message;
+
+                auto cursor = m_Content->textCursor();
+                cursor.movePosition(QTextCursor::End);
+
+                QTextCharFormat format{};
+                switch (entry.m_Severity) {
+                case LogSeverityLevel::Debug: {
+                    format.setForeground(Qt::darkCyan);
+                    break;
+                }
+                case LogSeverityLevel::Info: {
+                    format.setForeground(Qt::darkGray);
+                    break;
+                }
+                case LogSeverityLevel::Warn: {
+                    format.setForeground(Qt::yellow);
+                    break;
+                }
+                case LogSeverityLevel::Error: {
+                    format.setForeground(Qt::red);
+                    break;
+                }
+                case LogSeverityLevel::Fatal: {
+                    format.setForeground(Qt::darkMagenta);
+                    break;
+                }
+                default: {
+                    format.setForeground(Qt::darkGray);
+                    break;
+                }
+                }
+                cursor.insertText(QString(result.c_str()), format);
+                cursor.insertText(QString("\n"));
+
+            }
+        }
+
+        m_PreviousLogsSize = currentSize;
+
+    }
+
+} // namespace lum::editor

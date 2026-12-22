@@ -56,8 +56,9 @@ namespace lum::editor {
 
 		setup_viewport(info);
 
+		m_Console.Initialize();
+
 		auto* compInspector = new QLabel("Component inspector");
-		auto* console = new QLabel("Console");
 		auto* fileSystem = new QLabel("File system");
 		auto* sceneHierarchy = new QLabel("Scene hierarchy");
 
@@ -67,8 +68,19 @@ namespace lum::editor {
 		auto* fileSystemDock = new QDockWidget("File System");
 		auto* viewportDock = new QDockWidget("Viewport");
 
+		hierarchyDock->setFeatures(QDockWidget::DockWidgetMovable);
+		consoleDock->setFeatures(QDockWidget::DockWidgetMovable);
+		inspectorDock->setFeatures(QDockWidget::DockWidgetMovable);
+		fileSystemDock->setFeatures(QDockWidget::DockWidgetMovable);
+		viewportDock->setFeatures(QDockWidget::DockWidgetMovable);
+
+		viewportDock->setMinimumSize({ 250, 250 });
+
+		inspectorDock->setMinimumSize({ 250, 250 });
+		inspectorDock->setMaximumSize({ 750, 750 });
+
 		hierarchyDock->setWidget(sceneHierarchy);
-		consoleDock->setWidget(console);
+		consoleDock->setWidget(&m_Console);
 		inspectorDock->setWidget(compInspector);
 		fileSystemDock->setWidget(fileSystem);
 		viewportDock->setWidget(&m_Viewport);
@@ -78,12 +90,6 @@ namespace lum::editor {
 		// Left
 		m_QWindow->addDockWidget(Qt::LeftDockWidgetArea, inspectorDock);
 		m_QWindow->addDockWidget(Qt::LeftDockWidgetArea, consoleDock);
-
-		m_QWindow->splitDockWidget(
-			inspectorDock,
-			consoleDock,
-			Qt::Vertical
-		);
 
 		// Middle
 		m_QWindow->addDockWidget(Qt::RightDockWidgetArea, viewportDock);
@@ -101,11 +107,50 @@ namespace lum::editor {
 			viewportDock, fileSystemDock, Qt::Vertical
 		);
 
+		m_QWindow->resizeDocks(
+			{ inspectorDock, viewportDock },
+			{ 250, 1000 },
+			Qt::Horizontal
+		);
+
+		m_QWindow->resizeDocks(
+			{ inspectorDock, consoleDock },
+			{ 700, 300 },
+			Qt::Vertical
+		);
+
+		m_QWindow->resizeDocks(
+			{ viewportDock, fileSystemDock },
+			{ 800, 200 },
+			Qt::Vertical
+		);
+
+		m_QWindow->resizeDocks(
+			{ viewportDock, hierarchyDock },
+			{ 1000, 250 },
+			Qt::Horizontal
+		);
+
 		//m_QWindow->setCentralWidget(viewportDock);
+
+		m_QWindow->show();
+
+		QTimer::singleShot(0, m_QWindow, [=]() {
+			m_QWindow->resizeDocks(
+				{ inspectorDock, viewportDock },
+				{ 250, 1000 },
+				Qt::Horizontal
+			);
+			});
 
 		info.m_Platform.m_SurfaceProvider = m_Viewport.GetSurfaceProvider();
 		info.m_Platform.m_InputProvider = m_InputProvider;
 		m_Engine.Initialize(info);
+
+		LUM_LOG_DEBUG("WARNING");
+		LUM_LOG_WARN("WARNING");
+		LUM_LOG_FATAL("WARNING");
+		LUM_LOG_ERROR("WARNING");
 
 		QTimer* timer = new QTimer(m_QWindow);
 		QObject::connect(
@@ -121,6 +166,8 @@ namespace lum::editor {
 				m_Engine.EndFrame();
 
 				m_InputProvider().Update();
+
+				m_Console.Update();
 
 			}
 		);
@@ -141,7 +188,7 @@ namespace lum::editor {
 	void Editor::setup_viewport(EngineCreateInfo& info) {
 		m_Viewport.Initialize(m_Engine.EventBus());
 		m_Viewport.SetupSurface(info);
-		m_QWindow->show();
+		//m_QWindow->show();
 		m_InputProvider = OwningPtr<QtInputProvider>::Create();
 		m_InputProvider().SetTargetObject(m_Viewport.GetWindow().Ptr());
 		m_Viewport.GetWindow()().installEventFilter(m_InputProvider.Ptr());

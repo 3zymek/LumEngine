@@ -22,6 +22,7 @@
 #include "EditorPch.hpp"
 #include "Engine.hpp"
 #include "Platform/QtInputProvider.hpp"
+#include "Core/Widgets/Console.hpp"
 
 
 namespace lum::editor {
@@ -45,6 +46,7 @@ namespace lum::editor {
 		QLabel* m_QLabel = nullptr;
 
 		ViewportWidget m_Viewport{};
+		ConsoleWidget m_Console{};
 
 		OwningPtr<QtInputProvider> m_InputProvider = nullptr;
 
