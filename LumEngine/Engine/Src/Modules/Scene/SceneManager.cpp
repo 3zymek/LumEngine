@@ -11,8 +11,8 @@
 #include "Core/Utils/ResourceLoader.hpp"
 #include "Scene/Format/SceneDepManager.hpp"
 #include "Scene/Format/Tokenizer.hpp"
-#include "Entity/EntityManager.hpp"
-#include "Entity/Components/Transform.hpp"
+#include "Ecs/EntityComponentSystem.hpp"
+#include "Ecs/Components/Transform.hpp"
 
 namespace lum {
 

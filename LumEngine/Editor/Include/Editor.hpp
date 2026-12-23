@@ -23,7 +23,7 @@
 #include "Engine.hpp"
 #include "Platform/QtInputProvider.hpp"
 #include "Core/Widgets/Console.hpp"
-
+#include "Core/Widgets/SceneHierarchy.hpp"
 
 namespace lum::editor {
 
@@ -47,6 +47,7 @@ namespace lum::editor {
 
 		ViewportWidget m_Viewport{};
 		ConsoleWidget m_Console{};
+		SceneHierarchyWidget m_SceneHierarchy{};
 
 		OwningPtr<QtInputProvider> m_InputProvider = nullptr;
 

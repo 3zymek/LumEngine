@@ -9,7 +9,7 @@
 #include "Core/Utils/Logger.hpp"
 #include "Core/Utils/SafePtr.hpp"
 #include "Core/Utils/StringBuilder.hpp"
-#include "Entity/EcsTypes.hpp"
+#include "Ecs/EcsTypes.hpp"
 #include "Platform/FileSystem/FileSystem.hpp"
 
 namespace lum {

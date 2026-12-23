@@ -5,9 +5,10 @@
 //
 //=============================================================================//
 #pragma once
+
 #include "AudioCommon.hpp"
 #include "Ahi/Core/AhiDevice.hpp"
-#include "Entity/EntityManager.hpp"
+#include "Ecs/EntityComponentSystem.hpp"
 
 namespace lum {
 
@@ -120,7 +121,7 @@ namespace lum {
 		/* @brief Updates active sound instances based on entity audio components.
 		* Must be called once per frame.
 		*/
-		void UpdateInstances(ecs::EntityManager& mgr);
+		void UpdateInstances(ecs::EntityComponentSystem& mgr);
 
 	private:
 

@@ -17,8 +17,8 @@
 
 #include "Core/CoreTypes.hpp"
 #include "Core/CoreDefines.hpp"
-#include "Entity/EntityManager.hpp"
-#include "Entity/EcsTypes.hpp"
+#include "Ecs/EntityComponentSystem.hpp"
+#include "Ecs/EcsTypes.hpp"
 #include "Core/Utils/Optional.hpp"
 #include "Platform/FileSystem/Path.hpp"
 
@@ -30,13 +30,15 @@ namespace lum {
     class LUM_API Scene {
     public:
 
+
+
         /* @brief List of all entity IDs belonging to this scene. */
         std::unordered_map<EntityID, Entity> m_Entities{};
         std::unordered_map<EntityID, EntityID> m_Parents{};
         std::unordered_map<EntityID, std::vector<EntityID>> m_Children{};
 
         /* @brief ECS manager owning and managing components for this scene. */
-        ecs::EntityManager m_EntityMgr{};
+        ecs::EntityComponentSystem m_EntityMgr{};
 
         /* @brief Path of this scene. */
         Path m_ScenePath{};

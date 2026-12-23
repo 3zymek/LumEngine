@@ -15,7 +15,7 @@
 #include "Scene/SceneManager.hpp"
 #include "Core/CoreDefines.hpp"
 #include "Core/Utils/SafePtr.hpp"
-#include "Entity/TransformSystem.hpp"
+#include "Ecs/TransformSystem.hpp"
 
 namespace lum {
 

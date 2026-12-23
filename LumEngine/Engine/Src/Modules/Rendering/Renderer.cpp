@@ -16,9 +16,9 @@
 
 #include "Core/Math/MatrixOperations.hpp"
 #include "Core/Math/Vec4.hpp"
-#include "Entity/Components/Material.hpp"
-#include "Entity/Components/Mesh.hpp"
-#include "Entity/Components/Transform.hpp"
+#include "Ecs/Components/Material.hpp"
+#include "Ecs/Components/Mesh.hpp"
+#include "Ecs/Components/Transform.hpp"
 #include "Event/EventBus.hpp"
 #include "Rendering/Passes/GeometryPass.hpp"
 #include "Rendering/Passes/ScreenPass.hpp"

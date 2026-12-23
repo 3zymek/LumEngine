@@ -14,7 +14,7 @@
     },
     {
       "registry_type": "ecs_traits_registry",
-      "finalize_path": "Engine/Include/Modules/Entity/EcsTraits.hpp"
+      "finalize_path": "Engine/Include/Modules/Ecs/EcsTraits.hpp"
     },
     {
       "registry_type": "editor_traits_registry",
@@ -60,7 +60,7 @@
       "// Source: {Source}",
       "// Tool version: v0.8.4",
       "//",
-      "// DO NOT EDIT - changes will be overwritten on next build.",
+      "// DO NOT EDIT - changes will be overwritten.",
       "//",
       "//=============================================================================//"
     ],
@@ -145,7 +145,7 @@
     ],
     "editor_registry_basefile": [
       "#include \"Core/EditorCommon.hpp\"",
-      "#include \"Entity/EcsCommon.hpp\"",
+      "#include \"Ecs/EcsCommon.hpp\"",
       "",
       "{EditorRegistryBody}",
       ""
@@ -161,7 +161,7 @@
       "});"
     ],
     "ecs_traits_instance_basefile": [
-      "//#include PLACE INCLUDES HERE IF NEEDED",
+      "//#include PLACE INCLUDES HERE IF NEEDED (Config.json)",
       "namespace lum {",
       "",
       "\t{TraitsBody}",
@@ -192,7 +192,7 @@
       "inline static constexpr uint64 s_SerializationId = {SerializationID};"
     ],
     "editor_traits_basefile": [
-      "//#include PLACE INCLUDES HERE IF NEEDED",
+      "//#include PLACE INCLUDES HERE IF NEEDED (Config.json)",
       "namespace lum::editor {",
       "",
       "\t////////////////////////////////",

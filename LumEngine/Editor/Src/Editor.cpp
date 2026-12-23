@@ -57,10 +57,10 @@ namespace lum::editor {
 		setup_viewport(info);
 
 		m_Console.Initialize();
+		m_SceneHierarchy.Initialize(m_Engine.Scene().m_SceneMgr);
 
 		auto* compInspector = new QLabel("Component inspector");
 		auto* fileSystem = new QLabel("File system");
-		auto* sceneHierarchy = new QLabel("Scene hierarchy");
 
 		auto* hierarchyDock = new QDockWidget("Scene Hierarchy");
 		auto* consoleDock = new QDockWidget("Console");
@@ -79,7 +79,7 @@ namespace lum::editor {
 		inspectorDock->setMinimumSize({ 250, 250 });
 		inspectorDock->setMaximumSize({ 750, 750 });
 
-		hierarchyDock->setWidget(sceneHierarchy);
+		hierarchyDock->setWidget(&m_SceneHierarchy);
 		consoleDock->setWidget(&m_Console);
 		inspectorDock->setWidget(compInspector);
 		fileSystemDock->setWidget(fileSystem);
@@ -168,6 +168,7 @@ namespace lum::editor {
 				m_InputProvider().Update();
 
 				m_Console.Update();
+				m_SceneHierarchy.Update();
 
 			}
 		);

@@ -42,9 +42,9 @@ namespace lum::editor {
         auto& logs = Logger::Get().GetLogs();
         usize currentSize = logs.size();
 
-        if (currentSize > m_PreviousLogsSize) {
-            for (usize i = m_PreviousLogsSize; i < currentSize; i++) {
-                auto& entry = logs[m_PreviousLogsSize + i];
+        if (currentSize > m_PreviousLogsCount) {
+            for (usize i = m_PreviousLogsCount; i < currentSize; i++) {
+                auto& entry = logs[m_PreviousLogsCount + i];
                 String result = "";
                 result += "[" + entry.m_Time + "]";
                 result += " ";
@@ -86,7 +86,7 @@ namespace lum::editor {
             }
         }
 
-        m_PreviousLogsSize = currentSize;
+        m_PreviousLogsCount = currentSize;
 
     }
 

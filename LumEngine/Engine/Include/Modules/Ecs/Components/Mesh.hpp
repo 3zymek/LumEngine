@@ -11,35 +11,36 @@
 /* \                                                 / */
 /*******************************************************/
 #pragma once
+
 #include "Core/CoreDefines.hpp"
 #include "Core/CoreTypes.hpp"
-#include "Core/Math/Vec3.hpp"
 #include "Core/Utils/TypeID.hpp"
-#include "Entity/EcsTypes.hpp"
+#include "Core/Utils/ResourceRegistry.hpp"
+#include "Ecs/EcsTypes.hpp"
 
-#include "Entity/Components/PointLight.gen.hpp"
+#include "Ecs/Components/Mesh.gen.hpp"
 
 namespace lum {
 
-	/* @brief Point light component — emits light in all directions from a single position.
-	* Attenuates linearly based on distance and radius.
+	/* @brief ECS component holding a handle to a static mesh asset.
+	*  Does not own the mesh data — lifetime is managed by MeshManager.
+	*  Use StaticMeshHandle to reference geometry uploaded to the GPU.
 	*/
-	LUM_CLASS( Category = "LIGHTNING" )
-	struct CPointLight : public ComponentBase {
+	LUM_CLASS(Category = "RENDERING")
+		struct CStaticMesh : public ComponentBase {
 
-		LUM_GENERATED_BODY( )
+		LUM_GENERATED_BODY()
 
-		LUM_PROPERTY( )
-		float32 m_Intensity = 1.0f; // Light intensity in linear space
+			LUM_PROPERTY(Droppable = "FILE")
+			String m_Path{};
 
-		LUM_PROPERTY( )
-		float32 m_Radius = 10.0f; // Maximum range of the light
+		String m_LastLoadedPath = "";
 
-		LUM_PROPERTY( )
-		Vector3 m_Color = Vector3( 1.0f ); // Light color in linear RGB
+		/* @brief Handle to the static mesh asset registered in MeshManager. */
+		ResourceMeshHandle m_ResourceHandle{};
 
 	};
 
-	LUM_CLASS_EXTENSIONS( )
+	LUM_CLASS_EXTENSIONS()
 
 } // namespace lum

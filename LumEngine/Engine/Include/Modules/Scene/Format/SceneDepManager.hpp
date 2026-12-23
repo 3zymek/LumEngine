@@ -19,7 +19,7 @@
 #include "Core/CoreTypes.hpp"
 #include "Core/Utils/SafePtr.hpp"
 #include "Scene/Format/FormatTypes.hpp"
-#include "Entity/EntityManager.hpp"
+#include "Ecs/EntityComponentSystem.hpp"
 
 namespace lum { struct Scene; }
 namespace lum::fmt {

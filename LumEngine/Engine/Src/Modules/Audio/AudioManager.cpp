@@ -8,21 +8,21 @@
 // Header impl file
 #include "Audio/AudioManager.hpp"
 
-#include <Ahi/AhiTypes.hpp>
-#include <Ahi/Core/AhiSound.hpp>
-#include <Core/CoreTypes.hpp>
-#include <Core/Utils/LogMacros.hpp>
-#include <Core/Utils/StringUtils.hpp>
-#include <Platform/FileSystem/Path.hpp>
+#include "Ahi/AhiTypes.hpp"
+#include "Ahi/Core/AhiSound.hpp"
+#include "Core/CoreTypes.hpp"
+#include "Core/Utils/LogMacros.hpp"
+#include "Core/Utils/StringUtils.hpp"
+#include "Platform/FileSystem/Path.hpp"
 #include "Ahi/Core/AhiDevice.hpp"
 #include "Core/Utils/ResourceLoader.hpp"
-#include "Entity/EntityManager.hpp"
+#include "Ecs/EntityComponentSystem.hpp"
 #include "Event/EventBus.hpp"
 #include "Event/Events/EntityEvents.hpp"
-#include "Entity/Components/AudioEmitter.hpp"
-#include "Entity/Components/Transform.hpp"
-#include "Entity/Components/AudioEmitter.hpp"
-#include "Entity/Components/Camera.hpp"
+#include "Ecs/Components/AudioEmitter.hpp"
+#include "Ecs/Components/Transform.hpp"
+#include "Ecs/Components/AudioEmitter.hpp"
+#include "Ecs/Components/Camera.hpp"
 
 namespace lum {
 
@@ -227,7 +227,7 @@ namespace lum {
 
 	}
 
-	void AudioManager::UpdateInstances(ecs::EntityManager& mgr) {
+	void AudioManager::UpdateInstances(ecs::EntityComponentSystem& mgr) {
 
 		mgr.Iterate<CCamera, CTransform>(
 			[&](CCamera& camera, CTransform& transform) {

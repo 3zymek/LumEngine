@@ -5,7 +5,7 @@
 //=============================================================================//
 #pragma once
 
-#include "Entity/EcsTypes.hpp"
+#include "Ecs/EcsTypes.hpp"
 
 namespace lum {
 

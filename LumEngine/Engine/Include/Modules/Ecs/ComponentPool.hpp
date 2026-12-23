@@ -1,20 +1,27 @@
-//========= Copyright (C) 2025-present 3zymek, MIT License ============//
-//
-// Purpose: Per-component type pool for storing components.
-//
-//=============================================================================//
+/*******************************************************/
+/* /                                                 \ */
+/*|-------------------|LumEngine|---------------------|*/
+/*|            Cross-Platform Game Engine             |*/
+/*|===================================================|*/
+/*|                    GitHub:                        |*/
+/*|       https://github.com/3zymek/LumEngine         |*/
+/*|                                                   |*/
+/*|        Copyright (c) 2025-present 3zymek          |*/
+/*|          Licensed under the MIT License           |*/
+/* \                                                 / */
+/*******************************************************/
 #pragma once
 
 #include "Core/Utils/SparseSet.hpp"
-#include "Entity/EcsTypes.hpp"
+#include "Ecs/EcsTypes.hpp"
 
-namespace lum::ecs { class EntityManager; }
+namespace lum::ecs { class EntityComponentSystem; }
 
 namespace lum::ecs {
 
 	/* @brief Type-erased base for all component pools.
 	*
-	* Allows EntityManager to store pools of different types
+	* Allows EntityComponentSystem to store pools of different types
 	* in a single array and call Remove without knowing the component type.
 	*/
 	struct ComponentBasePool {
@@ -33,7 +40,7 @@ namespace lum::ecs {
 		*
 		* Stores components of type tType indexed by EntityID.
 		* Provides O(1) add, remove, lookup and cache-friendly iteration.
-		* Each component type has its own pool managed by EntityManager.
+		* Each component type has its own pool managed by EntityComponentSystem.
 		*
 		* @tparam tType Component type. Must satisfy the cComponent concept.
 		*/
@@ -41,7 +48,7 @@ namespace lum::ecs {
 		class ComponentPool : public ComponentBasePool {
 		public:
 
-			friend class lum::ecs::EntityManager;
+			friend class lum::ecs::EntityComponentSystem;
 
 			/* @brief Adds a component to the given entity.
 			* If the entity already has this component, returns the existing one.
@@ -72,7 +79,7 @@ namespace lum::ecs {
 			}
 
 			/* @brief Removes the component from the given entity.
-			* @param entityId Target entity ID. Set to kNullEntity after removal.
+		* @param entityId Target entity ID to remove from the component pool.
 			*/
 			void Remove(EntityID& entityId) override {
 				m_Components.Remove(entityId);
