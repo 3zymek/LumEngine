@@ -36,6 +36,13 @@ namespace lum::ecs {
         m_EventBus = bus;
     }
 
+    void ComponentRegistry::DestroyForEntity(EntityID entityId) {
+        for (usize i = 0; i < limits::k_MaxComponentTypes; i++) {
+            if (m_ComponentPools[i] != nullptr)
+                m_ComponentPools[i]->Remove(entityId);
+        }
+    }
+
 
 
     void ComponentRegistry::destroy_pools() {

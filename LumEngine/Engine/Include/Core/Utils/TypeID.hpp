@@ -19,8 +19,8 @@ namespace lum {
 		/* @brief Returns the next available unique ID.
 		* @return Atomically incremented uint32 identifier.
 		*/
-		static tIntegral Get( ) {
-			return s_Id.fetch_add( 1, std::memory_order_relaxed );
+		static tIntegral Get() {
+			return s_Id.fetch_add(1, std::memory_order_relaxed);
 		}
 
 	private:
@@ -30,28 +30,30 @@ namespace lum {
 
 	};
 
-
-
-	/* @brief Generates a unique compile-time stable ID per type.
+	/* @brief Generates a unique ID per type.
 	* Each distinct type receives a single ID assigned on first call.
+	* @tparam tDomain Creates a new counter (starting from 0).
 	*/
-	struct LUM_API TypeRegistry {
+	template<typename tDomain>
+	struct LUM_API TypeRegistryImpl {
 
-		/* @brief Returns the unique ID assigned to tType.
+		/* @brief Returns the unique ID assigned to tType and current domain.
 		* @tparam tType Type to retrieve the ID for.
-		* @return Stable uint32 identifier for the given type.
+		* @return uint32 identifier for the given type.
 		*/
 		template<typename tType>
-		static uint32 GetTypeId( ) {
-			static uint32 id = s_Id.fetch_add( 1, std::memory_order_relaxed );
+		static uint32 GetTypeId() {
+			static uint32 id = s_Id.fetch_add(1, std::memory_order_relaxed);
 			return id;
 		}
 
 	private:
 
-		/* @brief Global atomic counter shared across all type ID assignments. */
+		// Counter local to this TypeRegistry domain.
 		inline static std::atomic<uint32> s_Id = 0;
 
 	};
+
+	using TypeRegistry = TypeRegistryImpl<struct DefaultDomain>;
 
 } // namespace lum

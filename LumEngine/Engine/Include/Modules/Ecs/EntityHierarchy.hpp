@@ -15,13 +15,12 @@
 #include <unordered_map>
 #include <vector>
 
-#include "Core/CoreDefines.hpp"
 #include "Core/CoreTypes.hpp"
 #include "Ecs/EcsTypes.hpp"
 
 namespace lum::ecs {
 
-    class LUM_API EntityHierarchy {
+    class EntityHierarchy {
     public:
 
         std::unordered_map<EntityID, EntityID> m_Parents{};
