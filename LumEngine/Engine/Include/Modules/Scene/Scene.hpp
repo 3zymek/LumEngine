@@ -12,12 +12,10 @@
 /*******************************************************/
 #pragma once
 
-#include <unordered_map>
-#include <vector>
-
 #include "Core/CoreTypes.hpp"
 #include "Core/CoreDefines.hpp"
 #include "Ecs/EntityComponentSystem.hpp"
+#include "Ecs/EntityHierarchy.hpp"
 #include "Ecs/EcsTypes.hpp"
 #include "Core/Utils/Optional.hpp"
 #include "Platform/FileSystem/Path.hpp"
@@ -27,16 +25,13 @@ namespace lum {
     /* @brief Represents a single scene — holds a list of active entities
     *  and their corresponding ECS manager.
     */
-    class LUM_API Scene {
+    class LUM_API Scene : public ecs::EntityHierarchy {
     public:
 
 
 
         /* @brief List of all entity IDs belonging to this scene. */
         std::unordered_map<EntityID, Entity> m_Entities{};
-        std::unordered_map<EntityID, EntityID> m_Parents{};
-        std::unordered_map<EntityID, std::vector<EntityID>> m_Children{};
-
         /* @brief ECS manager owning and managing components for this scene. */
         ecs::EntityComponentSystem m_EntityMgr{};
 

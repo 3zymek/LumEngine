@@ -37,24 +37,13 @@ namespace lum {
 		class LUM_API EntityComponentSystem {
 		public:
 
-			EntityComponentSystem() { initialize_pools(); }
+			EntityComponentSystem();
+			~EntityComponentSystem();
 
 			/* @brief Move constructor. Transfers all component pool ownership from other. */
-			EntityComponentSystem(EntityComponentSystem&& other) noexcept {
-				for (int32 i = 0; i < limits::k_MaxComponentTypes; i++) {
-					m_ComponentPools[i] = other.m_ComponentPools[i];
-					other.m_ComponentPools[i] = nullptr;
-				}
-				m_EventBus = other.m_EventBus;
-				other.m_EventBus = nullptr;
-			}
+			EntityComponentSystem(EntityComponentSystem&& other) noexcept;
 
-			~EntityComponentSystem() { destroy_pools(); }
-
-			/* @brief Binds the ECS instance to an event bus for entity and component lifecycle events. */
-			void Initialize(ev::EventBus& bus) {
-				m_EventBus = bus;
-			}
+			void Initialize(ev::EventBus& bus);
 
 			//=========================================================================
 			// Entity creation / destruction

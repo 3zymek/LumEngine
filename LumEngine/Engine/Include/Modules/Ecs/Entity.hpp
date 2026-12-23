@@ -28,6 +28,7 @@ namespace lum {
 	* Can be used as a lightweight handle to identify entities
 	* without access to the ECS manager.
 	*/
+
 	class LUM_API Entity {
 	public:
 

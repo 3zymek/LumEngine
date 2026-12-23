@@ -17,6 +17,7 @@
 #include "Core/CoreTypes.hpp"
 #include "Core/CoreDefines.hpp"
 #include "Core/Utils/TypeUtils.hpp"
+#include "Core/Utils/HandlePool.hpp"
 
 namespace lum {
 
@@ -25,11 +26,14 @@ namespace lum {
 	*/
 	struct LUM_API ComponentBase {};
 
-	/* @brief Unique identifier for an entity. */
+	// Numeric type of entity id
 	using EntityID = uint64;
 
-	/* @brief Unique numeric identifier for a component type, assigned at runtime. */
+	// Numeric type of component type id
 	using ComponentTypeID = usize;
+
+	// Handle used for entity identification
+	using EntityHandle = BaseHandle<struct EntityTag, uint32>;
 
 	/* @brief Entity Component System namespace.
 	*  Provides core ECS primitives including entity management,

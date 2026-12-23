@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.20)
 project(LumEngine)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 if(APPLE)
     enable_language(OBJCXX)
     set_source_files_properties(
