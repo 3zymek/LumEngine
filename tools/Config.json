@@ -68,6 +68,7 @@
       "#include \"Scene/Format/FormatTypes.hpp\"",
       "#include \"Scene/SceneManager.hpp\"",
       "#include \"Scene/Format/DeserializeFunctions.gen.hpp\"",
+      "#include \"Scene/Scene.hpp\"",
       "",
       "{DeserializeFunctions}",
       ""
@@ -86,7 +87,7 @@
       "\t\t}",
       "\t\ti++;",
       "\t}",
-      "\tctx.m_Scene.m_EntityMgr.AddComponent( ctx.m_CurrentEntity, {Var} );",
+      "\tctx.m_Scene.GetECS().AddComponent( ctx.m_CurrentEntity, {Var} );",
       "}"
     ],
     "deserialize_fn_field_first": [

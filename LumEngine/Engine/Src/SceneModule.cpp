@@ -15,6 +15,7 @@ namespace lum {
 	void SceneModule::Initialize(const SceneModuleCreateInfo& info) {
 
 		SceneManagerContext ctx{};
+		ctx.m_EventBus = info.m_EventBus;
 
 		m_SceneMgr.Initialize(ctx);
 

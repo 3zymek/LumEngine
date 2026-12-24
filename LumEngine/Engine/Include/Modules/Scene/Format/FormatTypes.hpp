@@ -15,7 +15,7 @@
 namespace lum {
 
 	class AudioManager;
-	struct Scene;
+	class Scene;
 	namespace render { class Renderer; }
 	namespace ev { class EventBus; }
 

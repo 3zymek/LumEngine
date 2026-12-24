@@ -13,6 +13,7 @@
 #include "Scene/Format/Tokenizer.hpp"
 #include "Ecs/EntityComponentSystem.hpp"
 #include "Ecs/Components/Transform.hpp"
+#include "Scene/Scene.hpp"
 
 namespace lum {
 
@@ -45,9 +46,7 @@ namespace lum {
 	void SceneManager::LoadScene(const Path& scenePath) {
 
 		uint64 hash = scenePath.Hash();
-
-		Path fullPath = ResourceLoader::ResolveResourcePath(ResourceRoot::External, scenePath);
-		auto content = FileSystem::ReadAllText(fullPath);
+		auto content = FileSystem::ReadAllText(scenePath);
 
 		if (!content) {
 			LUM_LOG_ERROR("Failed to load scene {}: {}", scenePath.ToString(), content.GetError());
@@ -60,11 +59,14 @@ namespace lum {
 		}
 
 		fmt::Tokenizer tokenizer;
-		tokenizer.Tokenize(content.ValueRef(), scenePath);
+		auto tokenizeResult = tokenizer.Tokenize(content.ValueRef(), scenePath);
+		if (!tokenizeResult) {
+			LUM_LOG_ERROR("Failed to tokenize scene '{}': {}", scenePath.ToString(), tokenizeResult.GetError());
+			return;
+		}
 
 		Scene scene{};
-		scene.m_EntityMgr.Initialize(m_Ctx.m_EventBus.Ref());
-		scene.m_ScenePath = fullPath;
+		scene.Initialize(m_Ctx.m_EventBus());
 
 		m_SceneDependencyMgr.Deserialize(scene, tokenizer);
 		m_Scenes.emplace(hash, std::move(scene));
@@ -76,7 +78,7 @@ namespace lum {
 	void SceneManager::SaveScene(Scene& scene) {
 
 		m_SceneDependencyMgr.Serialize(scene);
-		LUM_LOG_INFO("Saved scene: {}", scene.m_ScenePath.ToString());
+		LUM_LOG_INFO("Saved scene: {}", scene.GetScenePath().ToString());
 
 	}
 

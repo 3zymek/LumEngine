@@ -8,7 +8,7 @@
 
 namespace lum::fmt {
 
-	void Tokenizer::Tokenize(StringView content, const Path& filePath) {
+	Result<std::vector<Token>> Tokenizer::Tokenize(StringView content, const Path& filePath) {
 
 		m_Tokens.clear();
 
@@ -65,11 +65,11 @@ namespace lum::fmt {
 
 					if (content[pos] == '\n') {
 						LUM_LOG_ERROR(
-							"Unterminated string at line %llu in file %s",
+							"Unterminated string at line {} in file {}",
 							tokenLine,
 							filePath.ToString().c_str()
 						);
-						return;
+						return Result<std::vector<Token>>::Failure("Unterminated string at line " + std::to_string(tokenLine) + " in file " + filePath.ToString());
 					}
 
 					value += content[pos++];
@@ -77,11 +77,11 @@ namespace lum::fmt {
 
 				if (pos >= content.size()) {
 					LUM_LOG_ERROR(
-						"Unterminated string at line %llu in file %s",
+						"Unterminated string at line {} in file {}",
 						tokenLine,
 						filePath.ToString().c_str()
 					);
-					return;
+					return Result<std::vector<Token>>::Failure("Unterminated string at line " + std::to_string(tokenLine) + " in file " + filePath.ToString());
 				}
 
 				++pos;
@@ -112,11 +112,11 @@ namespace lum::fmt {
 
 				if (value.empty()) {
 					LUM_LOG_ERROR(
-						"Component name expected at line %llu in file %s",
+						"Component name expected at line {} in file {}",
 						line,
 						filePath.ToString().c_str()
 					);
-					return;
+					return Result<std::vector<Token>>::Failure("Component name expected at line " + std::to_string(line) + " in file " + filePath.ToString());
 				}
 
 				m_Tokens.push_back(
@@ -200,12 +200,12 @@ namespace lum::fmt {
 				if (!hasDigits) {
 
 					LUM_LOG_ERROR(
-						"Invalid number at line %llu in file %s",
+						"Invalid number at line {} in file {}",
 						line,
-						filePath.ToString().c_str()
+						filePath.ToString()
 					);
 
-					return;
+					return Result<std::vector<Token>>::Failure("Invalid number at line " + std::to_string(line) + " in file " + filePath.ToString());
 				}
 
 				if (pos < content.size() &&
@@ -213,13 +213,13 @@ namespace lum::fmt {
 						content[pos] == '.')) {
 
 					LUM_LOG_ERROR(
-						"Invalid number token '%s' at line %llu in file %s",
-						String(content.substr(start, pos - start)).c_str(),
+						"Invalid number token '{}' at line {} in file {}",
+						String(content.substr(start, pos - start)),
 						line,
-						filePath.ToString().c_str()
+						filePath.ToString()
 					);
 
-					return;
+					return Result<std::vector<Token>>::Failure("Invalid number token '" + String(content.substr(start, pos - start)) + "' at line " + std::to_string(line) + " in file " + filePath.ToString());
 				}
 
 				m_Tokens.push_back(
@@ -278,17 +278,18 @@ namespace lum::fmt {
 			default:
 
 				LUM_LOG_ERROR(
-					"Unknown character '%c' at line %llu in file %s",
+					"Unknown character '{}' at line {} in file {}",
 					c,
 					line,
-					filePath.ToString().c_str()
+					filePath.ToString()
 				);
 
-				return;
+				return Result<std::vector<Token>>::Failure("Unknown character '" + String(1, c) + "' at line " + std::to_string(line) + " in file " + filePath.ToString());
 			}
 
 			++pos;
 		}
+		return Result<std::vector<Token>>::Success(m_Tokens);
 	}
 
 } // namespace lum::fmt

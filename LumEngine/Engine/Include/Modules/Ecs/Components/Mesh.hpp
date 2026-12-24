@@ -26,8 +26,7 @@ namespace lum {
 	*  Does not own the mesh data — lifetime is managed by MeshManager.
 	*  Use StaticMeshHandle to reference geometry uploaded to the GPU.
 	*/
-	LUM_CLASS(Category = "RENDERING")
-		struct CStaticMesh : public ComponentBase {
+	LUM_CLASS(Category = "RENDERING") struct CStaticMesh : public ComponentBase {
 
 		LUM_GENERATED_BODY()
 
@@ -36,7 +35,7 @@ namespace lum {
 
 		String m_LastLoadedPath = "";
 
-		/* @brief Handle to the static mesh asset registered in MeshManager. */
+		/* @brief Handle to the static mesh asset registered in ResourceRegistry. */
 		ResourceMeshHandle m_ResourceHandle{};
 
 	};

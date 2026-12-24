@@ -15,6 +15,7 @@
 #include "Core/Limits.hpp"
 #include "Core/Utils/SafePtr.hpp"
 #include "Ecs/ComponentPool.hpp"
+#include "Ecs/EcsTypes.hpp"
 
 namespace lum::ev {
     class EventBus;
@@ -65,13 +66,21 @@ namespace lum::ecs {
         /* @brief Removes all components belonging to an entity.
         * @param entityId Target entity ID.
         */
-        void DestroyForEntity(EntityID entityId);
+        void RemoveForEntity(EntityID entityId);
+
+        /* @brief Returns component pool of given type index
+        * @param typeId Component type index.
+        * @returns SafePtr to the component pool.
+        */
+        SafePtr<ComponentBasePool> GetPool(usize typeId);
+
+        template<detail::cComponent tType>
+        detail::ComponentPool<tType>& GetPool();
 
     private:
 
         // Per-type component pool
         ComponentBasePool* m_ComponentPools[limits::k_MaxComponentTypes]{};
-
         SafePtr<ev::EventBus> m_EventBus = nullptr;
 
         /* @brief Deletes all allocated component pools. */
@@ -80,9 +89,6 @@ namespace lum::ecs {
         /* @brief Returns the component pool for type tType, creating it if it doesn't exist.
         * @return Reference to the ComponentPool for tType.
         */
-        template<detail::cComponent tType>
-        detail::ComponentPool<tType>& get_pool();
-
     };
 
 } // namespace lum::ecs

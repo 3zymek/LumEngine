@@ -27,4 +27,10 @@ namespace lum {
 		tType* m_Component = nullptr;
 	};
 
+	template<ecs::detail::cComponent tType>
+	struct EComponentChanged : public Event {
+		EntityHandle m_Entity{};
+		tType* m_Component = nullptr;
+	};
+
 } // namespace lum

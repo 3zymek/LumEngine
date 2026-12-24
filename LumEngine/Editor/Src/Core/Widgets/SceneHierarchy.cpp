@@ -17,9 +17,9 @@
 // Header file impl
 #include "Core/Widgets/SceneHierarchy.hpp"
 
-#include "Scene/SceneManager.hpp"
 #include "Ecs/EcsTypes.hpp"
-#include "Ecs/Entity.hpp"
+#include "Ecs/ComponentPool.hpp"
+#include "Scene/SceneManager.hpp"
 
 namespace lum::editor {
 
@@ -40,11 +40,6 @@ namespace lum::editor {
         auto* layout = new QVBoxLayout(this);
         layout->addWidget(m_Tree);
 
-        auto* ent = new QTreeWidgetItem({ "Entity 1" });
-        auto* comp = new QTreeWidgetItem({ "Component 1" });
-        ent->addChild(comp);
-        m_Tree->addTopLevelItem(ent);
-
     }
 
     void SceneHierarchyWidget::Update() {
@@ -53,23 +48,34 @@ namespace lum::editor {
         if (!scene)
             return;
 
-        auto entityCount = scene().m_Entities.size();
+        usize entityCount = 0;
+        scene().GetECS().ForEachEntity([&](auto, auto&) { ++entityCount; });
 
         if (entityCount == m_LastEntityCount)
             return;
-        /*
-        for (usize i = m_LastEntityCount; i < entityCount; i++) {
 
-            auto entity = scene().m_Entities[i];
+        scene().GetECS().ForEachEntity([&](auto entity, auto&) {
 
-            auto* entityWidget = new QTreeWidget(m_Tree);
+            if (entityCount <= m_LastEntityCount) return;
+            auto entityId = FormatString(
+                "Entity {}", entity.m_Id
+            );
+            auto* entityWidget = new QTreeWidgetItem({ entityId.c_str() });
 
-            scene().m_EntityMgr.ForEachComponent(
-                entity.GetId(),
-                [&](ComponentBase* base, detail::ComponentBasePool* pool) {
+            scene().GetECS().ForEachComponent(
+                entity,
+                [&](ComponentBase* base, ecs::ComponentBasePool* pool) {
+
+                    const char* name = pool->GetDisplayName().data();
+                    auto* comp = new QTreeWidgetItem({ name });
+                    entityWidget->addChild(comp);
 
                 }
-            );*/
+            );
+
+            m_Tree->addTopLevelItem(entityWidget);
+
+            });
 
         m_LastEntityCount = entityCount;
 

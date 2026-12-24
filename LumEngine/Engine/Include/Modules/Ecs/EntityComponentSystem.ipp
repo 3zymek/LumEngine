@@ -1,13 +1,17 @@
-//========= Copyright (C) 2025-present 3zymek, MIT License ============//
-//
-// Purpose: Manages entity component pools and their lifecycle.
-//          Handles component add/remove/query per entity,
-//          pool creation on demand, and multi-component iteration.
-//
-//=============================================================================//
+/*******************************************************/
+/* /                                                 \ */
+/*|-------------------|LumEngine|---------------------|*/
+/*|            Cross-Platform Game Engine             |*/
+/*|===================================================|*/
+/*|                    GitHub:                        |*/
+/*|       https://github.com/3zymek/LumEngine         |*/
+/*|                                                   |*/
+/*|        Copyright (c) 2025-present 3zymek          |*/
+/*|          Licensed under the MIT License           |*/
+/* \                                                 / */
+/*******************************************************/
 #pragma once
 
-#include "Ecs/Entity.hpp"
 #include "Ecs/EntityComponentSystem.hpp"
 
 #include "Event/EventBus.hpp"
@@ -22,19 +26,13 @@ namespace lum::ecs {
 	//=======================================================//
 
 	template<detail::cComponent tType>
-	tType& EntityComponentSystem::AddComponent(EntityID entityId, tType component) {
-		tType& retVal = GetPool<tType>().Add(entityId, component);
-		LUM_ASSERT(m_EventBus, "Event bus is nullptr");
-		m_EventBus().Emit(EComponentAdded<tType>{.m_Id = entityId, .m_Component = &retVal });
-		return retVal;
+	tType& ECS::AddComponent(EntityHandle entity, tType component) {
+		return m_ComponentRegistry.AddComponent<tType>(entity.m_Id, component);
 	}
 
 	template<detail::cComponent tType>
-	tType& EntityComponentSystem::AddComponent(Entity entity, tType component) {
-		tType& retVal = GetPool<tType>().Add(entity.m_Id, component);
-		LUM_ASSERT(m_EventBus, "Event bus is nullptr");
-		m_EventBus().Emit(EComponentAdded<tType>{.m_Id = entity.m_Id, .m_Component = &retVal });
-		return retVal;
+	tType& ECS::AddComponent(EntityID entityId, tType component) {
+		return m_ComponentRegistry.AddComponent<tType>(entityId, component);
 	}
 
 	//=======================================================//
@@ -42,64 +40,63 @@ namespace lum::ecs {
 	//=======================================================//
 
 	template<detail::cComponent tType>
-	tType* EntityComponentSystem::GetComponent(EntityID entityId) {
-		return GetPool<tType>().Get(entityId);
+	tType* ECS::GetComponent(EntityHandle entity) {
+		return m_ComponentRegistry.GetComponent<tType>(entity.m_Id);
 	}
 
 	template<detail::cComponent tType>
-	tType* EntityComponentSystem::GetComponent(Entity entity) {
-		return GetPool<tType>().Get(entity.m_Id);
+	tType* ECS::GetComponent(EntityID entityId) {
+		return m_ComponentRegistry.GetComponent<tType>(entityId);
 	}
+
 
 	//=======================================================//
 	// RemoveComponent
 	//=======================================================//
 
 	template<detail::cComponent tType>
-	void EntityComponentSystem::RemoveComponent(EntityID entityId) {
-		GetPool<tType>().Remove(entityId);
-		LUM_ASSERT(m_EventBus, "Event bus is nullptr");
-		m_EventBus().Emit(EComponentRemoved<tType>{.m_Id = entityId });
+	void ECS::RemoveComponent(EntityHandle entity) {
+		m_ComponentRegistry.RemoveComponent<tType>(entity.m_Id);
 	}
 
 	template<detail::cComponent tType>
-	void EntityComponentSystem::RemoveComponent(Entity entity) {
-		GetPool<tType>().Remove(entity.m_Id);
-		LUM_ASSERT(m_EventBus, "Event bus is nullptr");
-		m_EventBus().Emit(EComponentRemoved<tType>{.m_Id = entity.m_Id });
+	void ECS::RemoveComponent(EntityID entityId) {
+		m_ComponentRegistry.RemoveComponent<tType>(entityId);
 	}
+
 
 	//=======================================================//
 	// HasComponent / HasComponents
 	//=======================================================//
 
 	template<detail::cComponent tType>
-	bool EntityComponentSystem::HasComponent(EntityID entityId) {
-		return GetPool<tType>().Has(entityId);
+	bool ECS::HasComponent(EntityHandle entity) {
+		return m_ComponentRegistry.HasComponent<tType>(entity.m_Id);
 	}
 
 	template<detail::cComponent tType>
-	bool EntityComponentSystem::HasComponent(Entity entity) {
-		return GetPool<tType>().Has(entity.m_Id);
+	bool ECS::HasComponent(EntityID entityId) {
+		return m_ComponentRegistry.HasComponent<tType>(entityId);
 	}
 
 	template<detail::cComponent tFirst, detail::cComponent... tRest>
-	bool EntityComponentSystem::HasComponents(EntityID entityId) {
+	bool ECS::HasComponents(EntityHandle entity) {
+		return (HasComponent<tFirst>(entity.m_Id) && (HasComponent<tRest>(entity.m_Id) && ...));
+	}
+
+	template<detail::cComponent tFirst, detail::cComponent... tRest>
+	bool ECS::HasComponents(EntityID entityId) {
 		return (HasComponent<tFirst>(entityId) && (HasComponent<tRest>(entityId) && ...));
 	}
 
-	template<detail::cComponent tFirst, detail::cComponent... tRest>
-	bool EntityComponentSystem::HasComponents(Entity entity) {
-		return (HasComponent<tFirst>(entity.m_Id) && (HasComponent<tRest>(entity.m_Id) && ...));
-	}
 
 	//=======================================================//
 	// Each
 	//=======================================================//
 
 	template<detail::cComponent tFirst, detail::cComponent... tRest, typename tCallback>
-	void EntityComponentSystem::Iterate(tCallback&& callback) {
-		auto& pool = GetPool<tFirst>();
+	void ECS::Iterate(tCallback&& callback) {
+		auto& pool = m_ComponentRegistry.GetPool<tFirst>();
 		for (auto [id, component] : pool.m_Components.Each()) {
 			bool hasAll = true;
 			if constexpr (sizeof...(tRest) > 0)
@@ -110,8 +107,8 @@ namespace lum::ecs {
 	}
 
 	template<detail::cComponent tFirst, detail::cComponent... tRest, typename tCallback>
-	void EntityComponentSystem::EachWithID(tCallback&& callback) {
-		auto& pool = GetPool<tFirst>();
+	void ECS::EachWithID(tCallback&& callback) {
+		auto& pool = m_ComponentRegistry.GetPool<tFirst>();
 		for (auto [id, component] : pool.m_Components.Each()) {
 			bool hasAll = true;
 			if constexpr (sizeof...(tRest) > 0)
@@ -121,17 +118,16 @@ namespace lum::ecs {
 		}
 	}
 
-	//=======================================================//
-	// GetPool
-	//=======================================================//
-
-	template<detail::cComponent tType>
-	detail::ComponentPool<tType>& EntityComponentSystem::GetPool() {
-		ComponentTypeID typeId = TypeRegistry::GetTypeId<tType>();
-		LUM_ASSERT(typeId < limits::k_MaxComponentTypes, "Too many component types");
-		if (m_ComponentPools[typeId] == nullptr)
-			m_ComponentPools[typeId] = new detail::ComponentPool<tType>();
-		return *static_cast<detail::ComponentPool<tType>*>(m_ComponentPools[typeId]);
+	template<typename tCallback>
+	void ECS::ForEachComponent(EntityHandle entity, tCallback&& callback) {
+		if (!m_EntityRegistry.Contains(entity))
+			return;
+		for (int32 i = 0; i < limits::k_MaxComponentTypes; i++) {
+			auto pool = m_ComponentRegistry.GetPool(i);
+			if (!pool || !pool().Contains(entity.m_Id))
+				continue;
+			callback(pool().GetBase(entity.m_Id), pool.Ptr());
+		}
 	}
 
 } // namespace lum::ecs

@@ -25,12 +25,13 @@ namespace lum {
 
     void TransformSystem::Update(Scene& scene) {
 
-        ecs::EntityComponentSystem& mgr = scene.m_EntityMgr;
+        auto& mgr = scene.GetECS();
+        auto& hierarchy = mgr.GetHierarchy();
 
         mgr.EachWithID<CTransform>(
             [&](EntityID id, CTransform& transform) {
 
-                if (scene.m_Parents.contains(id)) return;
+                if (hierarchy.m_Parents.contains(id)) return;
 
                 transform.m_WorldMatrix = Matrix4(1.0f);
                 transform.m_WorldMatrix = Translate(transform.m_WorldMatrix, transform.m_Position);
@@ -40,7 +41,7 @@ namespace lum {
             }
         );
 
-        for (auto& [parent, children] : scene.m_Children) {
+        for (auto& [parent, children] : hierarchy.m_Children) {
             for (EntityID child : children)
                 update_entity_recursive(scene, child);
         }
@@ -49,7 +50,8 @@ namespace lum {
 
     void TransformSystem::update_entity_recursive(Scene& scene, EntityID id) {
 
-        ecs::EntityComponentSystem& mgr = scene.m_EntityMgr;
+        auto& mgr = scene.GetECS();
+        auto& hierarchy = mgr.GetHierarchy();
 
         CTransform* transform = mgr.GetComponent<CTransform>(id);
 
@@ -58,11 +60,11 @@ namespace lum {
         transform->m_WorldMatrix = Rotate(transform->m_WorldMatrix, transform->m_Rotation);
         transform->m_WorldMatrix = Scale(transform->m_WorldMatrix, transform->m_Scale);
 
-        if (CTransform* parentTransform = mgr.GetComponent<CTransform>(scene.m_Parents[id]))
+        if (CTransform* parentTransform = mgr.GetComponent<CTransform>(hierarchy.m_Parents[id]))
             transform->m_WorldMatrix = parentTransform->m_WorldMatrix * transform->m_WorldMatrix;
 
-        if (scene.m_Children.contains(id)) {
-            for (EntityID child : scene.m_Children[id])
+        if (hierarchy.m_Children.contains(id)) {
+            for (EntityID child : hierarchy.m_Children[id])
                 update_entity_recursive(scene, child);
         }
 

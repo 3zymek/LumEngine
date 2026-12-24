@@ -23,7 +23,7 @@ namespace lum::ecs {
         return m_Entities.Append({});
 
     }
-    void EntityRegistry::DestroyEntity(EntityHandle entity) {
+    void EntityRegistry::RemoveEntity(EntityHandle entity) {
 
         if (!m_Entities.Contains(entity))
             return;

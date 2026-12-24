@@ -14,8 +14,8 @@
 
 #include <unordered_map>
 
-#include "Scene/Scene.hpp"
 #include "Format/FormatTypes.hpp"
+#include "Scene/Scene.hpp"
 #include "Scene/Format/SceneDepManager.hpp"
 #include "Core/Utils/SafePtr.hpp"
 

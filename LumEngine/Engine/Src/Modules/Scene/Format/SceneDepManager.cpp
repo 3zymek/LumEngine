@@ -11,6 +11,8 @@
 #include "Scene/SceneManager.hpp"
 #include "Core/Utils/StringBuilder.hpp"
 #include "Scene/Format/DeserializeFunctions.gen.hpp"
+#include "Scene/Scene.hpp"
+#include "Ecs/EntityComponentSystem.hpp"
 
 namespace lum::fmt {
 
@@ -55,7 +57,7 @@ namespace lum::fmt {
 
 			for (EntityID child : children) {
 
-				scene.AttachChild(
+				scene.GetECS().GetHierarchy().AttachChild(
 					entityId,
 					ctx.m_PersistentToEntity[child]
 				);
@@ -70,7 +72,8 @@ namespace lum::fmt {
 
 		StringBuilder sb{};
 
-		for (auto& [entityId, entity] : scene.m_Entities) {
+		scene.GetECS().ForEachEntity([&](auto entityHandle, auto&) {
+			auto entityId = entityHandle.m_Id;
 
 			sb.Append("entity ");
 			sb.Append(entityId);
@@ -78,7 +81,7 @@ namespace lum::fmt {
 
 			write_children(sb, scene, entityId);
 
-			scene.m_EntityMgr.ForEachComponent(
+			scene.GetECS().ForEachComponent(
 				entityId,
 				[&](ComponentBase* comp, ecs::ComponentBasePool* pool) {
 					auto it = s_TypeIdInfoLookup.find(pool->GetTypeId());
@@ -89,9 +92,9 @@ namespace lum::fmt {
 
 			sb.AppendLine("}");
 
-		}
+		});
 
-		FileSystem::WriteAllText(scene.m_ScenePath, sb.ToString());
+			FileSystem::WriteAllText(scene.GetScenePath(), sb.ToString());
 
 	}
 
@@ -139,12 +142,12 @@ namespace lum::fmt {
 
 	void SceneDependencyManager::deserialize_entity(std::vector<Token>& tokens, int32& i, DeserializeContext& ctx) {
 
-		Entity entity = ctx.m_Scene.CreateEntity();
-		EntityID id = entity.GetId();
+		auto entity = ctx.m_Scene.GetECS().CreateEntity();
+		auto id = entity.m_Id;
 		ctx.m_CurrentEntity = id;
 
 		++i;
-		EntityID persistentId = detail::ReadInt(tokens, i);
+		auto persistentId = detail::ReadInt(tokens, i);
 		ctx.m_PersistentToEntity.emplace(persistentId, id);
 
 		detail::ExpectOpeningBracketNext(tokens, i);
@@ -206,8 +209,8 @@ namespace lum::fmt {
 
 	void SceneDependencyManager::write_children(StringBuilder& sb, Scene& scene, EntityID entity) {
 
-		auto it = scene.m_Children.find(entity);
-		if (it == scene.m_Children.end())
+		auto it = scene.GetECS().GetHierarchy().m_Children.find(entity);
+		if (it == scene.GetECS().GetHierarchy().m_Children.end())
 			return;
 
 		sb.Append("\t@children: [ ");

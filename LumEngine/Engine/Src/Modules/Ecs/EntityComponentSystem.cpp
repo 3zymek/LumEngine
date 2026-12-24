@@ -15,68 +15,17 @@
 
 namespace lum::ecs {
 
-    EntityComponentSystem::EntityComponentSystem() {
-        initialize_pools();
+    EntityHandle ECS::CreateEntity() {
+        return m_EntityRegistry.CreateEntity();
     }
-    EntityComponentSystem::~EntityComponentSystem() {
-        destroy_pools();
-    }
-
-    EntityComponentSystem::EntityComponentSystem(EntityComponentSystem&& other) noexcept {
-        for (int32 i = 0; i < limits::k_MaxComponentTypes; i++) {
-            m_ComponentPools[i] = other.m_ComponentPools[i];
-            other.m_ComponentPools[i] = nullptr;
-        }
-        m_EventBus = other.m_EventBus;
-        other.m_EventBus = nullptr;
+    void ECS::DestroyEntity(EntityHandle entity) {
+        m_ComponentRegistry.RemoveForEntity(entity.m_Id);
+        m_Hierarchy.RemoveEntity(entity.m_Id);
+        m_EntityRegistry.RemoveEntity(entity.m_Id);
     }
 
-
-    void EntityComponentSystem::Initialize(ev::EventBus& bus) {
-        m_EventBus = bus;
-    }
-
-    ManagedEntity EntityComponentSystem::CreateEntity() {
-        return ManagedEntity{ this };
-    }
-
-    void EntityComponentSystem::DestroyEntity(EntityID& entityID) {
-
-        for (EntityID i = 0; i < limits::k_MaxComponentTypes; i++) {
-            if (m_ComponentPools[i] != nullptr)
-                m_ComponentPools[i]->Remove(entityID);
-
-        }
-    }
-
-    void EntityComponentSystem::DestroyEntity(Entity& entity) {
-        for (EntityID i = 0; i < limits::k_MaxComponentTypes; i++) {
-
-            if (m_ComponentPools[i] != nullptr)
-                m_ComponentPools[i]->Remove(entity.m_Id);
-
-        }
-    }
-
-
-
-    //=======================================================//
-    // Private
-    //=======================================================//
-
-    void EntityComponentSystem::initialize_pools() {
-        for (int32 i = 0; i < limits::k_MaxComponentTypes; i++) {
-            m_ComponentPools[i] = nullptr;
-        }
-    }
-
-    void EntityComponentSystem::destroy_pools() {
-        for (int32 i = 0; i < limits::k_MaxComponentTypes; i++) {
-            if (m_ComponentPools[i] != nullptr) {
-                delete m_ComponentPools[i];
-                m_ComponentPools[i] = nullptr;
-            }
-        }
+    void ECS::Initialize(ev::EventBus& bus) {
+        m_ComponentRegistry.Initialize(bus);
     }
 
 }

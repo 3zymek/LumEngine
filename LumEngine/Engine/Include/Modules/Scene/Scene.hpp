@@ -25,26 +25,26 @@ namespace lum {
     /* @brief Represents a single scene — holds a list of active entities
     *  and their corresponding ECS manager.
     */
-    class LUM_API Scene : public ecs::EntityHierarchy {
+    class LUM_API Scene {
     public:
 
+        void Initialize(ev::EventBus& bus) noexcept {
+            m_ECS.Initialize(bus);
+        }
+        auto GetECS() noexcept -> ecs::EntityComponentSystem& {
+            return m_ECS;
+        }
+        auto GetScenePath() const noexcept -> Path {
+            return m_ScenePath;
+        }
 
+    private:
 
-        /* @brief List of all entity IDs belonging to this scene. */
-        std::unordered_map<EntityID, Entity> m_Entities{};
         /* @brief ECS manager owning and managing components for this scene. */
-        ecs::EntityComponentSystem m_EntityMgr{};
+        ecs::EntityComponentSystem m_ECS{};
 
         /* @brief Path of this scene. */
         Path m_ScenePath{};
-
-        void AttachChild(EntityID parent, EntityID child);
-        void DetachChild(EntityID child);
-
-        Optional<Entity> GetEntity(EntityID entity);
-
-        Entity& CreateEntity();
-        void DeleteEntity(EntityID entity);
 
     };
 

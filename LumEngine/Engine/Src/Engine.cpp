@@ -19,6 +19,7 @@
 #include "Ecs/TransformSystem.hpp"
 #include "RenderModule.hpp"
 #include "SceneModule.hpp"
+#include "Scene/Scene.hpp"
 
 namespace lum {
 
@@ -44,6 +45,7 @@ namespace lum {
 
 		{
 			SceneModuleCreateInfo desc{};
+			desc.m_EventBus = m_EventBus;
 			m_SceneModule.Initialize(desc);
 		}
 
@@ -85,7 +87,7 @@ namespace lum {
 
 		if (scene) {
 			TransformSystem::Update(scene.Ref());
-			m_AudioModule.m_AudioMgr.UpdateInstances(scene().m_EntityMgr);
+			m_AudioModule.m_AudioMgr.UpdateInstances(scene().GetECS());
 		}
 
 		m_AudioModule.m_AudioDevice().SubmitFrame();

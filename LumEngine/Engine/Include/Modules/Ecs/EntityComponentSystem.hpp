@@ -19,56 +19,55 @@
 
 #include "Ecs/EcsTypes.hpp"
 #include "Ecs/ComponentPool.hpp"
+#include "Ecs/ComponentRegistry.hpp"
+#include "Ecs/EntityHierarchy.hpp"
+#include "Ecs/EntityRegistry.hpp"
 
 namespace lum {
 
-	class Entity;
-	class ManagedEntity;
 	namespace ev { class EventBus; }
+	class ManagedEntity;
+	class Entity;
 
 	namespace ecs {
 
-		/* @brief Manages entity component pools and their lifecycle.
-		*
-		* Central manager for the ECS system. Handles creation and destruction
-		* of component pools, adding/removing components per entity, and
-		* iterating over entities that share a set of component types.
-		*/
-		class LUM_API EntityComponentSystem {
+		class ECS {
 		public:
 
-			EntityComponentSystem();
-			~EntityComponentSystem();
-
-			/* @brief Move constructor. Transfers all component pool ownership from other. */
-			EntityComponentSystem(EntityComponentSystem&& other) noexcept;
-
+			/** @brief Connects the ECS to the event bus used for component events. */
 			void Initialize(ev::EventBus& bus);
 
 			//=========================================================================
-			// Entity creation / destruction
+			// Entity creation
 			//=========================================================================
 
-			/* @brief Creates a new managed entity and returns a handle to it.
-			*  @return ManagedEntity wrapping the newly created entity ID.
-			*/
-			ManagedEntity CreateEntity();
+			/* @brief Creates and registers a new entity. */
+			EntityHandle CreateEntity();
 
-			/* @brief Destroys all components belonging to the given entity.
-			* Iterates over all registered pools and removes the entity from each.
-			* @param entityId Target entity ID. All components belonging to the entity are removed.
-			*/
-			void DestroyEntity(EntityID& entityId);
+			/* @brief Removes an entity, its components, and hierarchy links. */
+			void DestroyEntity(EntityHandle entity);
 
-			/* @brief Destroys all components belonging to the given entity.
-			* Iterates over all registered pools and removes the entity from each.
-			* @param entity Target entity.
-			*/
-			void DestroyEntity(Entity& entity);
+			/* @brief Returns the mutable entity hierarchy owned by this ECS. */
+			EntityHierarchy& GetHierarchy() noexcept { return m_Hierarchy; }
+
+			/* @brief Returns the entity hierarchy owned by this ECS. */
+			const EntityHierarchy& GetHierarchy() const noexcept { return m_Hierarchy; }
+
+			/* @brief Calls a function for every currently registered entity. */
+			template<typename tCallback>
+			void ForEachEntity(tCallback&& callback) { m_EntityRegistry.ForEach(static_cast<tCallback&&>(callback)); }
 
 			//=========================================================================
 			// Component add
 			//=========================================================================
+
+			/* @brief Adds a component of type tType to the given entity.
+			* @param entity    Target entity.
+			* @param component Component value to store (default constructed if not provided).
+			* @return Reference to the newly added component.
+			*/
+			template<detail::cComponent tType>
+			tType& AddComponent(EntityHandle entity, tType component = {});
 
 			/* @brief Adds a component of type tType to the given entity.
 			* @param entityId  Target entity ID.
@@ -78,17 +77,16 @@ namespace lum {
 			template<detail::cComponent tType>
 			tType& AddComponent(EntityID entityId, tType component = {});
 
-			/* @brief Adds a component of type tType to the given entity.
-			* @param entity    Target entity.
-			* @param component Component value to store (default constructed if not provided).
-			* @return Reference to the newly added component.
-			*/
-			template<detail::cComponent tType>
-			tType& AddComponent(Entity entity, tType component = {});
-
 			//=========================================================================
 			// Component get
 			//=========================================================================
+
+			/* @brief Returns a pointer to the component of type tType on the given entity.
+			* @param entity Target entity.
+			* @return Pointer to component, or nullptr if not present.
+			*/
+			template<detail::cComponent tType>
+			tType* GetComponent(EntityHandle entity);
 
 			/* @brief Returns a pointer to the component of type tType on the given entity.
 			* @param entityId Target entity ID.
@@ -97,16 +95,15 @@ namespace lum {
 			template<detail::cComponent tType>
 			tType* GetComponent(EntityID entityId);
 
-			/* @brief Returns a pointer to the component of type tType on the given entity.
-			* @param entity Target entity.
-			* @return Pointer to component, or nullptr if not present.
-			*/
-			template<detail::cComponent tType>
-			tType* GetComponent(Entity entity);
-
 			//=========================================================================
 			// Component remove
 			//=========================================================================
+
+			/* @brief Removes a component of type tType from the given entity.
+			* @param entity Target entity.
+			*/
+			template<detail::cComponent tType>
+			void RemoveComponent(EntityHandle entity);
 
 			/* @brief Removes a component of type tType from the given entity.
 			* @param entityId Target entity ID.
@@ -114,15 +111,16 @@ namespace lum {
 			template<detail::cComponent tType>
 			void RemoveComponent(EntityID entityId);
 
-			/* @brief Removes a component of type tType from the given entity.
-			* @param entity Target entity.
-			*/
-			template<detail::cComponent tType>
-			void RemoveComponent(Entity entity);
-
 			//=========================================================================
 			// Component queries
 			//=========================================================================
+
+			/* @brief Checks whether the given entity has a component of type tType.
+			* @param entity Target entity.
+			* @return True if the component exists on the entity.
+			*/
+			template<detail::cComponent tType>
+			bool HasComponent(EntityHandle entity);
 
 			/* @brief Checks whether the given entity has a component of type tType.
 			* @param entityId Target entity ID.
@@ -131,12 +129,12 @@ namespace lum {
 			template<detail::cComponent tType>
 			bool HasComponent(EntityID entityId);
 
-			/* @brief Checks whether the given entity has a component of type tType.
+			/* @brief Checks whether the given entity has all specified component types.
 			* @param entity Target entity.
-			* @return True if the component exists on the entity.
+			* @return True if all components exist on the entity.
 			*/
-			template<detail::cComponent tType>
-			bool HasComponent(Entity entity);
+			template<detail::cComponent tType, detail::cComponent... tRest>
+			bool HasComponents(EntityHandle entity);
 
 			/* @brief Checks whether the given entity has all specified component types.
 			* @param entityId Target entity ID.
@@ -145,12 +143,6 @@ namespace lum {
 			template<detail::cComponent tType, detail::cComponent... tRest>
 			bool HasComponents(EntityID entityId);
 
-			/* @brief Checks whether the given entity has all specified component types.
-			* @param entity Target entity.
-			* @return True if all components exist on the entity.
-			*/
-			template<detail::cComponent tType, detail::cComponent... tRest>
-			bool HasComponents(Entity entity);
 
 			//=========================================================================
 			// Iteration
@@ -172,43 +164,24 @@ namespace lum {
 
 			/* @brief Iterates over all component pools that contain the given entity.
 			* @param entityId Target entity ID.
-			* @param callback Callable with signature (ComponentBase* base, ecs::ComponentBasePool* pool).
+			* @param callback Callable with signature [](ComponentBase* base, ecs::ComponentBasePool* pool) -> void.
 			*/
 			template<typename tCallback>
-			void ForEachComponent(EntityID entityId, tCallback&& callback) {
-				for (int32 i = 0; i < limits::k_MaxComponentTypes; i++) {
-					if (m_ComponentPools[i] && m_ComponentPools[i]->Contains(entityId))
-						callback(m_ComponentPools[i]->GetBase(entityId), m_ComponentPools[i]);
-				}
-			}
-
-			//=========================================================================
-			// Pool access
-			//=========================================================================
-
-			/* @brief Returns the component pool for type tType, creating it if it doesn't exist.
-			* @return Reference to the ComponentPool for tType.
-			*/
-			template<detail::cComponent tType>
-			detail::ComponentPool<tType>& GetPool();
+			void ForEachComponent(EntityHandle entity, tCallback&& callback);
 
 		private:
 
-			/* @brief Array of component pools indexed by component type ID. */
-			ComponentBasePool* m_ComponentPools[limits::k_MaxComponentTypes]{};
+			// Component storage and lifecycle events are owned by ComponentRegistry.
 
-			SafePtr<ev::EventBus> m_EventBus = nullptr;
-
-			/* @brief Initializes all pool slots to nullptr. */
-			void initialize_pools();
-
-			/* @brief Deletes all allocated component pools. */
-			void destroy_pools();
+			EntityRegistry m_EntityRegistry{};
+			ComponentRegistry m_ComponentRegistry{};
+			EntityHierarchy m_Hierarchy{};
 
 		};
 
-	} // namespace lum::ecs
+		using EntityComponentSystem = ECS;
+
+	} // namespace ecs
 
 } // namespace lum
-
 #include "Ecs/EntityComponentSystem.ipp"

@@ -119,73 +119,11 @@ namespace lum::render {
 		m_CameraUniform.SendToGPU();
 
 		// DEBUG ///////////////////////////////////////////////////////////
-
-		static OwningPtr<CStaticMesh> mesh = OwningPtr<CStaticMesh>::Create();
-
-		static bool triangleLoaded = false;
-		if (!triangleLoaded) {
-			auto handle = ResourceRegistry::GetStatic().LoadResourceFromFile<ResourceType::Mesh>(
-				ResourceLoader::ResolveResourcePath(ResourceRoot::External, "TestTriangle.obj")
-			);
-			mesh().m_ResourceHandle = handle;
-			triangleLoaded = true;
-		}
-
-		static OwningPtr<CStaticMesh> rectangleMesh = OwningPtr<CStaticMesh>::Create();
-		static bool rectangleLoaded = false;
-		if (!rectangleLoaded) {
-			auto handle = ResourceRegistry::GetStatic().LoadResourceFromFile<ResourceType::Mesh>(
-				ResourceLoader::ResolveResourcePath(ResourceRoot::External, "TestRectangle.obj")
-			);
-			rectangleMesh().m_ResourceHandle = handle;
-			rectangleLoaded = true;
-		}
-
-		static OwningPtr<CTransform> transform = OwningPtr<CTransform>::Create();
-
-		static OwningPtr<CMaterialInstance> material = OwningPtr<CMaterialInstance>::Create();
-		material().m_BaseColor = Vector3(1.0f, 0.0f, 0.0f);
-		material().m_Metalness = 0.5;
-		material().m_Roughness = 0.5;
-
-		RenderInstance instance{};
-		instance.m_Material = material;
-		instance.m_StaticMesh = mesh;
-		instance.m_Transform = transform;
-
-		m_GeometryPass.SubmitInstance(instance);
-
-		static OwningPtr<CTransform> rectangleTransform = OwningPtr<CTransform>::Create();
-		static OwningPtr<CMaterialInstance> rectangleMaterial = OwningPtr<CMaterialInstance>::Create();
-		static bool rectangleTransformInitialized = false;
-
-		if (!rectangleTransformInitialized) {
-
-			rectangleTransform().m_Position = Vector3(1.5f, 0.0f, -1.4f);
-			rectangleTransform().m_WorldMatrix = Translate(Matrix4(1.0f), rectangleTransform().m_Position);
-			rectangleTransformInitialized = true;
-
-		}
-
-		rectangleMaterial().m_BaseColor = Vector3(0.0f, 1.0f, 1.0f);
-		rectangleMaterial().m_Roughness = 0.2;
-		rectangleMaterial().m_Metalness = 0.9;
-
-		RenderInstance rectangleInstance{};
-		rectangleInstance.m_Material = rectangleMaterial;
-		rectangleInstance.m_StaticMesh = rectangleMesh;
-		rectangleInstance.m_Transform = rectangleTransform;
-		m_GeometryPass.SubmitInstance(rectangleInstance);
-
-
-
 		DirectionalLight light{};
 		light.m_Direction = Normalize(Vector4(-0.4f, -1.0f, -0.3f, 0.0f));
 		light.m_Color = Vector4(1.0f, 0.96f, 0.88f, 0.0f);
 		light.m_Intensity = 2.5f;
 		m_LightPass.SetDirectionalLight(light);
-
-
 		// DEBUG ///////////////////////////////////////////////////////////
 
 		m_Graph.ExecuteAll();

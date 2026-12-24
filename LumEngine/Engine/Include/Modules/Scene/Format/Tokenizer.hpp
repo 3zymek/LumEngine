@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "Scene/Format/FormatTypes.hpp"
+#include "Core/Utils/Result.hpp"
 
 namespace lum::fmt {
 
@@ -29,7 +30,7 @@ namespace lum::fmt {
 		/* @brief Tokenizes the given string into a flat token list.
 		* @param str Raw file content to tokenize.
 		*/
-		void Tokenize(StringView content, const Path& filePath);
+		LUM_NODISCARD Result<std::vector<Token>> Tokenize(StringView content, const Path& filePath);
 
 		/* @brief Returns the token list produced by the last Tokenize call. */
 		std::vector<Token>& GetTokens() noexcept { return m_Tokens; }

@@ -22,7 +22,7 @@ namespace lum::ecs {
     using ComponentTypeRegistry = TypeRegistryImpl<struct ComponentDomain>;
 
     template<detail::cComponent tType>
-    detail::ComponentPool<tType>& ComponentRegistry::get_pool() {
+    detail::ComponentPool<tType>& ComponentRegistry::GetPool() {
         auto typeId = ComponentTypeRegistry::template GetTypeId<tType>();
         LUM_ASSERT(typeId < limits::k_MaxComponentTypes, "Component type ID overflow");
         if (m_ComponentPools[typeId] == nullptr)
@@ -32,27 +32,25 @@ namespace lum::ecs {
 
     template<detail::cComponent tType>
     tType& ComponentRegistry::AddComponent(EntityID entityId, tType component) {
-        tType& result = get_pool<tType>().Add(entityId, component);
-        LUM_ASSERT(m_EventBus, "Event bus is nullptr");
+        tType& result = GetPool<tType>().Add(entityId, component);
         m_EventBus().Emit(EComponentAdded<tType>{.m_Id = entityId, .m_Component = &result});
         return result;
     }
 
     template<detail::cComponent tType>
     void ComponentRegistry::RemoveComponent(EntityID entityId) {
-        get_pool<tType>().Remove(entityId);
-        LUM_ASSERT(m_EventBus, "Event bus is nullptr");
+        GetPool<tType>().Remove(entityId);
         m_EventBus().Emit(EComponentRemoved<tType>{.m_Id = entityId});
     }
 
     template<detail::cComponent tType>
     tType* ComponentRegistry::GetComponent(EntityID entityId) {
-        return get_pool<tType>().Get(entityId);
+        return GetPool<tType>().Get(entityId);
     }
 
     template<detail::cComponent tType>
     bool ComponentRegistry::HasComponent(EntityID entityId) {
-        return get_pool<tType>().Has(entityId);
+        return GetPool<tType>().Has(entityId);
     }
 
 } // namespace lum::ecs

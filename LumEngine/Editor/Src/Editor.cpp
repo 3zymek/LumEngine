@@ -147,11 +147,6 @@ namespace lum::editor {
 		info.m_Platform.m_InputProvider = m_InputProvider;
 		m_Engine.Initialize(info);
 
-		LUM_LOG_DEBUG("WARNING");
-		LUM_LOG_WARN("WARNING");
-		LUM_LOG_FATAL("WARNING");
-		LUM_LOG_ERROR("WARNING");
-
 		QTimer* timer = new QTimer(m_QWindow);
 		QObject::connect(
 			timer,
@@ -173,6 +168,14 @@ namespace lum::editor {
 			}
 		);
 		timer->start(0);
+
+		m_Engine.Scene().m_SceneMgr.SetScene(
+			ResourceLoader::ResolveResourcePath(ResourceRoot::External, "test.lsc")
+		);
+		auto scene = m_Engine.Scene().m_SceneMgr.GetCurrentScene();
+		scene().GetECS().CreateEntity();
+		scene().GetECS().CreateEntity();
+		scene().GetECS().CreateEntity();
 
 	}
 

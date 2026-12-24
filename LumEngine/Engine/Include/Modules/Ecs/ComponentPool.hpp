@@ -13,9 +13,10 @@
 #pragma once
 
 #include "Core/Utils/SparseSet.hpp"
+#include "Core/Limits.hpp"
 #include "Ecs/EcsTypes.hpp"
 
-namespace lum::ecs { class EntityComponentSystem; }
+namespace lum::ecs { class ECS; }
 
 namespace lum::ecs {
 
@@ -26,7 +27,7 @@ namespace lum::ecs {
 	*/
 	struct ComponentBasePool {
 		virtual bool Contains(EntityID entityId) = 0;      /* @brief Returns true if the entity has this component. */
-		virtual void Remove(EntityID& entityId) = 0;       /* @brief Removes the component from the entity. */
+		virtual void Remove(EntityID entityId) = 0;       /* @brief Removes the component from the entity. */
 		virtual ComponentBase* GetBase(EntityID entityId) = 0;
 		virtual StringView GetCategoryName() = 0;
 		virtual StringView GetDisplayName() = 0;
@@ -48,7 +49,7 @@ namespace lum::ecs {
 		class ComponentPool : public ComponentBasePool {
 		public:
 
-			friend class lum::ecs::EntityComponentSystem;
+			friend class lum::ecs::ECS;
 
 			/* @brief Adds a component to the given entity.
 			* If the entity already has this component, returns the existing one.
@@ -79,9 +80,9 @@ namespace lum::ecs {
 			}
 
 			/* @brief Removes the component from the given entity.
-		* @param entityId Target entity ID to remove from the component pool.
+			* @param entityId Target entity ID to remove from the component pool.
 			*/
-			void Remove(EntityID& entityId) override {
+			void Remove(EntityID entityId) override {
 				m_Components.Remove(entityId);
 				entityId = k_NullEntity;
 			}

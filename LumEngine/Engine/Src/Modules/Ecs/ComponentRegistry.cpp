@@ -20,6 +20,9 @@
 
 namespace lum::ecs {
 
+    ComponentRegistry::ComponentRegistry() noexcept {
+
+    }
     ComponentRegistry::~ComponentRegistry() {
         destroy_pools();
     }
@@ -36,11 +39,16 @@ namespace lum::ecs {
         m_EventBus = bus;
     }
 
-    void ComponentRegistry::DestroyForEntity(EntityID entityId) {
+    void ComponentRegistry::RemoveForEntity(EntityID entityId) {
         for (usize i = 0; i < limits::k_MaxComponentTypes; i++) {
             if (m_ComponentPools[i] != nullptr)
                 m_ComponentPools[i]->Remove(entityId);
         }
+    }
+
+    SafePtr<ComponentBasePool> ComponentRegistry::GetPool(usize typeId) {
+        LUM_ASSERT(typeId < limits::k_MaxComponentTypes, "Component type index out of bounds");
+        return m_ComponentPools[typeId];
     }
 
 

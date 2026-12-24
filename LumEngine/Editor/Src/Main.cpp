@@ -12,10 +12,15 @@
 /*******************************************************/
 
 #include "Editor.hpp"
+#include "Ecs/EntityHierarchy.hpp"
+#include "Ecs/EntityRegistry.hpp"
+#include "Ecs/ComponentRegistry.hpp"
+#include "Event/EventBus.hpp"
+#include "Ecs/Components/Transform.hpp"
 
 int main(int argc, char* argv[]) {
 
-	lum::editor::Editor editor( argc, argv );
+	lum::editor::Editor editor(argc, argv);
 	editor.Initialize();
 	editor.Run();
 	editor.Finalize();
