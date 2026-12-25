@@ -44,7 +44,7 @@ namespace lum::editor {
 
         if (currentSize > m_PreviousLogsCount) {
             for (usize i = m_PreviousLogsCount; i < currentSize; i++) {
-                auto& entry = logs[m_PreviousLogsCount + i];
+                auto& entry = logs[i];
                 String result = "";
                 result += "[" + entry.m_Time + "]";
                 result += " ";

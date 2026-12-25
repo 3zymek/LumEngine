@@ -64,7 +64,7 @@ namespace lum::editor {
 
             scene().GetECS().ForEachComponent(
                 entity,
-                [&](ComponentBase* base, ecs::ComponentBasePool* pool) {
+                [&](SafePtr<const ComponentBase> base, ecs::ComponentBasePool* pool) {
 
                     const char* name = pool->GetDisplayName().data();
                     auto* comp = new QTreeWidgetItem({ name });

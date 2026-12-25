@@ -69,7 +69,7 @@ namespace lum::fmt {
 							tokenLine,
 							filePath.ToString().c_str()
 						);
-						return Result<std::vector<Token>>::Failure("Unterminated string at line " + std::to_string(tokenLine) + " in file " + filePath.ToString());
+						return Result<std::vector<Token>>::Failure("Unterminated string at line " + ToString(tokenLine) + " in file " + filePath.ToString());
 					}
 
 					value += content[pos++];
@@ -81,7 +81,7 @@ namespace lum::fmt {
 						tokenLine,
 						filePath.ToString().c_str()
 					);
-					return Result<std::vector<Token>>::Failure("Unterminated string at line " + std::to_string(tokenLine) + " in file " + filePath.ToString());
+					return Result<std::vector<Token>>::Failure("Unterminated string at line " + ToString(tokenLine) + " in file " + filePath.ToString());
 				}
 
 				++pos;
@@ -116,7 +116,7 @@ namespace lum::fmt {
 						line,
 						filePath.ToString().c_str()
 					);
-					return Result<std::vector<Token>>::Failure("Component name expected at line " + std::to_string(line) + " in file " + filePath.ToString());
+					return Result<std::vector<Token>>::Failure("Component name expected at line " + ToString(line) + " in file " + filePath.ToString());
 				}
 
 				m_Tokens.push_back(

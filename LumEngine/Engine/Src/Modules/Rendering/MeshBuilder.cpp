@@ -21,52 +21,53 @@
 
 namespace lum::render {
 
-	void MeshBuilder::Initialize( SafePtr<RendererContext> ctx ) {
+	void MeshBuilder::Initialize(SafePtr<RendererContext> ctx) {
 
-		ctx( ).Assert( );
+		ctx().Assert();
 
 		m_Ctx = ctx;
 
 	}
-	
-	MeshRenderResources MeshBuilder::GetOrCreateMeshRenderResources( ResourceMeshHandle mesh ) noexcept {
 
-		if (m_MeshToResources.contains( mesh )) {
-			return m_MeshToResources[ mesh ];
+	Optional<MeshRenderResources> MeshBuilder::GetOrCreateMeshRenderResources(ResourceMeshHandle mesh) noexcept {
+
+		if (m_MeshToResources.contains(mesh)) {
+			return m_MeshToResources[mesh];
 		}
 
-		auto meshOpt = ResourceRegistry::GetStatic().GetCachedMesh( mesh );
+		auto meshOpt = ResourceRegistry::GetStatic().GetCachedMesh(mesh);
 		if (!meshOpt) {
-			return {};
+			LUM_LOG_INFO("Invalid mesh handle");
+			return Optional<MeshRenderResources>::Empty();
 		}
 
-		const auto& meshData = meshOpt.Value( );
+		const auto& meshData = meshOpt.Value();
 
 		MeshRenderResources renderResources{};
 
 		{ // Vertex buffer
 
 			rhi::BufferCreateInfo info{};
-			info.m_BufferSize = meshData.m_Vertices.size( ) * sizeof( rhi::Vertex );
-			info.m_Data = meshData.m_Vertices.data( );
-			info.m_DataSize = meshData.m_Vertices.size( ) * sizeof( rhi::Vertex );
+			info.m_BufferSize = meshData.m_Vertices.size() * sizeof(rhi::Vertex);
+			info.m_Data = meshData.m_Vertices.data();
+			info.m_DataSize = meshData.m_Vertices.size() * sizeof(rhi::Vertex);
 			info.m_Usage = rhi::BufferUsageFlag::Vertex;
-			renderResources.m_VertexBuffer = m_Ctx( ).m_RenderDevice( ).CreateBuffer( info );
+			renderResources.m_VertexBuffer = m_Ctx().m_RenderDevice().CreateBuffer(info);
 
 		}
 		{ // Element buffer
 
 			rhi::BufferCreateInfo info{};
-			info.m_BufferSize = meshData.m_Indices.size( ) * sizeof( uint32 );
-			info.m_Data = meshData.m_Indices.data( );
-			info.m_DataSize = meshData.m_Indices.size( ) * sizeof( uint32 );
+			info.m_BufferSize = meshData.m_Indices.size() * sizeof(uint32);
+			info.m_Data = meshData.m_Indices.data();
+			info.m_DataSize = meshData.m_Indices.size() * sizeof(uint32);
 			info.m_Usage = rhi::BufferUsageFlag::Element;
-			renderResources.m_ElementBuffer = m_Ctx( ).m_RenderDevice( ).CreateBuffer( info );
-			renderResources.m_IndicesCount = meshData.m_Indices.size( );
+			renderResources.m_ElementBuffer = m_Ctx().m_RenderDevice().CreateBuffer(info);
+			renderResources.m_IndicesCount = meshData.m_Indices.size();
 
 		}
 
-		m_MeshToResources[ mesh ] = renderResources;
+		m_MeshToResources[mesh] = renderResources;
 
 		return renderResources;
 

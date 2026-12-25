@@ -14,7 +14,6 @@
 #include "Ecs/ComponentRegistry.hpp"
 
 #include "Ecs/EcsTypes.hpp"
-#include "Event/EventBus.hpp"
 #include "Core/Limits.hpp"
 #include "Ecs/ComponentPool.hpp"
 
@@ -33,10 +32,6 @@ namespace lum::ecs {
             m_ComponentPools[i] = other.m_ComponentPools[i];
             other.m_ComponentPools[i] = nullptr;
         }
-    }
-
-    void ComponentRegistry::Initialize(ev::EventBus& bus) {
-        m_EventBus = bus;
     }
 
     void ComponentRegistry::RemoveForEntity(EntityID entityId) {

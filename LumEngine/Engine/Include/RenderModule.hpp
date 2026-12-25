@@ -16,7 +16,7 @@
 #include "Core/Utils/SafePtr.hpp"
 #include "Rhi/Interfaces/Core/RhiDevice.hpp"
 #include "Rendering/Renderer.hpp"
-//#include "Render/RenderSystem.hpp"
+#include "Rendering/RenderSystem.hpp"
 
 namespace lum {
 
@@ -40,6 +40,7 @@ namespace lum {
 	public:
 
 		render::Renderer m_Renderer{};
+		render::RenderingSystem m_RenderingSystem{};
 
 		void Initialize(const RenderModuleCreateInfo& info);
 

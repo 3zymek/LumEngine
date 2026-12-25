@@ -53,15 +53,15 @@ namespace lum {
         auto& mgr = scene.GetECS();
         auto& hierarchy = mgr.GetHierarchy();
 
-        CTransform* transform = mgr.GetComponent<CTransform>(id);
-
-        transform->m_WorldMatrix = Matrix4(1.0f);
-        transform->m_WorldMatrix = Translate(transform->m_WorldMatrix, transform->m_Position);
-        transform->m_WorldMatrix = Rotate(transform->m_WorldMatrix, transform->m_Rotation);
-        transform->m_WorldMatrix = Scale(transform->m_WorldMatrix, transform->m_Scale);
-
-        if (CTransform* parentTransform = mgr.GetComponent<CTransform>(hierarchy.m_Parents[id]))
-            transform->m_WorldMatrix = parentTransform->m_WorldMatrix * transform->m_WorldMatrix;
+        auto parentTransform = mgr.GetComponent<CTransform>(hierarchy.m_Parents[id]);
+        mgr.ChangeComponent<CTransform>(id, [&](CTransform& transform) {
+            transform.m_WorldMatrix = Matrix4(1.0f);
+            transform.m_WorldMatrix = Translate(transform.m_WorldMatrix, transform.m_Position);
+            transform.m_WorldMatrix = Rotate(transform.m_WorldMatrix, transform.m_Rotation);
+            transform.m_WorldMatrix = Scale(transform.m_WorldMatrix, transform.m_Scale);
+            if (parentTransform)
+                transform.m_WorldMatrix = parentTransform().m_WorldMatrix * transform.m_WorldMatrix;
+        });
 
         if (hierarchy.m_Children.contains(id)) {
             for (EntityID child : hierarchy.m_Children[id])

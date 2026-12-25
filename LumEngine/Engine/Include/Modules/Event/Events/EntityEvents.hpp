@@ -16,21 +16,21 @@ namespace lum {
 	// Fired when a component of type tType is added to an entity.
 	template<ecs::detail::cComponent tType>
 	struct EComponentAdded : public Event {
-		EntityID m_Id{};
-		tType* m_Component = nullptr;
+		EntityID m_EntityId{};
+		SafePtr<const tType> m_Component = nullptr;
 	};
 
 	// Fired when a component of type tType is removed from an entity.
 	template<ecs::detail::cComponent tType>
 	struct EComponentRemoved : public Event {
-		EntityID m_Id{};
-		tType* m_Component = nullptr;
+		EntityID m_EntityId{};
+		SafePtr<const tType> m_Component = nullptr;
 	};
 
 	template<ecs::detail::cComponent tType>
 	struct EComponentChanged : public Event {
-		EntityHandle m_Entity{};
-		tType* m_Component = nullptr;
+		EntityID m_EntityId{};
+		SafePtr<const tType> m_Component = nullptr;
 	};
 
 } // namespace lum

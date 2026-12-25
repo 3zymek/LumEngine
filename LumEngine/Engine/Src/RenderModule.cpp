@@ -30,7 +30,7 @@ namespace lum {
 		ctx.m_EventBus = info.m_EventBus;
 
 		m_Renderer.Initialize(ctx, info.m_EventBus.Ref());
-		//m_RenderSys.Initialize( &m_Renderer );
+		m_RenderingSystem.Initialize(m_Renderer);
 
 	}
 

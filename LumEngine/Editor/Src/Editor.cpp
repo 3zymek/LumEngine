@@ -28,6 +28,11 @@
 #include "Event/Events/WindowEvents.hpp"
 #include "Platform/QtInputProvider.hpp"
 
+#include "Event/Events/EntityEvents.hpp"
+#include "Core/Utils/ResourceRegistry.hpp"
+#include "Ecs/Components/Mesh.hpp"
+#include "Rendering/MeshBuilder.hpp"
+
 namespace lum::editor {
 
 	void Editor::Initialize() {
@@ -147,11 +152,59 @@ namespace lum::editor {
 		info.m_Platform.m_InputProvider = m_InputProvider;
 		m_Engine.Initialize(info);
 
+		static auto meshFn = [&](const CStaticMesh& mesh, EntityID entity) {
+
+			if (mesh.m_Path == mesh.m_LastLoadedPath)
+				return;
+
+			if (mesh.m_Path == "")
+				return;
+
+			auto newMesh = ResourceRegistry::GetStatic().LoadResourceFromFile<ResourceType::Mesh>(
+				ResourceLoader::ResolveResourcePath(ResourceRoot::External, mesh.m_Path)
+			);
+			if (!ResourceRegistry::GetStatic().GetCachedMesh(newMesh))
+				return;
+
+			auto scene = m_Engine.Scene().m_SceneMgr.GetCurrentScene();
+			if (!scene)
+				return;
+
+			//GetOrCreateMeshRenderResources(newMesh);
+
+			scene().GetECS().ChangeComponentField(
+				entity,
+				&CStaticMesh::m_ResourceHandle,
+				newMesh
+			);
+
+			};
+
+		m_Engine.EventBus().SubscribePermanently<EComponentChanged<CStaticMesh>>(
+			[&](const EComponentChanged<CStaticMesh>& ev) {
+				meshFn(ev.m_Component.Ref(), ev.m_EntityId);
+			}
+		);
+
+		m_Engine.EventBus().SubscribePermanently<EComponentAdded<CStaticMesh>>(
+			[&](const EComponentAdded<CStaticMesh>& ev) {
+				meshFn(ev.m_Component.Ref(), ev.m_EntityId);
+			}
+		);
+
 		QTimer* timer = new QTimer(m_QWindow);
 		QObject::connect(
 			timer,
 			&QTimer::timeout,
 			[&]() {
+
+				if (input::IsKeyPressed(input::Key::G)) {
+					m_Engine.EventBus().Emit(EComponentChanged<CStaticMesh>{
+						.m_Component = m_Engine.Scene().m_SceneMgr.GetCurrentScene()().GetECS().GetComponent<CStaticMesh>(0),
+							.m_EntityId = 0
+					});
+					LUM_LOG_INFO("TEST");
+				}
 
 				m_Engine.BeginFrame();
 				m_EditorCamera.Update(m_Engine.GetDeltaTime(), m_Engine.Render().m_Renderer);

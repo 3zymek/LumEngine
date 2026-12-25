@@ -231,6 +231,7 @@ namespace lum {
 
 		mgr.Iterate<CCamera, CTransform>(
 			[&](CCamera& camera, CTransform& transform) {
+
 				ahi::ListenerAttributes attrs;
 
 				attrs.m_Position = transform.m_Position;

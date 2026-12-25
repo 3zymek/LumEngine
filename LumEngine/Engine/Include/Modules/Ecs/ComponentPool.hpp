@@ -28,7 +28,7 @@ namespace lum::ecs {
 	struct ComponentBasePool {
 		virtual bool Contains(EntityID entityId) = 0;      /* @brief Returns true if the entity has this component. */
 		virtual void Remove(EntityID entityId) = 0;       /* @brief Removes the component from the entity. */
-		virtual ComponentBase* GetBase(EntityID entityId) = 0;
+		virtual SafePtr<const ComponentBase> GetBase(EntityID entityId) = 0;
 		virtual StringView GetCategoryName() = 0;
 		virtual StringView GetDisplayName() = 0;
 		virtual uint64 GetTypeId() = 0;
@@ -75,7 +75,7 @@ namespace lum::ecs {
 			* @param entityId Target entity ID.
 			* @return Pointer to base component, or nullptr if not present.
 			*/
-			ComponentBase* GetBase(EntityID entityId) override {
+			SafePtr<const ComponentBase> GetBase(EntityID entityId) override {
 				return m_Components.Get(entityId);
 			}
 

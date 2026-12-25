@@ -14,8 +14,6 @@
 #include "Ecs/ComponentRegistry.hpp"
 #include "Core/Utils/TypeID.hpp"
 #include "Core/Utils/Assert.hpp"
-#include "Event/EventBus.hpp"
-#include "Event/Events/EntityEvents.hpp"
 
 namespace lum::ecs {
 
@@ -31,16 +29,13 @@ namespace lum::ecs {
     }
 
     template<detail::cComponent tType>
-    tType& ComponentRegistry::AddComponent(EntityID entityId, tType component) {
-        tType& result = GetPool<tType>().Add(entityId, component);
-        m_EventBus().Emit(EComponentAdded<tType>{.m_Id = entityId, .m_Component = &result});
-        return result;
+    const tType& ComponentRegistry::AddComponent(EntityID entityId, tType component) {
+        return GetPool<tType>().Add(entityId, component);
     }
 
     template<detail::cComponent tType>
     void ComponentRegistry::RemoveComponent(EntityID entityId) {
-        GetPool<tType>().Remove(entityId);
-        m_EventBus().Emit(EComponentRemoved<tType>{.m_Id = entityId});
+        return GetPool<tType>().Remove(entityId);
     }
 
     template<detail::cComponent tType>

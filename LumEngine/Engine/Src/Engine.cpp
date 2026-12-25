@@ -64,6 +64,7 @@ namespace lum {
 	}
 	void Engine::EndFrame() {
 
+		m_RenderModule.m_RenderingSystem.Update(m_SceneModule.m_SceneMgr.GetCurrentScene());
 		m_RenderModule.m_Renderer.EndFrame();
 
 		if (m_MaxFps <= 0) {

@@ -333,7 +333,11 @@ namespace lum::render {
 
 	void GeometryPass::draw_mesh(const RenderInstance& instance, rhi::CommandBuffer& cmdBuffer) noexcept {
 
-		const auto& renderResources = m_MeshBuilder.GetOrCreateMeshRenderResources(instance.m_StaticMesh().m_ResourceHandle);
+		const auto renderResourcesOpt = m_MeshBuilder.GetOrCreateMeshRenderResources(instance.m_StaticMesh().m_ResourceHandle);
+		if (!renderResourcesOpt)
+			return;
+
+		const auto& renderResources = renderResourcesOpt.Value();
 
 		rhi::cmd::BindVertexBuffers bindVertexBuffers{};
 		bindVertexBuffers.m_BufferHandles.PushBack(renderResources.m_VertexBuffer);

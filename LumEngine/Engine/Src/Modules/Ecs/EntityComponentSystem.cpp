@@ -25,7 +25,7 @@ namespace lum::ecs {
     }
 
     void ECS::Initialize(ev::EventBus& bus) {
-        m_ComponentRegistry.Initialize(bus);
+        m_EventBus = bus;
     }
 
 }

@@ -17,11 +17,9 @@
 #include "Ecs/ComponentPool.hpp"
 #include "Ecs/EcsTypes.hpp"
 
-namespace lum::ev {
-    class EventBus;
-}
-
 namespace lum::ecs {
+
+    class ECS;
 
     class ComponentRegistry {
     public:
@@ -30,10 +28,6 @@ namespace lum::ecs {
         ~ComponentRegistry();
         ComponentRegistry(ComponentRegistry&& other);
 
-        /* @brief Binds the registry to the event bus used for component lifecycle events.
-        * @param bus Event bus that receives component lifecycle events.
-        */
-        void Initialize(ev::EventBus& bus);
 
         /* @brief Adds a component to an entity.
         * @param entityId Target entity ID.
@@ -41,7 +35,7 @@ namespace lum::ecs {
         * @return Reference to the stored component.
         */
         template<detail::cComponent tType>
-        tType& AddComponent(EntityID entityId, tType component = {});
+        const tType& AddComponent(EntityID entityId, tType component = {});
 
         /* @brief Removes a component from an entity.
         * @param entityId Target entity ID.
@@ -79,9 +73,10 @@ namespace lum::ecs {
 
     private:
 
+        friend class ECS;
+
         // Per-type component pool
         ComponentBasePool* m_ComponentPools[limits::k_MaxComponentTypes]{};
-        SafePtr<ev::EventBus> m_EventBus = nullptr;
 
         /* @brief Deletes all allocated component pools. */
         void destroy_pools();

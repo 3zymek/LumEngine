@@ -34,7 +34,7 @@ namespace lum {
 		class ECS {
 		public:
 
-			/** @brief Connects the ECS to the event bus used for component events. */
+			/* @brief Connects the ECS to the event bus used for component events. */
 			void Initialize(ev::EventBus& bus);
 
 			//=========================================================================
@@ -67,7 +67,7 @@ namespace lum {
 			* @return Reference to the newly added component.
 			*/
 			template<detail::cComponent tType>
-			tType& AddComponent(EntityHandle entity, tType component = {});
+			const tType& AddComponent(EntityHandle entity, tType component = {});
 
 			/* @brief Adds a component of type tType to the given entity.
 			* @param entityId  Target entity ID.
@@ -75,7 +75,13 @@ namespace lum {
 			* @return Reference to the newly added component.
 			*/
 			template<detail::cComponent tType>
-			tType& AddComponent(EntityID entityId, tType component = {});
+			const tType& AddComponent(EntityID entityId, tType component = {});
+
+			template<detail::cComponent tType, typename tField>
+			void ChangeComponentField(EntityID entityId, tField tType::* field, const tField& value);
+
+			template<detail::cComponent tType, typename tCallback>
+			void ChangeComponent(EntityID entityId, tCallback&& callback);
 
 			//=========================================================================
 			// Component get
@@ -86,14 +92,14 @@ namespace lum {
 			* @return Pointer to component, or nullptr if not present.
 			*/
 			template<detail::cComponent tType>
-			tType* GetComponent(EntityHandle entity);
+			SafePtr<const tType> GetComponent(EntityHandle entity);
 
 			/* @brief Returns a pointer to the component of type tType on the given entity.
 			* @param entityId Target entity ID.
 			* @return Pointer to component, or nullptr if not present.
 			*/
 			template<detail::cComponent tType>
-			tType* GetComponent(EntityID entityId);
+			SafePtr<const tType> GetComponent(EntityID entityId);
 
 			//=========================================================================
 			// Component remove
@@ -160,7 +166,7 @@ namespace lum {
 			* @param callback Callable with signature (EntityID, tFirst&, tRest&...).
 			*/
 			template<detail::cComponent tFirst, detail::cComponent... tRest, typename tCallback>
-			void EachWithID(tCallback&& callback);
+			void EachWithID(tCallback callback);
 
 			/* @brief Iterates over all component pools that contain the given entity.
 			* @param entityId Target entity ID.
@@ -176,6 +182,8 @@ namespace lum {
 			EntityRegistry m_EntityRegistry{};
 			ComponentRegistry m_ComponentRegistry{};
 			EntityHierarchy m_Hierarchy{};
+
+			SafePtr<ev::EventBus> m_EventBus = nullptr;
 
 		};
 

@@ -34,6 +34,8 @@
 #include "Rendering/Passes/LightPass.hpp"
 #include "Rendering/RenderingTypes.hpp"
 
+#include "Event/Events/EntityEvents.hpp"
+
 namespace lum::render {
 
 	void Renderer::Initialize(const RendererContext& ctx, ev::EventBus& bus) {

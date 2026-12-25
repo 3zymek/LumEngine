@@ -35,7 +35,7 @@ namespace std {
 
 	template<>
 	struct hash<lum::ResourceMeshHandle> {
-		size_t operator()( const lum::ResourceMeshHandle& handle ) const noexcept {
+		size_t operator()(const lum::ResourceMeshHandle& handle) const noexcept {
 			size_t seed = std::hash<uint32_t>{}(handle.m_Id);
 			const size_t generationHash = std::hash<uint32_t>{}(handle.m_Generation);
 
@@ -51,9 +51,9 @@ namespace lum::render {
 	class MeshBuilder {
 	public:
 
-		void Initialize( SafePtr<RendererContext> ctx );
+		void Initialize(SafePtr<RendererContext> ctx);
 
-		MeshRenderResources GetOrCreateMeshRenderResources( ResourceMeshHandle handle ) noexcept;
+		Optional<MeshRenderResources> GetOrCreateMeshRenderResources(ResourceMeshHandle handle) noexcept;
 
 	private:
 

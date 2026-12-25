@@ -26,13 +26,39 @@ namespace lum::ecs {
 	//=======================================================//
 
 	template<detail::cComponent tType>
-	tType& ECS::AddComponent(EntityHandle entity, tType component) {
-		return m_ComponentRegistry.AddComponent<tType>(entity.m_Id, component);
+	const tType& ECS::AddComponent(EntityHandle entity, tType component) {
+		return AddComponent<tType>(entity.m_Id, component);
 	}
 
 	template<detail::cComponent tType>
-	tType& ECS::AddComponent(EntityID entityId, tType component) {
-		return m_ComponentRegistry.AddComponent<tType>(entityId, component);
+	const tType& ECS::AddComponent(EntityID entityId, tType component) {
+		const tType& result = m_ComponentRegistry.AddComponent<tType>(entityId, component);
+		m_EventBus().Emit(EComponentAdded<tType>{.m_EntityId = entityId, .m_Component = &result});
+		return result;
+	}
+
+	template<detail::cComponent tType, typename tField>
+	void ECS::ChangeComponentField(EntityID entityId, tField tType::* field, const tField& value) {
+		auto* component = m_ComponentRegistry.GetComponent<tType>(entityId);
+		if (!component)
+			return;
+		component->*field = value;
+		m_EventBus().Emit(EComponentChanged<tType>{
+			.m_EntityId = entityId,
+				.m_Component = component
+		});
+	}
+
+	template<detail::cComponent tType, typename tCallback>
+	void ECS::ChangeComponent(EntityID entityId, tCallback&& callback) {
+		auto* component = m_ComponentRegistry.GetComponent<tType>(entityId);
+		if (!component)
+			return;
+		callback(*component);
+		m_EventBus().Emit(EComponentChanged<tType>{
+			.m_EntityId = entityId,
+				.m_Component = component
+		});
 	}
 
 	//=======================================================//
@@ -40,12 +66,12 @@ namespace lum::ecs {
 	//=======================================================//
 
 	template<detail::cComponent tType>
-	tType* ECS::GetComponent(EntityHandle entity) {
-		return m_ComponentRegistry.GetComponent<tType>(entity.m_Id);
+	SafePtr<const tType> ECS::GetComponent(EntityHandle entity) {
+		return GetComponent<tType>(entity.m_Id);
 	}
 
 	template<detail::cComponent tType>
-	tType* ECS::GetComponent(EntityID entityId) {
+	SafePtr<const tType> ECS::GetComponent(EntityID entityId) {
 		return m_ComponentRegistry.GetComponent<tType>(entityId);
 	}
 
@@ -56,12 +82,13 @@ namespace lum::ecs {
 
 	template<detail::cComponent tType>
 	void ECS::RemoveComponent(EntityHandle entity) {
-		m_ComponentRegistry.RemoveComponent<tType>(entity.m_Id);
+		RemoveComponent<tType>(entity.m_Id);
 	}
 
 	template<detail::cComponent tType>
 	void ECS::RemoveComponent(EntityID entityId) {
 		m_ComponentRegistry.RemoveComponent<tType>(entityId);
+		m_EventBus().Emit(EComponentRemoved<tType>{.m_EntityId = entityId});
 	}
 
 
@@ -102,19 +129,19 @@ namespace lum::ecs {
 			if constexpr (sizeof...(tRest) > 0)
 				hasAll = HasComponents<tFirst, tRest...>(id);
 			if (hasAll)
-				callback(*component, *GetComponent<tRest>(id)...);
+				callback(*component, *m_ComponentRegistry.GetComponent<tRest>(id)...);
 		}
 	}
 
 	template<detail::cComponent tFirst, detail::cComponent... tRest, typename tCallback>
-	void ECS::EachWithID(tCallback&& callback) {
+	void ECS::EachWithID(tCallback callback) {
 		auto& pool = m_ComponentRegistry.GetPool<tFirst>();
 		for (auto [id, component] : pool.m_Components.Each()) {
 			bool hasAll = true;
 			if constexpr (sizeof...(tRest) > 0)
 				hasAll = HasComponents<tFirst, tRest...>(id);
 			if (hasAll)
-				callback(id, *component, *GetComponent<tRest>(id)...);
+				callback(id, *component, *m_ComponentRegistry.GetComponent<tRest>(id)...);
 		}
 	}
 

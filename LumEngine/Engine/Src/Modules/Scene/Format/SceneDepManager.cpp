@@ -83,18 +83,18 @@ namespace lum::fmt {
 
 			scene.GetECS().ForEachComponent(
 				entityId,
-				[&](ComponentBase* comp, ecs::ComponentBasePool* pool) {
+				[&](SafePtr<const ComponentBase> comp, ecs::ComponentBasePool* pool) {
 					auto it = s_TypeIdInfoLookup.find(pool->GetTypeId());
 					if (it != s_TypeIdInfoLookup.end() && (it->second && it->second->m_SerializeFn)) {
-						it->second->m_SerializeFn(sb, comp);
+						it->second->m_SerializeFn(sb, const_cast<ComponentBase*>(comp.Ptr()));
 					}
 				});
 
 			sb.AppendLine("}");
 
-		});
+			});
 
-			FileSystem::WriteAllText(scene.GetScenePath(), sb.ToString());
+		FileSystem::WriteAllText(scene.GetScenePath(), sb.ToString());
 
 	}
 
@@ -171,7 +171,7 @@ namespace lum::fmt {
 					}
 					else {
 						throw DeserializeException(
-							"Unknown property at line %llu in file %s",
+							"Unknown property at line {} in file {}",
 							tokens[i].m_Line,
 							tokens[i].m_FilePath.ToString().c_str()
 						);

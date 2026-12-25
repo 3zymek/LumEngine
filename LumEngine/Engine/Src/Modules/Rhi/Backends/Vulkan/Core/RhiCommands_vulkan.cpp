@@ -112,7 +112,14 @@ namespace lum::rhi::vk {
 
 				if (vkCmdBuffer == VK_NULL_HANDLE ||
 					!m_Buffers.Contains(cmd.m_BufferHandle)) {
-					LUM_LOG_WARN("BindElementBuffer: Skipping index-buffer bind; commandBufferNull={}, bufferId={}, bufferGeneration={}, handleExists={}, offset={}.", static_cast<uint32>(vkCmdBuffer == VK_NULL_HANDLE), cmd.m_BufferHandle.m_Id, cmd.m_BufferHandle.m_Generation, static_cast<uint32>(m_Buffers.Contains(cmd.m_BufferHandle)), cmd.m_StartingOffset);
+					LUM_LOG_WARN(
+						"BindElementBuffer: Skipping index-buffer bind; commandBufferNull={}, bufferId={}, bufferGeneration={}, handleExists={}, offset={}.",
+						static_cast<uint32>(vkCmdBuffer == VK_NULL_HANDLE),
+						cmd.m_BufferHandle.m_Id,
+						cmd.m_BufferHandle.m_Generation,
+						static_cast<uint32>(m_Buffers.Contains(cmd.m_BufferHandle)),
+						cmd.m_StartingOffset
+					);
 					return;
 				}
 
@@ -144,7 +151,13 @@ namespace lum::rhi::vk {
 					count == 0 ||
 					count > k_MaxVertexBufferBindCount ||
 					cmd.m_FirstBinding > std::numeric_limits<uint32>::max() - count) {
-					LUM_LOG_WARN("BindVertexBuffers: Skipping bind; commandBufferNull={}, bufferCount={}, maxCount={}, firstBinding={}.", static_cast<uint32>(vkCmdBuffer == VK_NULL_HANDLE), count, k_MaxVertexBufferBindCount, cmd.m_FirstBinding);
+					LUM_LOG_WARN(
+						"BindVertexBuffers: Skipping bind; commandBufferNull={}, bufferCount={}, maxCount={}, firstBinding={}.",
+						static_cast<uint32>(vkCmdBuffer == VK_NULL_HANDLE),
+						count,
+						k_MaxVertexBufferBindCount,
+						cmd.m_FirstBinding
+					);
 					return;
 				}
 
@@ -588,11 +601,11 @@ namespace lum::rhi::vk {
 					m_BoundPipelineLayout == VK_NULL_HANDLE ||
 					!m_ResourceSets.Contains(cmd.m_SetHandle)) {
 					LUM_LOG_WARN(
-						"BindResourceSet: Skipping bind; commandBufferNull={}, pipelineLayoutNull={}, setId={}, setGeneration={}, setExists={}.", 
-						static_cast<uint32>(vkCmdBuffer == VK_NULL_HANDLE), 
-						static_cast<uint32>(m_BoundPipelineLayout == VK_NULL_HANDLE), 
-						cmd.m_SetHandle.m_Id, 
-						cmd.m_SetHandle.m_Generation, 
+						"BindResourceSet: Skipping bind; commandBufferNull={}, pipelineLayoutNull={}, setId={}, setGeneration={}, setExists={}.",
+						static_cast<uint32>(vkCmdBuffer == VK_NULL_HANDLE),
+						static_cast<uint32>(m_BoundPipelineLayout == VK_NULL_HANDLE),
+						cmd.m_SetHandle.m_Id,
+						cmd.m_SetHandle.m_Generation,
 						static_cast<uint32>(m_ResourceSets.Contains(cmd.m_SetHandle))
 					);
 					return;
