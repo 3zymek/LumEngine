@@ -20,15 +20,12 @@
 
 namespace lum {
 
-	class PlatformModule;
-	class ResourceModule;
 	namespace ev { class EventBus; }
 
-	struct RenderModuleCreateInfo {
+	struct LUM_API RenderModuleCreateInfo {
 
-		SafePtr<rhi::IRenderDevice> m_RenderDevice = nullptr;
-		SafePtr<ResourceModule> m_ResourceModule = nullptr;
-		SafePtr<ev::EventBus> m_EventBus = nullptr;
+		rhi::IRenderDevice& m_RenderDevice;
+		ev::EventBus& m_EventBus;
 		uint32 m_ViewportWidth = 1280;
 		uint32 m_ViewportHeight = 720;
 
@@ -36,7 +33,7 @@ namespace lum {
 
 	// Owns the renderer and render system.
 	// Must be initialized after PlatformModule and ResourceModule.
-	class LUM_API RenderModule {
+	class RenderModule {
 	public:
 
 		render::Renderer m_Renderer{};

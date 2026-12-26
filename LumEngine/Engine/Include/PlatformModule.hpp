@@ -31,14 +31,6 @@ namespace lum {
 	*/
 	struct PlatformModuleCreateInfo {
 
-		/* @brief Optional external render context override.
-		*
-		* If provided (non-null), PlatformModule skips creating m_DefaultRenderContext
-		* and binds m_ActiveRenderContext directly to this pointer. Leave nullptr to
-		* allow the engine to instantiate its default context and create all essentials for rendering.
-		*/
-		//SafePtr<IRenderContext> m_CustomRenderContext = nullptr;
-
 		/* @brief Optional custom input handling subsystem.
 		*
 		* Allows overriding the default OS window input polling provider with a
@@ -65,7 +57,7 @@ namespace lum {
 	private:
 
 		template<RenderingBackend tBackend>
-		void setup_rendering_context( EngineCreateInfo::Platform& info, ev::EventBus& bus );
+		void setup_rendering_context(EngineCreateInfo::Platform& info, ev::EventBus& bus);
 
 	};
 

@@ -11,7 +11,6 @@
 /* \                                                 / */
 /*******************************************************/
 
-
 // Header impl file
 #include "RenderModule.hpp"
 
@@ -19,7 +18,6 @@
 #include "PlatformModule.hpp"
 #include "Rendering/Renderer.hpp"
 #include "Rendering/RenderingTypes.hpp"
-#include "ResModule.hpp"
 
 namespace lum {
 
@@ -29,7 +27,7 @@ namespace lum {
 		ctx.m_RenderDevice = info.m_RenderDevice;
 		ctx.m_EventBus = info.m_EventBus;
 
-		m_Renderer.Initialize(ctx, info.m_EventBus.Ref());
+		m_Renderer.Initialize(ctx, info.m_EventBus);
 		m_RenderingSystem.Initialize(m_Renderer);
 
 	}

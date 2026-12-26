@@ -35,7 +35,6 @@ namespace lum {
 			void Initialize(const RendererContext& ctx, ev::EventBus& bus);
 			void SubmitInstance(const RenderInstance& instance) noexcept;
 			void UpdateCameraData(const CameraData& data) noexcept;
-
 			void BeginFrame();
 			void EndFrame();
 

@@ -21,16 +21,15 @@
 
 namespace lum {
 
+    namespace ev { class EventBus; }
+
     /* @brief Manages loading, storing and switching between scenes.
     *  Scenes are keyed by a 64-bit hash derived from their file path.
     */
     class LUM_API SceneManager {
     public:
 
-        /* @brief Initializes the manager with all required resource managers and renderer.
-        *  @param ctx Context struct containing valid pointers to all subsystem managers.
-        */
-        void Initialize(SceneManagerContext& ctx);
+        SceneManager(ev::EventBus& bus) noexcept;
 
         /* @brief Loads and sets the active scene from a given file path.
         *  If the scene is already cached, switches to it directly.
@@ -54,7 +53,7 @@ namespace lum {
     private:
 
         /* @brief Cached context holding all resource manager references. */
-        SceneManagerContext m_Ctx{};
+        ev::EventBus& m_EventBus;
 
         fmt::SceneDependencyManager m_SceneDependencyMgr{};
 

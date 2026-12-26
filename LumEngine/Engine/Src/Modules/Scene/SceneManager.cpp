@@ -14,6 +14,7 @@
 #include "Ecs/EntityComponentSystem.hpp"
 #include "Ecs/Components/Transform.hpp"
 #include "Scene/Scene.hpp"
+#include "Event/EventBus.hpp"
 
 namespace lum {
 
@@ -21,11 +22,9 @@ namespace lum {
 	// Public
 	//---------------------------------------------------------
 
-	void SceneManager::Initialize(SceneManagerContext& ctx) {
-
-		m_Ctx = ctx;
-		m_SceneDependencyMgr.Initialize(m_Ctx);
-
+	SceneManager::SceneManager(ev::EventBus& bus) noexcept : m_EventBus(bus) {
+		SceneManagerContext ctx{ .m_EventBus = m_EventBus };
+		m_SceneDependencyMgr.Initialize(ctx);
 	}
 
 	void SceneManager::SetScene(const Path& scenePath) {
@@ -66,7 +65,7 @@ namespace lum {
 		}
 
 		Scene scene{};
-		scene.Initialize(m_Ctx.m_EventBus());
+		scene.Initialize(m_EventBus);
 
 		m_SceneDependencyMgr.Deserialize(scene, tokenizer);
 		m_Scenes.emplace(hash, std::move(scene));

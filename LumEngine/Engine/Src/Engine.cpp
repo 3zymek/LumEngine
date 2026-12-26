@@ -37,16 +37,11 @@ namespace lum {
 		m_Platform.Initialize(info, m_EventBus);
 
 		{
-			RenderModuleCreateInfo desc{};
-			desc.m_EventBus = m_EventBus;
-			desc.m_RenderDevice = m_Platform.m_RenderDevice();
+			RenderModuleCreateInfo desc{
+				.m_RenderDevice = m_Platform.m_RenderDevice.Ref(),
+				.m_EventBus = m_EventBus
+			};
 			m_RenderModule.Initialize(desc);
-		}
-
-		{
-			SceneModuleCreateInfo desc{};
-			desc.m_EventBus = m_EventBus;
-			m_SceneModule.Initialize(desc);
 		}
 
 	}
@@ -67,7 +62,7 @@ namespace lum {
 		m_RenderModule.m_RenderingSystem.Update(m_SceneModule.m_SceneMgr.GetCurrentScene());
 		m_RenderModule.m_Renderer.EndFrame();
 
-		if (m_MaxFps <= 0) {
+		if (m_MaxFps > 0) {
 
 			const auto frameTime = Clock::now() - m_FrameStart;
 			const auto targetFrameTime = std::chrono::duration<double>(1.0 / m_MaxFps);

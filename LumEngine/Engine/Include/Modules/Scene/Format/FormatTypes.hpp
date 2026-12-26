@@ -20,7 +20,7 @@ namespace lum {
 	namespace ev { class EventBus; }
 
 	struct SceneManagerContext {
-		SafePtr<ev::EventBus> m_EventBus = nullptr;
+		ev::EventBus& m_EventBus;
 	};
 
 	namespace fmt {
@@ -44,7 +44,7 @@ namespace lum {
 			std::unordered_map<uint64, EntityID> m_PersistentToEntity{};
 			std::unordered_map<EntityID, std::vector<EntityID>> m_PersistentChildren{};
 			EntityID m_CurrentEntity{};
-			SceneManagerContext m_Ctx{};
+			SafePtr<SceneManagerContext> m_Ctx = nullptr;
 		};
 
 		using DeserializeFn = void(*)(std::vector<Token>&, int32&, DeserializeContext&);

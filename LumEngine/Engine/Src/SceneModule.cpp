@@ -6,19 +6,11 @@
 
 #include "SceneModule.hpp"
 #include "RenderModule.hpp"
-#include "ResModule.hpp"
 #include "AudioModule.hpp"
 #include "Event/EventBus.hpp"
 
 namespace lum {
 
-	void SceneModule::Initialize(const SceneModuleCreateInfo& info) {
-
-		SceneManagerContext ctx{};
-		ctx.m_EventBus = info.m_EventBus;
-
-		m_SceneMgr.Initialize(ctx);
-
-	}
+	SceneModule::SceneModule(ev::EventBus& eventBus) noexcept : m_SceneMgr(eventBus) {}
 
 } // namespace lum

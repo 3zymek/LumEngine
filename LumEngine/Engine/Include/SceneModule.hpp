@@ -23,22 +23,13 @@ namespace lum {
 	class AudioModule;
 	namespace ev { class EventBus; }
 
-	struct LUM_API SceneModuleCreateInfo {
-
-		SafePtr<RenderModule>	m_RenderModule = nullptr;
-		SafePtr<AudioModule>	m_AudioModule = nullptr;
-		SafePtr<ev::EventBus>	m_EventBus = nullptr;
-
-	};
-
 	// Owns the scene manager and wires it up with all engine subsystems.
-	// Must be initialized last — depends on platform, resources, render and audio.
 	class LUM_API SceneModule {
 	public:
 
-		SceneManager m_SceneMgr{};
+		SceneModule(ev::EventBus& eventBus) noexcept;
 
-		void Initialize(const SceneModuleCreateInfo& info);
+		SceneManager m_SceneMgr;
 
 	};
 
