@@ -20,7 +20,7 @@
 class QTreeWidget;
 
 namespace lum {
-    class SceneManager;
+    class Scene;
 }
 
 namespace lum::editor {
@@ -31,15 +31,13 @@ namespace lum::editor {
 
     public:
 
-        void Initialize(SceneManager& mgr);
-        void Update();
+        void Initialize();
+        void Update(SafePtr<Scene> scene);
 
     private:
 
         usize m_LastEntityCount = 0;
-
         QTreeWidget* m_Tree = nullptr;
-        SafePtr<SceneManager> m_SceneManager = nullptr;
 
     };
 

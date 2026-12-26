@@ -52,7 +52,7 @@ namespace lum::editor {
 		info.m_General.m_ProjectDir = "/Users/br.eeziak/Desktop/lumen_assets";
 #		endif
 
-		m_Engine.EventBus().SubscribePermanently<lum::EWindowResized>(
+		m_Engine.GetEventBus().SubscribePermanently<lum::EWindowResized>(
 			[&](const lum::EWindowResized& ev) {
 				lum::float64 ar = static_cast<lum::float64>(ev.m_Width) / static_cast<lum::float64>(ev.m_Height);
 				m_EditorCamera.SetAspectRatio(ar);
@@ -62,7 +62,7 @@ namespace lum::editor {
 		setup_viewport(info);
 
 		m_Console.Initialize();
-		m_SceneHierarchy.Initialize(m_Engine.Scene().m_SceneMgr);
+		m_SceneHierarchy.Initialize();
 
 		auto* compInspector = new QLabel("Component inspector");
 		auto* fileSystem = new QLabel("File system");
@@ -140,7 +140,7 @@ namespace lum::editor {
 
 		m_QWindow->show();
 
-		QTimer::singleShot(0, m_QWindow, [=]() {
+		QTimer::singleShot(0, m_QWindow, [=, this]() {
 			m_QWindow->resizeDocks(
 				{ inspectorDock, viewportDock },
 				{ 250, 1000 },
@@ -166,11 +166,9 @@ namespace lum::editor {
 			if (!ResourceRegistry::GetStatic().GetCachedMesh(newMesh))
 				return;
 
-			auto scene = m_Engine.Scene().m_SceneMgr.GetCurrentScene();
+			auto scene = m_Engine.GetCurrentScene();
 			if (!scene)
 				return;
-
-			//GetOrCreateMeshRenderResources(newMesh);
 
 			scene().GetECS().ChangeComponentField(
 				entity,
@@ -180,13 +178,13 @@ namespace lum::editor {
 
 			};
 
-		m_Engine.EventBus().SubscribePermanently<EComponentChanged<CStaticMesh>>(
+		m_Engine.GetEventBus().SubscribePermanently<EComponentChanged<CStaticMesh>>(
 			[&](const EComponentChanged<CStaticMesh>& ev) {
 				meshFn(ev.m_Component.Ref(), ev.m_EntityId);
 			}
 		);
 
-		m_Engine.EventBus().SubscribePermanently<EComponentAdded<CStaticMesh>>(
+		m_Engine.GetEventBus().SubscribePermanently<EComponentAdded<CStaticMesh>>(
 			[&](const EComponentAdded<CStaticMesh>& ev) {
 				meshFn(ev.m_Component.Ref(), ev.m_EntityId);
 			}
@@ -198,16 +196,11 @@ namespace lum::editor {
 			&QTimer::timeout,
 			[&]() {
 
-				if (input::IsKeyPressed(input::Key::G)) {
-					m_Engine.EventBus().Emit(EComponentChanged<CStaticMesh>{
-						.m_Component = m_Engine.Scene().m_SceneMgr.GetCurrentScene()().GetECS().GetComponent<CStaticMesh>(0),
-							.m_EntityId = 0
-					});
-					LUM_LOG_INFO("TEST");
-				}
-
 				m_Engine.BeginFrame();
-				m_EditorCamera.Update(m_Engine.GetDeltaTime(), m_Engine.Render().m_Renderer);
+				m_EditorCamera.Update(
+					m_Engine.GetDeltaTime(),
+					m_Engine.GetRenderer()
+				);
 
 				m_Engine.Tick();
 
@@ -216,19 +209,16 @@ namespace lum::editor {
 				m_InputProvider().Update();
 
 				m_Console.Update();
-				m_SceneHierarchy.Update();
+				m_SceneHierarchy.Update(m_Engine.GetCurrentScene());
 
 			}
 		);
 		timer->start(0);
 
-		m_Engine.Scene().m_SceneMgr.SetScene(
+		m_Engine.SetScene(
 			ResourceLoader::ResolveResourcePath(ResourceRoot::External, "test.lsc")
 		);
-		auto scene = m_Engine.Scene().m_SceneMgr.GetCurrentScene();
-		scene().GetECS().CreateEntity();
-		scene().GetECS().CreateEntity();
-		scene().GetECS().CreateEntity();
+		auto scene = m_Engine.GetCurrentScene();
 
 	}
 
@@ -243,7 +233,7 @@ namespace lum::editor {
 	}
 
 	void Editor::setup_viewport(EngineCreateInfo& info) {
-		m_Viewport.Initialize(m_Engine.EventBus());
+		m_Viewport.Initialize(m_Engine.GetEventBus());
 		m_Viewport.SetupSurface(info);
 		//m_QWindow->show();
 		m_InputProvider = OwningPtr<QtInputProvider>::Create();

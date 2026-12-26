@@ -53,6 +53,8 @@ namespace lum {
 			/* @brief Returns the entity hierarchy owned by this ECS. */
 			const EntityHierarchy& GetHierarchy() const noexcept { return m_Hierarchy; }
 
+			usize EntitiesCount() const noexcept { return m_EntityRegistry.EntitiesCount(); }
+
 			/* @brief Calls a function for every currently registered entity. */
 			template<typename tCallback>
 			void ForEachEntity(tCallback&& callback) { m_EntityRegistry.ForEach(static_cast<tCallback&&>(callback)); }
@@ -177,9 +179,10 @@ namespace lum {
 
 		private:
 
-			// Component storage and lifecycle events are owned by ComponentRegistry.
+			// ECS coordinates the complete entity lifecycle. EntityRegistry stores
+			// handles only; components and hierarchy links are removed by ECS.
 
-			EntityRegistry m_EntityRegistry{};
+			detail::EntityRegistry m_EntityRegistry{};
 			ComponentRegistry m_ComponentRegistry{};
 			EntityHierarchy m_Hierarchy{};
 

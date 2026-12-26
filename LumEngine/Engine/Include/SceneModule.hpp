@@ -27,7 +27,7 @@ namespace lum {
 	class LUM_API SceneModule {
 	public:
 
-		SceneModule(ev::EventBus& eventBus) noexcept;
+		explicit SceneModule(ev::EventBus& eventBus) noexcept;
 
 		SceneManager m_SceneMgr;
 

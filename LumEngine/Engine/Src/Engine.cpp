@@ -27,6 +27,8 @@ namespace lum {
 	// Public
 	//=======================================================//
 
+	Engine::Engine() : m_SceneModule(m_EventBus) {}
+
 	void Engine::Initialize(EngineCreateInfo& info) {
 
 		ResourceLoader::SetRoot(LUM_INTERNAL_ASSETS_DIR);
@@ -45,6 +47,11 @@ namespace lum {
 		}
 
 	}
+
+	void Engine::SetScene(const Path& path) {
+		m_SceneModule.m_SceneMgr.SetScene(path);
+	}
+
 	void Engine::BeginFrame() {
 
 		m_FrameStart = Clock::now();
@@ -57,6 +64,7 @@ namespace lum {
 		m_RenderModule.m_Renderer.BeginFrame();
 
 	}
+
 	void Engine::EndFrame() {
 
 		m_RenderModule.m_RenderingSystem.Update(m_SceneModule.m_SceneMgr.GetCurrentScene());
@@ -77,6 +85,7 @@ namespace lum {
 		m_LastDelta = Clock::now();
 
 	}
+
 	void Engine::Tick() {
 
 		auto scene = m_SceneModule.m_SceneMgr.GetCurrentScene();
@@ -89,14 +98,25 @@ namespace lum {
 		m_AudioModule.m_AudioDevice().SubmitFrame();
 
 	}
+
 	void Engine::Finalize() {
-
 		m_Platform.Finalize();
-
 	}
 
-	float64 Engine::GetDeltaTime() const noexcept {
+	auto Engine::GetDeltaTime() const noexcept -> float64 {
 		return m_DeltaTime;
+	}
+
+	auto Engine::GetEventBus() noexcept -> ev::EventBus& {
+		return m_EventBus;
+	}
+
+	auto Engine::GetRenderer() noexcept -> render::Renderer& {
+		return m_RenderModule.m_Renderer;
+	}
+
+	auto Engine::GetCurrentScene() noexcept -> SafePtr<Scene> {
+		return m_SceneModule.m_SceneMgr.GetCurrentScene();
 	}
 
 } // namespace lum

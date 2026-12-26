@@ -16,7 +16,7 @@
 
 #include "Ecs/EcsTypes.hpp"
 
-namespace lum::ecs {
+namespace lum::ecs::detail {
 
     EntityHandle EntityRegistry::CreateEntity() noexcept {
 
@@ -31,5 +31,12 @@ namespace lum::ecs {
         m_Entities.Remove(entity);
 
     }
+    bool EntityRegistry::Contains(EntityHandle entity) const noexcept {
+        return m_Entities.Contains(entity);
+    }
 
-} // namespace lum::ecs
+    usize EntityRegistry::EntitiesCount() const noexcept {
+        return m_Entities.DenseSize();
+    }
+
+} // namespace lum::ecs::detail

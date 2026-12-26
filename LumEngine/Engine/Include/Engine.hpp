@@ -23,27 +23,29 @@
 #include "Core/CoreDefines.hpp"
 #include "Core/CoreTypes.hpp"
 #include "Event/EventBus.hpp"
-#include "Platform/FileSystem/Path.hpp"
+#include "Core/Utils/SafePtr.hpp"
 
 namespace lum {
 
-	class LUM_API Engine {
+	class Path;
+	class Scene;
+
+	class LUM_API Engine final {
 	public:
 
+		Engine();
+
 		void Initialize(EngineCreateInfo& info);
-		void SetScene(const Path& path) { m_SceneModule.m_SceneMgr.SetScene(path); }
+		void SetScene(const Path& path);
 		void BeginFrame();
 		void EndFrame();
 		void Tick();
 		void Finalize();
-		bool Running() { return m_Platform.m_Window.Value().IsOpen(); }
-		float64 GetDeltaTime() const noexcept;
 
-		ev::EventBus& EventBus() { return m_EventBus; }
-		AudioModule& Audio() { return m_AudioModule; }
-		PlatformModule& Platform() { return m_Platform; }
-		RenderModule& Render() { return m_RenderModule; }
-		SceneModule& Scene() { return m_SceneModule; }
+		auto GetDeltaTime() const noexcept -> float64;
+		auto GetEventBus() noexcept -> ev::EventBus&;
+		auto GetRenderer() noexcept -> render::Renderer&;
+		auto GetCurrentScene() noexcept -> SafePtr<Scene>;
 
 	private:
 
@@ -60,7 +62,7 @@ namespace lum {
 		AudioModule		m_AudioModule{};
 		PlatformModule	m_Platform{};
 		RenderModule	m_RenderModule{};
-		SceneModule		m_SceneModule = SceneModule(m_EventBus);
+		SceneModule		m_SceneModule;
 
 	};
 

@@ -23,9 +23,7 @@
 
 namespace lum::editor {
 
-    void SceneHierarchyWidget::Initialize(SceneManager& mgr) {
-
-        m_SceneManager = mgr;
+    void SceneHierarchyWidget::Initialize() {
 
         m_Tree = new QTreeWidget(this);
 
@@ -40,16 +38,23 @@ namespace lum::editor {
         auto* layout = new QVBoxLayout(this);
         layout->addWidget(m_Tree);
 
+        connect(
+            m_Tree,
+            &QTreeWidget::itemSelectionChanged,
+            this,
+            [this]() {
+                // Finish entity selection
+            }
+        );
+
     }
 
-    void SceneHierarchyWidget::Update() {
+    void SceneHierarchyWidget::Update(SafePtr<Scene> scene) {
 
-        auto scene = m_SceneManager().GetCurrentScene();
         if (!scene)
             return;
 
-        usize entityCount = 0;
-        scene().GetECS().ForEachEntity([&](auto, auto&) { ++entityCount; });
+        usize entityCount = scene().GetECS().EntitiesCount();
 
         if (entityCount == m_LastEntityCount)
             return;
@@ -62,16 +67,28 @@ namespace lum::editor {
             );
             auto* entityWidget = new QTreeWidgetItem({ entityId.c_str() });
 
-            scene().GetECS().ForEachComponent(
-                entity,
-                [&](SafePtr<const ComponentBase> base, ecs::ComponentBasePool* pool) {
-
-                    const char* name = pool->GetDisplayName().data();
-                    auto* comp = new QTreeWidgetItem({ name });
-                    entityWidget->addChild(comp);
-
-                }
+            entityWidget->setData(
+                0,
+                Qt::UserRole,
+                entity.m_Id
             );
+
+            connect(
+                entityWidget,
+                &QTreeWidgetItem::isSelected(),
+
+                )
+
+                scene().GetECS().ForEachComponent(
+                    entity,
+                    [&](SafePtr<const ComponentBase> base, ecs::ComponentBasePool* pool) {
+
+                        const char* name = pool->GetDisplayName().data();
+                        auto* comp = new QTreeWidgetItem({ name });
+                        entityWidget->addChild(comp);
+
+                    }
+                );
 
             m_Tree->addTopLevelItem(entityWidget);
 
