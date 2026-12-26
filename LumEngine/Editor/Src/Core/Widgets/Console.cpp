@@ -11,6 +11,8 @@
 /* \                                                 / */
 /*******************************************************/
 
+#include <QScrollBar>
+
 // Header impl file
 #include "Core/Widgets/Console.hpp"
 
@@ -85,6 +87,12 @@ namespace lum::editor {
 
             }
         }
+
+        QTimer::singleShot(0, [this]() {
+            auto scrollBar = m_Content->verticalScrollBar();
+            scrollBar->setValue(scrollBar->maximum());
+            }
+        );
 
         m_PreviousLogsCount = currentSize;
 
