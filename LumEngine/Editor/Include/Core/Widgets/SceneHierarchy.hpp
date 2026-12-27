@@ -16,6 +16,8 @@
 
 #include "Core/CoreTypes.hpp"
 #include "Core/Utils/SafePtr.hpp"
+#include "Core/Utils/Optional.hpp"
+#include "Ecs/EcsTypes.hpp"
 
 class QTreeWidget;
 
@@ -23,7 +25,14 @@ namespace lum {
     class Scene;
 }
 
+Q_DECLARE_METATYPE(lum::EntityHandle)
+
 namespace lum::editor {
+
+    enum HierarchyRole {
+        Entity = (Qt::UserRole + 1),
+        Component = (Qt::UserRole + 2)
+    };
 
     class SceneHierarchyWidget : public QWidget {
 
@@ -34,8 +43,13 @@ namespace lum::editor {
         void Initialize();
         void Update(SafePtr<Scene> scene);
 
+        Optional<EntityHandle> GetSelectedEntity() const noexcept;
+        Optional<ComponentTypeID> GetSelectedComponent() const noexcept;
+
     private:
 
+        Optional<EntityHandle> m_SelectedEntity{};
+        Optional<ComponentTypeID> m_SelectedComponent{};
         usize m_LastEntityCount = 0;
         QTreeWidget* m_Tree = nullptr;
 

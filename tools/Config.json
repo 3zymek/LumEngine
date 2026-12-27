@@ -176,8 +176,8 @@
       "inline static constexpr StringView s_DisplayName = \"{DisplayName}\";",
       "inline static constexpr StringView s_CategoryName = \"{CategoryName}\";",
       "inline static constexpr uint64 s_SerializationId = {SerializationID};",
-      "inline static const uint64 GetTypeId( ) {",
-      "\treturn TypeRegistry::GetTypeId<{ClassName}>( );",
+      "inline static const ComponentTypeID GetTypeId( ) {",
+      "\treturn static_cast<ComponentTypeID>(TypeRegistry::GetTypeId<{ClassName}>( ));",
       "}"
     ],
     "ecs_traits_generated_extensions": [

@@ -31,7 +31,7 @@ namespace lum::ecs {
 		virtual SafePtr<const ComponentBase> GetBase(EntityID entityId) = 0;
 		virtual StringView GetCategoryName() = 0;
 		virtual StringView GetDisplayName() = 0;
-		virtual uint64 GetTypeId() = 0;
+		virtual ComponentTypeID GetTypeId() = 0;
 		virtual ~ComponentBasePool() = default;
 	};
 
@@ -104,7 +104,7 @@ namespace lum::ecs {
 			}
 
 			/* @brief Returns unique static type ID for this component type. */
-			uint64 GetTypeId() override {
+			ComponentTypeID GetTypeId() override {
 				return tType::GetTypeId();
 			}
 

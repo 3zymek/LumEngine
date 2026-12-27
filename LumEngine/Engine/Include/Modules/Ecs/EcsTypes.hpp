@@ -30,7 +30,7 @@ namespace lum {
 	using EntityID = uint64;
 
 	// Numeric type of component type id
-	using ComponentTypeID = usize;
+	using ComponentTypeID = uint64;
 
 	// Handle used for entity identification
 	using EntityHandle = BaseHandle<struct EntityTag, uint32>;

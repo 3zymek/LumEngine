@@ -20,6 +20,7 @@
 #include "Ecs/EcsTypes.hpp"
 #include "Ecs/ComponentPool.hpp"
 #include "Scene/SceneManager.hpp"
+#include "Core/Utils/LogMacros.hpp"
 
 namespace lum::editor {
 
@@ -43,7 +44,31 @@ namespace lum::editor {
             &QTreeWidget::itemSelectionChanged,
             this,
             [this]() {
-                // Finish entity selection
+
+                auto current = m_Tree->currentItem();
+
+                auto entity = current->data(0, HierarchyRole::Entity);
+
+                if (entity.isValid()) {
+
+                    m_SelectedEntity = entity.value<EntityHandle>();
+                    m_SelectedComponent = Optional<ComponentTypeID>::Empty();
+
+                }
+                else {
+
+                    auto comp = current->data(0, HierarchyRole::Component);
+                    if (comp.isValid()) {
+
+                        m_SelectedEntity = Optional<EntityHandle>::Empty();
+                        m_SelectedComponent = comp.value<ComponentTypeID>();
+
+                    }
+
+                }
+
+
+
             }
         );
 
@@ -69,26 +94,25 @@ namespace lum::editor {
 
             entityWidget->setData(
                 0,
-                Qt::UserRole,
-                entity.m_Id
+                HierarchyRole::Entity,
+                QVariant::fromValue(entity)
             );
 
-            connect(
-                entityWidget,
-                &QTreeWidgetItem::isSelected(),
+            scene().GetECS().ForEachComponent(
+                entity,
+                [&](SafePtr<const ComponentBase> base, ecs::ComponentBasePool* pool) {
 
-                )
+                    const char* name = pool->GetDisplayName().data();
+                    auto* comp = new QTreeWidgetItem({ name });
+                    comp->setData(
+                        0,
+                        HierarchyRole::Component,
+                        pool->GetTypeId()
+                    );
+                    entityWidget->addChild(comp);
 
-                scene().GetECS().ForEachComponent(
-                    entity,
-                    [&](SafePtr<const ComponentBase> base, ecs::ComponentBasePool* pool) {
-
-                        const char* name = pool->GetDisplayName().data();
-                        auto* comp = new QTreeWidgetItem({ name });
-                        entityWidget->addChild(comp);
-
-                    }
-                );
+                }
+            );
 
             m_Tree->addTopLevelItem(entityWidget);
 
@@ -96,6 +120,13 @@ namespace lum::editor {
 
         m_LastEntityCount = entityCount;
 
+    }
+
+    Optional<EntityHandle> SceneHierarchyWidget::GetSelectedEntity() const noexcept {
+        return m_SelectedEntity;
+    }
+    Optional<ComponentTypeID> SceneHierarchyWidget::GetSelectedComponent() const noexcept {
+        return m_SelectedComponent;
     }
 
 } // namespace lum::editor
