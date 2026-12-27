@@ -21,10 +21,14 @@
 
 namespace lum::editor {
 
-    class Inspector : public QWidget {
+    class Inspector final : public QWidget {
+
+        Q_OBJECT
+
     public:
 
         explicit Inspector(ecs::EntityComponentSystem& ecs) noexcept;
+
         void Update(
             const Optional<EntityHandle> selectedEntity,
             const Optional<ComponentTypeID> selectedComponent

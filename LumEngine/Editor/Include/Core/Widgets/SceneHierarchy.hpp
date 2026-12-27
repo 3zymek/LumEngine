@@ -34,7 +34,7 @@ namespace lum::editor {
         ComponentRole = (Qt::UserRole + 2)
     };
 
-    class SceneHierarchyWidget : public QWidget {
+    class SceneHierarchyWidget final : public QWidget {
 
         Q_OBJECT
 

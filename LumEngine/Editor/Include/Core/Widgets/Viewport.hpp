@@ -34,7 +34,7 @@ namespace lum {
 
 namespace lum::editor {
 
-	class ViewportWidget : public QWidget {
+	class ViewportWidget final : public QWidget {
 
 		Q_OBJECT
 
@@ -49,7 +49,7 @@ namespace lum::editor {
 		void SetupSurface(EngineCreateInfo& info);
 		auto GetWindowContainer() const noexcept -> SafePtr<QWidget>;
 		auto GetWindow() const noexcept -> SafePtr<QWindow>;
-		SafePtr<ISurfaceProvider> GetSurfaceProvider();
+		auto GetSurfaceProvider() -> SafePtr<ISurfaceProvider>;
 
 	private:
 

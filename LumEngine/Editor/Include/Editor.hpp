@@ -47,7 +47,7 @@ namespace lum::editor {
 		QMainWindow* m_QWindow = nullptr;
 		QLabel* m_QLabel = nullptr;
 
-		ViewportWidget m_Viewport;
+		ViewportWidget m_Viewport = ViewportWidget(m_Engine.GetEventBus());
 		ConsoleWidget m_Console{};
 		SceneHierarchyWidget m_SceneHierarchy{};
 
