@@ -13,9 +13,10 @@
 #pragma once
 
 #include <QWidget>
-#include <QPlainTextEdit>
 
 #include "Core/CoreTypes.hpp"
+
+class QPlainTextEdit;
 
 namespace lum::editor {
 

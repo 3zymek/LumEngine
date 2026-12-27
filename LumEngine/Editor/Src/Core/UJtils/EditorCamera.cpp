@@ -20,6 +20,10 @@
 
 namespace lum::editor {
 
+	void EditorCamera::SetAspectRatio(float32 ratio) {
+		m_AspectRatio = ratio;
+	}
+
 	void EditorCamera::Update(float64 deltaTime, render::Renderer& renderer) {
 
 		const bool looking = input::IsMouseDown(input::MouseButton::Right);

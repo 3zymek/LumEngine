@@ -24,51 +24,60 @@
 #include "Event/Events/WindowEvents.hpp"
 
 namespace lum::editor {
-	
-	void ViewportWidget::resizeEvent( QResizeEvent* event ) {
 
-		auto size = event->size( );
-		QWidget::resizeEvent( event );
+	void ViewportWidget::resizeEvent(QResizeEvent* event) {
+
+		auto size = event->size();
+		QWidget::resizeEvent(event);
 
 		EWindowResized resized{};
-		resized.m_Width = size.width( );
-		resized.m_Height = size.height( );
+		resized.m_Width = size.width();
+		resized.m_Height = size.height();
 
-		m_EventBus( ).Emit<EWindowResized>( resized );
+		m_EventBus.Emit<EWindowResized>(resized);
 
 	}
 
-	void ViewportWidget::SetupSurface( EngineCreateInfo& info ) {
+	ViewportWidget::ViewportWidget(ev::EventBus& bus) noexcept
+		: QWidget(nullptr), m_EventBus(bus) {
 
-		m_QWindow = new QWindow( );
-		m_QWindow( ).setSurfaceType( QSurface::VulkanSurface );
+	}
 
-		m_QWindowContainer = QWidget::createWindowContainer( m_QWindow.Ptr( ), this );
-		m_QWindowContainer( ).setSizePolicy(
+	void ViewportWidget::SetupSurface(EngineCreateInfo& info) {
+
+		m_QWindow = new QWindow();
+		m_QWindow().setSurfaceType(QSurface::VulkanSurface);
+
+		m_QWindowContainer = QWidget::createWindowContainer(m_QWindow.Ptr(), this);
+		m_QWindowContainer().setSizePolicy(
 			QSizePolicy::Expanding,
 			QSizePolicy::Expanding
 		);
-		m_QWindowContainer( ).setFocusPolicy(
+		m_QWindowContainer().setFocusPolicy(
 			Qt::FocusPolicy::StrongFocus
 		);
 
-		auto* layout = new QVBoxLayout( this );
-		layout->setContentsMargins( 0, 0, 0, 0 );
-		layout->setSpacing( 0 );
-		layout->addWidget( m_QWindowContainer.Ptr( ) );
+		auto* layout = new QVBoxLayout(this);
+		layout->setContentsMargins(0, 0, 0, 0);
+		layout->setSpacing(0);
+		layout->addWidget(m_QWindowContainer.Ptr());
 
 		if (info.m_Rendering.m_Backend == RenderingBackend::Vulkan) {
 
-			m_SurfaceProvider = OwningPtr<QtVulkanSurfaceProvider>::Create( m_QWindow.Ptr( ) );
+			m_SurfaceProvider = OwningPtr<QtVulkanSurfaceProvider>::Create(m_QWindow.Ptr());
 
 		}
 
 	}
 
-	void ViewportWidget::Initialize( ev::EventBus& bus ) {
-
-		m_EventBus = bus;
-
+	SafePtr<QWidget> ViewportWidget::GetWindowContainer() const noexcept {
+		return m_QWindowContainer;
+	}
+	SafePtr<QWindow> ViewportWidget::GetWindow() const noexcept {
+		return m_QWindow;
+	};
+	SafePtr<ISurfaceProvider> ViewportWidget::GetSurfaceProvider() {
+		return m_SurfaceProvider.Ptr();
 	}
 
 } // namespace lum::editor

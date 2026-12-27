@@ -22,6 +22,7 @@
 #include <QLabel>
 #include <QSplitter>
 #include <QDockWidget>
+#include <QApplication>
 
 #include "CreateInfo.hpp"
 #include "Editor.hpp"
@@ -34,6 +35,9 @@
 #include "Rendering/MeshBuilder.hpp"
 
 namespace lum::editor {
+
+	Editor::Editor(int argc, char* argv[])
+		: m_QApp(argc, argv), m_Viewport(m_Engine.GetEventBus()) {}
 
 	void Editor::Initialize() {
 
@@ -233,7 +237,6 @@ namespace lum::editor {
 	}
 
 	void Editor::setup_viewport(EngineCreateInfo& info) {
-		m_Viewport.Initialize(m_Engine.GetEventBus());
 		m_Viewport.SetupSurface(info);
 		//m_QWindow->show();
 		m_InputProvider = OwningPtr<QtInputProvider>::Create();

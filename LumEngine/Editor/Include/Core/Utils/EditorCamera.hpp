@@ -27,7 +27,7 @@ namespace lum::editor {
 
 		// Hold the right mouse button to look around and use WASD to move.
 		void Update(float64 deltaTime, render::Renderer& renderer);
-		void SetAspectRatio(float32 ratio) { m_AspectRatio = ratio; }
+		void SetAspectRatio(float32 ratio);
 
 	private:
 

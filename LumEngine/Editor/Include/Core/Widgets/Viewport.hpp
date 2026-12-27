@@ -13,12 +13,13 @@
 #pragma once
 
 #include <QWidget>
-#include <QWindow>
-#include <QResizeEvent>
 
 #include "Core/Utils/OwningPtr.hpp"
-#include "CreateInfo.hpp"
+#include "Core/Utils/SafePtr.hpp"
 #include "Platform/SurfaceProvider.hpp"
+
+class QResizeEvent;
+class QWindow;
 
 namespace lum {
 
@@ -26,6 +27,8 @@ namespace lum {
 	namespace ev { class EventBus; }
 	class IRenderContext;
 	class Engine;
+	struct EngineCreateInfo;
+	class ISurfaceProvider;
 
 }
 
@@ -37,19 +40,20 @@ namespace lum::editor {
 
 	protected:
 
-		void resizeEvent( QResizeEvent* event ) override;
+		void resizeEvent(QResizeEvent* event) override;
 
 	public:
 
-		void Initialize( ev::EventBus& bus );
-		void SetupSurface( EngineCreateInfo& info );
-		SafePtr<QWidget> GetWindowContainer( ) const noexcept { return m_QWindowContainer; }
-		SafePtr<QWindow> GetWindow( ) const noexcept { return m_QWindow; };
-		SafePtr<ISurfaceProvider> GetSurfaceProvider( ) { return m_SurfaceProvider.Ptr(); }
+		explicit ViewportWidget(ev::EventBus& bus) noexcept;
+
+		void SetupSurface(EngineCreateInfo& info);
+		auto GetWindowContainer() const noexcept -> SafePtr<QWidget>;
+		auto GetWindow() const noexcept -> SafePtr<QWindow>;
+		SafePtr<ISurfaceProvider> GetSurfaceProvider();
 
 	private:
 
-		SafePtr<ev::EventBus> m_EventBus = nullptr;
+		ev::EventBus& m_EventBus;
 		// Qt owns both objects after they are parented/embedded.
 		SafePtr<QWidget> m_QWindowContainer = nullptr;
 		SafePtr<QWindow> m_QWindow = nullptr;

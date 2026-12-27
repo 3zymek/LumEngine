@@ -47,7 +47,7 @@ namespace lum::editor {
 
                 auto current = m_Tree->currentItem();
 
-                auto entity = current->data(0, HierarchyRole::Entity);
+                auto entity = current->data(0, HierarchyRole::EntityRole);
 
                 if (entity.isValid()) {
 
@@ -57,11 +57,15 @@ namespace lum::editor {
                 }
                 else {
 
-                    auto comp = current->data(0, HierarchyRole::Component);
+                    auto comp = current->data(0, HierarchyRole::ComponentRole);
                     if (comp.isValid()) {
 
-                        m_SelectedEntity = Optional<EntityHandle>::Empty();
-                        m_SelectedComponent = comp.value<ComponentTypeID>();
+                        auto parentEnt = current->parent()->data(0, HierarchyRole::EntityRole);
+
+                        if (parentEnt.isValid()) {
+                            m_SelectedEntity = parentEnt.value<EntityHandle>();
+                            m_SelectedComponent = comp.value<ComponentTypeID>();
+                        }
 
                     }
 
@@ -94,7 +98,7 @@ namespace lum::editor {
 
             entityWidget->setData(
                 0,
-                HierarchyRole::Entity,
+                HierarchyRole::EntityRole,
                 QVariant::fromValue(entity)
             );
 
@@ -106,7 +110,7 @@ namespace lum::editor {
                     auto* comp = new QTreeWidgetItem({ name });
                     comp->setData(
                         0,
-                        HierarchyRole::Component,
+                        HierarchyRole::ComponentRole,
                         pool->GetTypeId()
                     );
                     entityWidget->addChild(comp);

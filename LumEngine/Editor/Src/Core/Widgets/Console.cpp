@@ -12,6 +12,7 @@
 /*******************************************************/
 
 #include <QScrollBar>
+#include <QPlainTextEdit>
 
 // Header impl file
 #include "Core/Widgets/Console.hpp"

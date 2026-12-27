@@ -30,8 +30,8 @@ Q_DECLARE_METATYPE(lum::EntityHandle)
 namespace lum::editor {
 
     enum HierarchyRole {
-        Entity = (Qt::UserRole + 1),
-        Component = (Qt::UserRole + 2)
+        EntityRole = (Qt::UserRole + 1),
+        ComponentRole = (Qt::UserRole + 2)
     };
 
     class SceneHierarchyWidget : public QWidget {
