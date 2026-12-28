@@ -32,7 +32,7 @@ namespace lum::editor {
     private:
 
         usize m_PreviousLogsCount = 0;
-        QPlainTextEdit* m_Content = nullptr;
+        QPlainTextEdit* m_QTextEdit = nullptr;
 
     };
 

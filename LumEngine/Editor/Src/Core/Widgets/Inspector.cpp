@@ -18,18 +18,13 @@
 
 namespace lum::editor {
 
-    Inspector::Inspector(ecs::EntityComponentSystem& ecs) noexcept
-        : QWidget(nullptr), m_ECS(ecs) {
-
-    }
-
     void Inspector::Update(
         const Optional<EntityHandle> selectedEntity,
         const Optional<ComponentTypeID> selectedComponent
     ) {
 
-        bool entitySelected = selectedEntity.HasValue();
-        bool compSelected = selectedComponent.HasValue();
+        const bool entitySelected = selectedEntity.HasValue();
+        const bool compSelected = selectedComponent.HasValue();
 
         // Cannot display component with unknown owner
         if (compSelected && !entitySelected) {

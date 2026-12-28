@@ -23,20 +23,20 @@ namespace lum::editor {
 
     void ConsoleWidget::Initialize() {
 
-        m_Content = new QPlainTextEdit(this);
-        m_Content->setReadOnly(true);
+        m_QTextEdit = new QPlainTextEdit(this);
+        m_QTextEdit->setReadOnly(true);
         auto font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
         font.setPointSize(15);
-        m_Content->setFont(font);
+        m_QTextEdit->setFont(font);
 
         auto* layout = new QVBoxLayout(this);
 
-        m_Content->setSizePolicy(
+        m_QTextEdit->setSizePolicy(
             QSizePolicy::Expanding,
             QSizePolicy::Expanding
         );
 
-        layout->addWidget(m_Content);
+        layout->addWidget(m_QTextEdit);
 
     }
 
@@ -53,7 +53,7 @@ namespace lum::editor {
                 result += " ";
                 result += entry.m_Message;
 
-                auto cursor = m_Content->textCursor();
+                auto cursor = m_QTextEdit->textCursor();
                 cursor.movePosition(QTextCursor::End);
 
                 QTextCharFormat format{};
@@ -90,7 +90,7 @@ namespace lum::editor {
         }
 
         QTimer::singleShot(0, [this]() {
-            auto scrollBar = m_Content->verticalScrollBar();
+            auto scrollBar = m_QTextEdit->verticalScrollBar();
             scrollBar->setValue(scrollBar->maximum());
             }
         );

@@ -13,6 +13,7 @@
 #pragma once
 
 #include <QWidget>
+#include <QSpinBox>
 
 #include "Core/Utils/Optional.hpp"
 #include "Ecs/EcsTypes.hpp"
@@ -21,13 +22,51 @@
 
 namespace lum::editor {
 
-    class Inspector final : public QWidget {
+    class IInspector : public QWidget {
 
         Q_OBJECT
 
     public:
 
-        explicit Inspector(ecs::EntityComponentSystem& ecs) noexcept;
+        virtual ~IInspector( ) = default;
+        virtual QWidget* Widget( ) = 0;
+        virtual void Bind( ecs::EntityComponentSystem& ecs, EntityHandle entity ) = 0;
+        virtual void Sync( ecs::EntityComponentSystem& ecs, EntityHandle entity ) = 0;
+        virtual void Unbind( ) = 0;
+
+    private:
+
+    };
+
+    
+    class InspectorCTransform : public IInspector {
+
+        Q_OBJECT
+
+    public:
+
+        explicit InspectorCTransform( ) {
+
+            m_Position = new QSpinBox( );
+            m_Rotation = new QSpinBox( );
+            m_Scale = new QSpinBox( );
+
+        }
+
+    private:
+
+        QSpinBox* m_Position;
+        QSpinBox* m_Rotation;
+        QSpinBox* m_Scale;
+
+    };
+
+
+    class Inspector final : public QWidget {
+
+        Q_OBJECT
+
+    public:
 
         void Update(
             const Optional<EntityHandle> selectedEntity,
@@ -36,7 +75,7 @@ namespace lum::editor {
 
     private:
 
-        ecs::EntityComponentSystem& m_ECS;
+        QVBoxLayout* m_QBoxLayout = nullptr;
 
     };
 

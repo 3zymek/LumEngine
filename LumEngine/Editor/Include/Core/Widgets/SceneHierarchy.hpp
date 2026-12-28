@@ -51,7 +51,7 @@ namespace lum::editor {
         Optional<EntityHandle> m_SelectedEntity{};
         Optional<ComponentTypeID> m_SelectedComponent{};
         usize m_LastEntityCount = 0;
-        QTreeWidget* m_Tree = nullptr;
+        QTreeWidget* m_QTree = nullptr;
 
     };
 
