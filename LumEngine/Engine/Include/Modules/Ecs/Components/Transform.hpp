@@ -19,7 +19,7 @@
 #include "Core/Utils/TypeID.hpp"
 #include "Ecs/EcsTypes.hpp"
 
-#include "Ecs/Components/Transform.gen.hpp"
+#include "Ecs/Components/CTransform.gen.hpp"
 
 namespace lum {
 

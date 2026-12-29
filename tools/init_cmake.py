@@ -30,7 +30,7 @@ def setup_cmake():
         "--build",
         str(buildDir),
         "--target",
-        "RunLHC",
+        "RunDemiur",
         "--config",
         "Release"
     ]

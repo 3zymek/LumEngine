@@ -38,14 +38,18 @@ set(CMAKE_AUTOUIC ON)
 
 find_package(Qt6 COMPONENTS Core Gui Widgets REQUIRED)
 
-# ── LHC ──────────────────────────────────────────────────────────────────────
-set(LHC_ROOT_DIR "${CMAKE_SOURCE_DIR}/LumEngine")
+# ── DEMIURGEN ──────────────────────────────────────────────────────────────────────
+set(DEMIUR_ROOT_DIR "${CMAKE_SOURCE_DIR}/LumEngine")
+set(DEMIUR_CONFIG_FILE "${CMAKE_SOURCE_DIR}/tools/DemiurGen/Config.json")
+set(DEMIUR_DLL "${CMAKE_SOURCE_DIR}/tools/DemiurGen/DemiurGen.dll")
 
 find_program(DOTNET_EXECUTABLE dotnet REQUIRED)
 
-add_custom_target(RunLHC ALL
-    COMMAND ${DOTNET_EXECUTABLE} "${CMAKE_SOURCE_DIR}/tools/LumenHeaderCompiler.dll" "${LHC_ROOT_DIR}"
-    COMMENT "Running LHC..."
+add_custom_target(RunDemiur ALL
+    COMMAND ${DOTNET_EXECUTABLE} "${DEMIUR_DLL}" 
+        --config "${DEMIUR_CONFIG_FILE}" 
+        --root "${DEMIUR_ROOT_DIR}"
+    COMMENT "Running DemiurGen..."
     VERBATIM
 )
 
@@ -78,7 +82,7 @@ add_library(LumEngine STATIC
     ${EXTERNAL_CPP_IMPL}
 )
 
-add_dependencies(LumEngine RunLHC)
+add_dependencies(LumEngine RunDemiur)
 
 set_source_files_properties(${ENGINE_C}          PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
 set_source_files_properties(${EXTERNAL_C}        PROPERTIES SKIP_PRECOMPILE_HEADERS ON)

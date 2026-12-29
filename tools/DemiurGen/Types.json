@@ -1,0 +1,24 @@
+{
+  "types": {
+    "void": {
+      "kind": "primitive"
+    },
+    "bool": {
+      "kind": "primitive"
+    },
+    "int": {
+      "kind": "primitive"
+    },
+    "float": {
+      "kind": "primitive"
+    },
+    "Vector3": {
+      "kind": "struct",
+      "variables": [
+        { "name": "m_X", "type": "float" },
+        { "name": "m_Y", "type": "float" },
+        { "name": "m_Z", "type": "float" }
+      ]
+    }
+  }
+}
