@@ -21,83 +21,140 @@
 #include "Core/CoreTypes.hpp"
 #include "Core/Utils/LogMacros.hpp"
 
+
 namespace lum::editor {
 
-	DragFloat::DragFloat( QWidget* parent ) : QWidget( parent ) {
+    DragFloat::DragFloat( QWidget* parent, const DragFloatConfig& config )
+        : QWidget( parent ) {
 
-	}
+        setFocusPolicy( Qt::StrongFocus );
+        m_Config = config;
 
-	void DragFloat::paintEvent( QPaintEvent* event ) {
+    }
 
-		QPainter painter( this );
+    void DragFloat::paintEvent( QPaintEvent* event ) {
 
-		painter.setBrush( Qt::white );
-		painter.setPen( Qt::NoPen );
+        QPainter painter( this );
 
-		QRect rect{};
-		rect.setWidth(width( ));
-		rect.setHeight( height( ) );
-		
-		painter.drawRect( rect );
+        painter.setRenderHint( QPainter::Antialiasing );
 
-	}
+        painter.setBrush( Qt::white );
+        painter.setPen( Qt::NoPen );
+        painter.drawRect( rect( ) );
 
-	void DragFloat::mousePressEvent( QMouseEvent* event ) {
+        painter.setPen( Qt::black );
+        painter.drawText(
+            rect( ),
+            Qt::AlignCenter,
+            QString::number( m_Value, 'f', 3 )
+        );
 
-		if (event->button( ) != Qt::LeftButton)
-			return;
+    }
 
-		m_Dragged = true;
+    void DragFloat::mousePressEvent( QMouseEvent* event ) {
 
-		m_LastPos = static_cast<float32>(event->pos( ).x( ));
+        if (event->button( ) != Qt::LeftButton) {
+            QWidget::mousePressEvent( event );
+            return;
+        }
 
-	}
+        setFocus( );
 
-	void DragFloat::mouseMoveEvent( QMouseEvent* event ) {
+        m_Dragged = true;
+        m_LastMouseX = static_cast<float32>(event->position( ).x( ));
 
-		if (!m_Dragged)
-			return;
+        event->accept( );
 
-		update_value_from_mouse(
-			static_cast<float32>(event->pos( ).x( ))
-		);
+    }
 
-		m_LastPos = static_cast<float32>(event->pos( ).x( ));
+    void DragFloat::mouseMoveEvent( QMouseEvent* event ) {
 
-	}
+        if (!m_Dragged) {
+            QWidget::mouseMoveEvent( event );
+            return;
+        }
 
-	void DragFloat::mouseReleaseEvent( QMouseEvent* event ) {
+        const float32 mouseX = static_cast<float32>(event->position( ).x( ));
 
-		if (event->button( ) != Qt::LeftButton)
-			return;
+        update_value_from_mouse( mouseX );
 
-		m_Dragged = false;
+        m_LastMouseX = mouseX;
 
-	}
+        event->accept( );
 
-	void DragFloat::SetValue( const float32 value ) {
+    }
 
-		if (m_Value == value)
-			return;
+    void DragFloat::mouseReleaseEvent( QMouseEvent* event ) {
 
-		m_Value = value;
+        if (event->button( ) != Qt::LeftButton) {
+            QWidget::mouseReleaseEvent( event );
+            return;
+        }
 
-		update( );
+        m_Dragged = false;
+        m_PrecisionMode = false;
 
-		emit ValueChanged( value );
+        event->accept( );
 
-		LUM_LOG_INFO( "{}", m_Value );
+    }
 
-	}
+    void DragFloat::wheelEvent( QWheelEvent* event ) {
 
-	void DragFloat::update_value_from_mouse( float32 x ) {
+        const float32 wheelDelta = static_cast<float32>(event->angleDelta( ).y( )) / 120.0f;
 
-		float32 d = (m_LastPos - x) * m_DragSpeed;
+        m_DragSpeed += wheelDelta * 0.1f;
+        m_DragSpeed = std::clamp( m_DragSpeed, 0.01f, 10.0f );
 
-		SetValue( 
-			m_Value - d 
-		);
+        event->accept( );
 
-	}
+    }
 
+    void DragFloat::keyPressEvent( QKeyEvent* event ) {
+
+        if (m_Dragged && event->key( ) == Qt::Key_Control) {
+            m_PrecisionMode = true;
+            event->accept( );
+            return;
+        }
+
+        QWidget::keyPressEvent( event );
+
+    }
+
+    void DragFloat::keyReleaseEvent( QKeyEvent* event ) {
+
+        if (event->key( ) == Qt::Key_Control) {
+            m_PrecisionMode = false;
+            event->accept( );
+            return;
+        }
+
+        QWidget::keyReleaseEvent( event );
+
+    }
+
+    void DragFloat::SetValue( const float32 value ) {
+        
+        if (m_Value == value)
+            return;
+
+        m_Value = value;
+
+        update( );
+
+        emit ValueChanged( value );
+
+    }
+
+    void DragFloat::update_value_from_mouse( float32 x ) {
+
+        const float32 deltaX = x - m_LastMouseX;
+
+        const float32 precisionMultiplier = m_PrecisionMode ? 0.1f : 1.0f;
+
+        const float32 sensitivity = m_DragSpeed * precisionMultiplier;
+
+        SetValue( m_Value + deltaX * sensitivity );
+
+    }
 }
