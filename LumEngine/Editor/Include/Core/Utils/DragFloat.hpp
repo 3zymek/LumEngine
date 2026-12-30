@@ -14,6 +14,9 @@
 
 #include <QWidget>
 #include <QColor>
+#include <QPaintEvent>
+#include <QMouseEvent>
+#include <QKeyEvent>
 
 #include "Core/CoreTypes.hpp"
 
@@ -26,11 +29,11 @@ namespace lum::editor {
 	};
 
 	struct DragFloatConfig {
-		DragFloatStyle Style = DragFloatStyle::Rounded;
-		QColor BackgroundColor = QColor( 45, 45, 45 );
-		QColor TextColor = QColor( 230, 230, 230 );
-		QColor ActiveColor = QColor( 120, 80, 200 );
-		float32 CornerRadius = 4.0f;
+		DragFloatStyle m_Style = DragFloatStyle::Rounded;
+		QColor m_BackgroundColor = QColor( 45, 45, 45 );
+		QColor m_TextColor = QColor( 230, 230, 230 );
+		QColor m_ActiveColor = QColor( 120, 80, 200 );
+		float32 m_CornerRadius = 4.0f;
 	};
 
 	class DragFloat : public QWidget {

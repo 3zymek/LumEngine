@@ -16,6 +16,7 @@
   "defaults": {
     "ClassArgs.DisplayName": "{ClassName}",
     "ClassArgs.Category": "UNDEFINED",
+    "ClassArgs.ValueType": "single",
     "FieldArgs.MinVal": "0.0",
     "FieldArgs.MaxVal": "1.0"
   },
@@ -124,8 +125,21 @@
           "}"
         ],
         "field": [
-          "{FieldType} {FieldName};"
+          "{Switch.widget_type} {FieldName};"
         ]
+      },
+      "switches": {
+        "widget_type": {
+          "key": "{ClassArgs.ValueType}",
+          "cases": {
+            "ranged": [
+              "BatterySlider"
+            ],
+            "single": [
+              "QDoubleSpinBox"
+            ]
+          }
+        }
       }
 
     }

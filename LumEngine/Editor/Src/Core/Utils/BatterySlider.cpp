@@ -47,11 +47,11 @@ namespace lum::editor {
 		const int sliderHeight = height( );
 
 		// Background
-		const float32 radius = m_Config.Style == BatterySliderStyle::Square ? 0.0f :
-			m_Config.Style == BatterySliderStyle::Pill ? sliderHeight * 0.5f :
-			std::max( 0.0f, m_Config.CornerRadius );
+		const float32 radius = m_Config.m_Style == BatterySliderStyle::Square ? 0.0f :
+			m_Config.m_Style == BatterySliderStyle::Pill ? sliderHeight * 0.5f :
+			std::max( 0.0f, m_Config.m_CornerRadius );
 
-		painter.setBrush( m_Config.BackgroundColor );
+		painter.setBrush( m_Config.m_BackgroundColor );
 		painter.setPen( Qt::NoPen );
 
 		painter.drawRoundedRect(
@@ -61,7 +61,7 @@ namespace lum::editor {
 		);
 
 		// Filled area
-		painter.setBrush( m_Config.FillColor );
+		painter.setBrush( m_Config.m_FillColor );
 
 		painter.drawRoundedRect(
 			0, 0,

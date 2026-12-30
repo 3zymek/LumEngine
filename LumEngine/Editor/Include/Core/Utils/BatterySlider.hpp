@@ -12,10 +12,13 @@
 /*******************************************************/
 #pragma once
 
-#include "Core/CoreTypes.hpp"
-
 #include <QWidget>
 #include <QColor>
+#include <QPaintEvent>
+#include <QMouseEvent>
+#include <QKeyEvent>
+
+#include "Core/CoreTypes.hpp"
 
 namespace lum::editor {
 
@@ -26,10 +29,10 @@ namespace lum::editor {
 	};
 
 	struct BatterySliderConfig {
-		BatterySliderStyle Style = BatterySliderStyle::Rounded;
-		QColor BackgroundColor = QColor( 45, 45, 45 );
-		QColor FillColor = QColor( 120, 80, 200 );
-		float32 CornerRadius = 4.0f;
+		BatterySliderStyle m_Style = BatterySliderStyle::Rounded;
+		QColor m_BackgroundColor = QColor( 45, 45, 45 );
+		QColor m_FillColor = QColor( 120, 80, 200 );
+		float32 m_CornerRadius = 4.0f;
 	};
 
 	class BatterySlider : public QWidget {

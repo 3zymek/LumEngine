@@ -14,6 +14,7 @@
 #include <QWidget>
 #include <QPaintEvent>
 #include <QMouseEvent>
+#include <QKeyEvent>
 
 // Header file impl
 #include "Core/Utils/DragFloat.hpp"
@@ -144,6 +145,18 @@ namespace lum::editor {
 
         emit ValueChanged( value );
 
+    }
+
+    float32 DragFloat::GetValue( ) const noexcept {
+        return float32( m_Value );
+    }
+
+    void DragFloat::SetConfig( const DragFloatConfig& config ) {
+        m_Config = config;
+    }
+
+    const DragFloatConfig& DragFloat::GetConfig( ) const noexcept {
+        return m_Config;
     }
 
     void DragFloat::update_value_from_mouse( float32 x ) {
