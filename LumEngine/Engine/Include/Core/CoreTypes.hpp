@@ -56,9 +56,12 @@ namespace lum {
 
 	/* @brief Constrains tType to types representable as a C string (char or string-like objects). */
 	template<typename tType>
-	concept cStringable = std::same_as<tType, char> || requires(tType t) {
-		{ t.data( ) } -> std::convertible_to<const char*>;
-		{ t.size( ) } -> std::convertible_to<usize>;
+	concept cStringable =
+		std::same_as<std::remove_cvref_t<tType>, char> ||
+		std::convertible_to<tType, std::string_view> ||
+		requires(const std::remove_cvref_t<tType>&t) {
+			{ t.data( ) } -> std::convertible_to<const char*>;
+			{ t.size( ) } -> std::convertible_to<usize>;
 	};
 
 	/* @brief Constrains tType to enum types. */

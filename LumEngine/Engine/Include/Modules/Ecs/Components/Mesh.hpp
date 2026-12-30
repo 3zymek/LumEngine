@@ -26,11 +26,15 @@ namespace lum {
 	*  Does not own the mesh data — lifetime is managed by MeshManager.
 	*  Use StaticMeshHandle to reference geometry uploaded to the GPU.
 	*/
-	LUM_CLASS(Category = "RENDERING") struct CStaticMesh : public ComponentBase {
+	LUM_CLASS(
+		DisplayName = "StaticMesh",
+		Category = "RENDERING"
+	) 
+	struct CStaticMesh : public ComponentBase {
 
 		LUM_GENERATED_BODY()
 
-			LUM_PROPERTY(Droppable = "FILE")
+		LUM_PROPERTY(Droppable = "FILE")
 			String m_Path{};
 
 		String m_LastLoadedPath = "";

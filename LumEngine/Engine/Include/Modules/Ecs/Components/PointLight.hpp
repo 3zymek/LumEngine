@@ -25,12 +25,15 @@ namespace lum {
 	/* @brief Point light component — emits light in all directions from a single position.
 	* Attenuates linearly based on distance and radius.
 	*/
-	LUM_CLASS(Category = "LIGHTNING")
+	LUM_CLASS(
+		DisplayName = "PointLight",
+		Category = "LIGHTNING"
+	)
 		struct CPointLight : public ComponentBase {
 
 		LUM_GENERATED_BODY()
 
-			LUM_PROPERTY()
+		LUM_PROPERTY()
 			float32 m_Intensity = 1.0f; // Light intensity in linear space
 
 		LUM_PROPERTY()

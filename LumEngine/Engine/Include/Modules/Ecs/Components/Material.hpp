@@ -24,13 +24,16 @@
 namespace lum {
 
 	/* @brief ECS component holding a PBR material instance for an entity. */
-	LUM_CLASS(Category = "RENDERING")
-		struct CMaterialInstance : public ComponentBase {
+	LUM_CLASS(
+		DisplayName = "Material",
+		Category = "RENDERING"
+	)
+	struct CMaterialInstance : public ComponentBase {
 
 		LUM_GENERATED_BODY()
 
-			/* @brief Path to the .lmt file. */
-			LUM_PROPERTY()
+		/* @brief Path to the .lmt file. */
+		LUM_PROPERTY()
 			String m_BasePath{};
 
 		/* @brief Base color multiplier. */

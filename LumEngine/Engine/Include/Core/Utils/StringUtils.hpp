@@ -22,20 +22,36 @@ namespace lum {
 		return std::to_string( value );
 	}
 
+	inline char ToLowerChar( char c ) noexcept {
+		return static_cast<char>(std::tolower( static_cast<unsigned char>(c) ));
+	}
+
 	/* @brief Converts a String to its lowercase equivalent.
 	* @param str Input string to convert.
 	* @return New string with all characters lowercased.
 	*/
 	template<cStringable tType>
-	inline String ToLower( tType str ) {
-		String result = str.data( );
-		std::transform( result.begin( ), result.end( ), result.begin( ), ::tolower );
-		return result;
-	}
+	inline String ToLower( const tType& str ) {
 
-	template<>
-	inline String ToLower( char c ) {
-		return String( 1, tolower( c ) );
+		// if tType is char
+		if constexpr (std::same_as<std::remove_cvref_t<tType>, char>) {
+			String result{};
+			result.push_back( ToLowerChar( str ) );
+			return result;
+		}
+		// if tType is convertible to StringView
+		else if constexpr (std::convertible_to<const tType&, StringView>) {
+			const StringView view{ str };
+			String result( view.data( ), view.size( ) );
+			std::transform( result.begin( ), result.end( ), result.begin( ), ToLowerChar );
+			return result;
+		}
+		else {
+			const usize size = static_cast<usize>(str.size( ));
+			String result( str.data( ), size );
+			std::transform( result.begin( ), result.end( ), result.begin( ), ToLowerChar );
+			return result;
+		}
 	}
 
 	/* @brief Converts a String to its uppercase equivalent.

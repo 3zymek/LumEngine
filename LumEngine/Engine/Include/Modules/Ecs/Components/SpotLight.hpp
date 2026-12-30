@@ -16,7 +16,10 @@
 namespace lum {
 
 	/* @brief Spot light component — emits light in a cone shape from a single position. */
-	LUM_CLASS(Category = "LIGHTNING")
+	LUM_CLASS(
+		DisplayName = "SpotLight",
+		Category = "LIGHTNING"
+	)
 		struct CSpotLight : public ComponentBase {
 
 		LUM_GENERATED_BODY()

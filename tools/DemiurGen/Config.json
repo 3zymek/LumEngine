@@ -14,8 +14,7 @@
     ]
   },
   "defaults": {
-    "ClassArgs.DisplayName": "Unnamed",
-    "ClassArgs.SerializationName": "unnamed",
+    "ClassArgs.DisplayName": "{ClassName}",
     "ClassArgs.Category": "UNDEFINED",
     "FieldArgs.MinVal": "0.0",
     "FieldArgs.MaxVal": "1.0"
@@ -32,7 +31,8 @@
     }
   },
   "templates": {
-    "header": ["{file}"]
+    "ecs_class_file": ["{file}"],
+    "inspector_widget_file": ["{file}"]
   },
   "generators": [
     {
@@ -44,10 +44,10 @@
       },
       "output": {
         "path": "Engine/Include/Modules/Ecs/Components",
-        "mode": "perclass",
+        "mode": "perfile",
         "filename": "{Name}.gen.hpp"
       },
-      "template": "header",
+      "template": "ecs_class_file",
       "contents": {
         "file": [
           "{preamble}",
@@ -58,13 +58,15 @@
           "#undef {parser.macros.class_extensions_macro}",
           "#define {parser.macros.class_extensions_macro}() {parser.macros.class_extensions_macro}_{ClassName}",
           "",
+          "#include \"Core/Utils/StringUtils.hpp\"",
+          "",
           "namespace lum {",
           "",
           "\t#define {parser.macros.generated_body_macro}_{ClassName} \\",
-          "\t\tinline static constexpr StringView s_SerializationName = \"{ClassArgs.SerializationName}\"; \\",
+          "\t\tinline static StringView s_SerializationName = ToLower(\"{ClassName}\"); \\",
           "\t\tinline static constexpr StringView s_DisplayName = \"{ClassArgs.DisplayName}\"; \\",
           "\t\tinline static constexpr StringView s_CategoryName = \"{ClassArgs.Category}\"; \\",
-          "\t\tinline static constexpr uint64 s_SerializationId = HashString(\"{ClassArgs.SerializationName}\"); \\",
+          "\t\tinline static constexpr uint64 s_SerializationId = HashString(\"{ClassName}\"); \\",
           "\t\tinline static const ComponentTypeID GetTypeId() { \\",
           "\t\t\treturn static_cast<ComponentTypeID>(TypeRegistry::GetTypeId<{ClassName}>()); \\",
           "\t}",
@@ -72,75 +74,60 @@
           "\t#define {parser.macros.class_extensions_macro}_{ClassName} \\",
           "\t\ttemplate<> \\",
           "\t\tstruct ecs::EcsTraits<{ClassName}> { \\",
-          "\t\t\tinline static constexpr StringView s_SerializationName = \"{ClassArgs.SerializationName}\"; \\",
+          "\t\t\tinline static StringView s_SerializationName = ToLower(\"{ClassName}\"); \\",
           "\t\t\tinline static constexpr StringView s_DisplayName = \"{ClassArgs.DisplayName}\"; \\",
           "\t\t\tinline static constexpr StringView s_CategoryName = \"{ClassArgs.Category}\"; \\",
-          "\t\t\tinline static constexpr uint64 s_SerializationId = HashString(\"{ClassArgs.SerializationName}\"); \\",
+          "\t\t\tinline static constexpr uint64 s_SerializationId = HashString(\"{ClassName}\"); \\",
           "\t\t};",
           "}"
         ]
       }
     },
     {
-      "name": "component_registry",
+
+      "name": "inspector_widgets",
       "input": {
-        "search_path": "engine",
+        "search_path": "Engine/Include/Modules/Ecs/Components",
         "search_method": "recursive",
         "extensions": [".hpp", ".h"]
       },
       "output": {
-        "path": "generated",
-        "mode": "single",
-        "filename": "ComponentRegistry.generated.hpp"
+        "path": "Editor/Include/Core/Widgets/Inspectors",
+        "mode": "perfile",
+        "filename": "{Name}Inspector.gen.hpp"
       },
-      "template": "header",
+      "template": "inspector_widget_file",
+
       "contents": {
         "file": [
           "{preamble}",
           "#pragma once",
-          "namespace generated {",
-          "inline constexpr const char* ComponentNames[] = {",
-          "{Classes}",
-          "    nullptr",
-          "};",
+          "#include \"Core/Widgets/InspectorWidget.hpp\"",
+          "#include \"Ecs/EcsTypes.hpp\"",
+          "#include \"Ecs/EntityComponentSystem.hpp\"",
+          "#include \"{SourceFile}\"",
+          "",
+          "namespace lum::editor {",
+          "",
+          "\tclass {ClassName}Inspector final : public IInspectorWidget {",
+          "\tpublic:",
+          "\t\t",
+          "\t\tvoid Bind( ecs::EntityComponentSystem& ecs, EntityID id ) override;",
+          "\t\tvoid Sync( ) override;",
+          "\t\tvoid Unbind() override;",
+          "\t\t",
+          "\tprivate:",
+          "\t\t",
+          "\t\t{Fields}",
+          "\t\t",
+          "\t};",
           "}"
         ],
-        "class": ["    \"{QualifiedName}\","]
+        "field": [
+          "{FieldType} {FieldName};"
+        ]
       }
-    },
-    {
-      "name": "reflection",
-      "input": {
-        "search_path": "engine",
-        "search_method": "recursive",
-        "extensions": [".hpp", ".h"]
-      },
-      "output": {
-        "path": "generated",
-        "mode": "perclass",
-        "filename": "{Name}.reflection.generated.hpp"
-      },
-      "template": "header",
-      "contents": {
-        "file": [
-          "{preamble}",
-          "#pragma once",
-          "namespace generated {",
-          "struct {ClassName}Reflection {",
-          "    inline static constexpr const char* Fields[] = {",
-          "        {Fields}",
-          "        nullptr",
-          "    };",
-          "    inline static constexpr const char* Functions[] = {",
-          "        {Functions}",
-          "        nullptr",
-          "    };",
-          "};",
-          "}"
-        ],
-        "field": [ "\"{FieldName}\", Min: {FieldArgs.MinVal}, Max: {FieldArgs.MaxVal}" ],
-        "function": ["\"{FunctionName}\","]
-      }
+
     }
   ]
 }

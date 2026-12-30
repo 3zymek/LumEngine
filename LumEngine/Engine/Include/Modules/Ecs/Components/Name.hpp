@@ -26,7 +26,11 @@ namespace lum {
 	*  Used primarily for debugging, editor display, and logging.
 	*  Zero heap allocations — name is stored inline as a FixedString<32>.
 	*/
-	LUM_CLASS() struct CName : public ComponentBase {
+	LUM_CLASS(
+		DisplayName = "Name",
+		Category = "UTILITY"
+	) 
+	struct CName : public ComponentBase {
 
 		LUM_GENERATED_BODY()
 

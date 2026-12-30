@@ -24,6 +24,9 @@
 #include <QDockWidget>
 #include <QApplication>
 #include <QPalette>
+#include <QGroupBox>
+#include <QDoubleSpinBox>
+
 
 #include "CreateInfo.hpp"
 #include "Editor.hpp"
@@ -34,6 +37,8 @@
 #include "Core/Utils/ResourceRegistry.hpp"
 #include "Ecs/Components/Mesh.hpp"
 #include "Rendering/MeshBuilder.hpp"
+#include "Core/Utils/BatterySlider.hpp"
+#include "Core/Utils/DragFloat.hpp"
 
 namespace lum::editor {
 
@@ -90,7 +95,31 @@ namespace lum::editor {
 		m_SceneHierarchy.Initialize( );
 
 		auto* compInspector = new QLabel( "Component inspector" );
-		auto* fileSystem = new QLabel( "File system" );
+		//auto* fileSystem = new QLabel( "File system" );
+
+
+
+
+		auto* fileSystem = new QGroupBox( "Transform" );
+
+		auto* layout = new QHBoxLayout( fileSystem );
+
+		auto* positionLabel = new QLabel( "Position" );
+		auto* positionX = new QDoubleSpinBox( );
+		auto* positionY = new QDoubleSpinBox( );
+		auto* positionZ = new QDoubleSpinBox( );
+
+		auto* slider = new DragFloat( );
+		slider->setFixedWidth( 500 );
+		slider->setFixedHeight( 100 );
+
+		layout->addWidget( positionLabel );
+		layout->addWidget( slider );
+		layout->addWidget( positionY );
+		layout->addWidget( positionZ );
+
+
+
 
 		auto* hierarchyDock = new QDockWidget( "Scene Hierarchy" );
 		auto* consoleDock = new QDockWidget( "Console" );
