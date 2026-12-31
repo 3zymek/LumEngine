@@ -26,7 +26,7 @@ namespace lum {
 	* Attenuates linearly based on distance and radius.
 	*/
 	LUM_CLASS(
-		DisplayName = "PointLight",
+		DisplayName = "Point Light",
 		Category = "LIGHTNING"
 	)
 		struct CPointLight : public ComponentBase {
