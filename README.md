@@ -13,14 +13,14 @@
 
 <br/>
 
-![License](https://img.shields.io/badge/License-MIT-E8DFA6?style=flat-square&labelColor=242424)
-![C++](https://img.shields.io/badge/C%2B%2B-20-E8DFA6?style=flat-square&logo=cplusplus&logoColor=E8DFA6&labelColor=242424)
-![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS-E8DFA6?style=flat-square&labelColor=242424)
-![Renderer](https://img.shields.io/badge/Renderer-Vulkan-E8DFA6?style=flat-square&logo=vulkan&logoColor=E8DFA6&labelColor=242424)
-![Editor](https://img.shields.io/badge/Editor-Qt-E8DFA6?style=flat-square&logo=qt&logoColor=E8DFA6&labelColor=242424)
-![Status](https://img.shields.io/badge/Status-Active%20Development-E8DFA6?style=flat-square&labelColor=242424)
+![License](https://img.shields.io/badge/License-MIT-E8DFA6?style=flat&labelColor=242424)
+![C++](https://img.shields.io/badge/C%2B%2B-20-E8DFA6?style=flat&logo=cplusplus&logoColor=E8DFA6&labelColor=242424)
+![Platforms](https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS-E8DFA6?style=flat&labelColor=242424)
+![Renderer](https://img.shields.io/badge/Renderer-Vulkan-E8DFA6?style=flat&logo=vulkan&logoColor=E8DFA6&labelColor=242424)
+![Editor](https://img.shields.io/badge/Editor-Qt-E8DFA6?style=flat&logo=qt&logoColor=E8DFA6&labelColor=242424)
+![Status](https://img.shields.io/badge/Status-Active%20Development-E8DFA6?style=flat&labelColor=242424)
 
-[![WakaTime](https://wakatime.com/badge/user/310bcf3b-245b-4e4b-ae84-e536cedafdb5/project/76570d0f-e7ce-4eef-9927-b645e54e42de.svg?style=flat-square)](https://wakatime.com)
+[![WakaTime](https://wakatime.com/badge/user/310bcf3b-245b-4e4b-ae84-e536cedafdb5/project/76570d0f-e7ce-4eef-9927-b645e54e42de.svg?style=flat)](https://wakatime.com)
 
 </div>
 
