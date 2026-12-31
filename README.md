@@ -38,15 +38,15 @@
 </div>
 
 <a id="about"></a>
-<br/>
 
-<img src="https://capsule-render.vercel.app/api?type=soft&color=242424&height=70&text=About&fontSize=34&fontColor=E8DFA6" width="100%" alt="About"/>
+<img src="https://capsule-render.vercel.app/api?type=rect&color=0:E8DFA6,50:DCBA86,100:D99B66&height=4" width="100%" alt=""/>
+<img src="docs/readme/about.svg" width="100%" alt="About"/>
 
 **LumEngine** is an independent game engine built from scratch, written primarily in C++20 with supporting tools in C# and Python.
 
 The project is driven by three principles: **architectural control**, **modularity** and a **deep understanding** of the systems that power a game engine.
 
-Instead of building on top of large, pre-made engine frameworks, LumEngine implements its own core systems, including rendering infrastructure, entity management and reflection. Cross-platform libraries are used where they mae sense, mainly for operating system integration and platform-specific functionality.
+Instead of building on top of large, pre-made engine frameworks, LumEngine implements its own core systems, including rendering infrastructure, entity management and reflection. Cross-platform libraries are used where they make sense, mainly for operating system integration and platform-specific functionality.
 
 <div align="center">
   <img src="https://img.shields.io/badge/C%2B%2B-242424?style=for-the-badge&logo=cplusplus&logoColor=E8DFA6" alt="C++"/>
@@ -58,49 +58,49 @@ Instead of building on top of large, pre-made engine frameworks, LumEngine imple
 </div>
 
 <a id="features"></a>
-<br/>
 
-<img src="https://capsule-render.vercel.app/api?type=soft&color=242424&height=70&text=Core%20Features&fontSize=34&fontColor=E8DFA6" width="100%" alt="Core Features"/>
+<img src="https://capsule-render.vercel.app/api?type=rect&color=0:E8DFA6,50:DCBA86,100:D99B66&height=4" width="100%" alt=""/>
+<img src="docs/readme/features.svg" width="100%" alt="Core Features"/>
 
 | Feature | Description |
 |:---|:---|
-| <img src="https://api.iconify.design/lucide/cpu.svg?color=%23E8DFA6&width=18" alt="" valign="middle"/>&nbsp;&nbsp;**Custom RHI** | Hardware-agnostic rendering interface with a Vulkan backend. |
-| <img src="https://api.iconify.design/lucide/layers.svg?color=%23E8DFA6&width=18" alt="" valign="middle"/>&nbsp;&nbsp;**Rendering System** | Custom rendering architecture built around a render graph and modern rendering techniques. |
-| <img src="https://api.iconify.design/lucide/sparkles.svg?color=%23E8DFA6&width=18" alt="" valign="middle"/>&nbsp;&nbsp;**Shader Compilation** | Slang-based shader pipeline capable of targeting multiple graphics backends. |
-| <img src="https://api.iconify.design/lucide/boxes.svg?color=%23E8DFA6&width=18" alt="" valign="middle"/>&nbsp;&nbsp;**Custom ECS** | Entity and component management, tightly integrated with reflection and code generation. |
-| <img src="https://api.iconify.design/lucide/scan-search.svg?color=%23E8DFA6&width=18" alt="" valign="middle"/>&nbsp;&nbsp;**Reflection System** | In-house metadata infrastructure for engine types and components. |
-| <img src="https://api.iconify.design/lucide/globe.svg?color=%23E8DFA6&width=18" alt="" valign="middle"/>&nbsp;&nbsp;**Scene System** | Scene management, entity organization and component integration. |
-| <img src="https://api.iconify.design/lucide/layout-panel-left.svg?color=%23E8DFA6&width=18" alt="" valign="middle"/>&nbsp;&nbsp;**Editor** | Qt-based editor, currently in development. |
+| <img src="https://api.iconify.design/lucide/cpu.svg?color=%239E8850&width=18" alt="" valign="middle"/>&nbsp;&nbsp;**Custom RHI** | Hardware-agnostic rendering interface with a Vulkan backend. |
+| <img src="https://api.iconify.design/lucide/layers.svg?color=%239E8850&width=18" alt="" valign="middle"/>&nbsp;&nbsp;**Rendering System** | Custom rendering architecture built around a render graph and modern rendering techniques. |
+| <img src="https://api.iconify.design/lucide/sparkles.svg?color=%239E8850&width=18" alt="" valign="middle"/>&nbsp;&nbsp;**Shader Compilation** | Slang-based shader pipeline capable of targeting multiple graphics backends. |
+| <img src="https://api.iconify.design/lucide/boxes.svg?color=%239E8850&width=18" alt="" valign="middle"/>&nbsp;&nbsp;**Custom ECS** | Entity and component management, tightly integrated with reflection and code generation. |
+| <img src="https://api.iconify.design/lucide/scan-search.svg?color=%239E8850&width=18" alt="" valign="middle"/>&nbsp;&nbsp;**Reflection System** | In-house metadata infrastructure for engine types and components. |
+| <img src="https://api.iconify.design/lucide/globe.svg?color=%239E8850&width=18" alt="" valign="middle"/>&nbsp;&nbsp;**Scene System** | Scene management, entity organization and component integration. |
+| <img src="https://api.iconify.design/lucide/layout-panel-left.svg?color=%239E8850&width=18" alt="" valign="middle"/>&nbsp;&nbsp;**Editor** | Qt-based editor, currently in development. |
 
 <a id="ecosystem"></a>
-<br/>
 
-<img src="https://capsule-render.vercel.app/api?type=soft&color=242424&height=90&text=Architecture%20and%20Ecosystem&fontSize=28&fontColor=E8DFA6&fontAlignY=52" width="100%" alt="Architecture & Ecosystem"/>
+<img src="https://capsule-render.vercel.app/api?type=rect&color=0:E8DFA6,50:DCBA86,100:D99B66&height=4" width="100%" alt=""/>
+<img src="docs/readme/ecosystem.svg" width="100%" alt="Architecture &amp; Ecosystem"/>
 
 **LumEngine** is designed as an ecosystem of interconnected systems and tools. Each tool remains independent, while working seamlessly as part of a larger development environment.
 
 | Project | Description |
 |:---|:---|
-| <img src="https://api.iconify.design/akar-icons/game-controller.svg?color=%23E8DFA6&width=18" alt="" valign="middle"/>&nbsp;&nbsp;**LumEngine** | The core game engine and its runtime systems. |
-| <img src="https://api.iconify.design/lucide/file-code-2.svg?color=%23E8DFA6&width=18" alt="" valign="middle"/>&nbsp;&nbsp;**DemiurGen** | A standalone code generation tool supporting the engine's development workflow. |
+| <img src="https://api.iconify.design/lucide/gamepad-2.svg?color=%239E8850&width=18" alt="" valign="middle"/>&nbsp;&nbsp;**LumEngine** | The core game engine and its runtime systems. |
+| <img src="https://api.iconify.design/lucide/file-code-2.svg?color=%239E8850&width=18" alt="" valign="middle"/>&nbsp;&nbsp;**DemiurGen** | A standalone code generation tool supporting the engine's development workflow. |
 
 <a id="gallery"></a>
-<br/>
 
-<img src="https://capsule-render.vercel.app/api?type=soft&color=242424&height=70&text=Gallery&fontSize=34&fontColor=E8DFA6" width="100%" alt="Gallery"/>
+<img src="https://capsule-render.vercel.app/api?type=rect&color=0:E8DFA6,50:DCBA86,100:D99B66&height=4" width="100%" alt=""/>
+<img src="docs/readme/gallery.svg" width="100%" alt="Gallery"/>
 
-<div align="center">
+<div align="left">
 
 <img width="100%" alt="LumEngine Editor Showcase" src="https://github.com/user-attachments/assets/28524e55-1351-4921-ba7a-1ea6dc3b2131"/>
 
-<sub><i>**LumEngine Editor** — June 27, 2026</i></sub>
+<sub><strong>LumEngine Editor</strong> &nbsp;·&nbsp; June 27, 2026</sub>
 
 </div>
 
 <a id="status"></a>
-<br/>
 
-<img src="https://capsule-render.vercel.app/api?type=soft&color=242424&height=70&text=Development%20Status&fontSize=34&fontColor=E8DFA6" width="100%" alt="Development Status"/>
+<img src="https://capsule-render.vercel.app/api?type=rect&color=0:E8DFA6,50:DCBA86,100:D99B66&height=4" width="100%" alt=""/>
+<img src="docs/readme/status.svg" width="100%" alt="Development Status"/>
 
 **LumEngine** is under active development. Current work focuses on unifying the engine's individual systems into a cohesive architecture and preparing the first public release.
 
@@ -109,9 +109,9 @@ Instead of building on top of large, pre-made engine frameworks, LumEngine imple
 > Features, APIs and internal architecture may change as development progresses.
 
 <a id="contributing"></a>
-<br/>
 
-<img src="https://capsule-render.vercel.app/api?type=soft&color=242424&height=70&text=Contributing&fontSize=34&fontColor=E8DFA6" width="100%" alt="Contributing"/>
+<img src="https://capsule-render.vercel.app/api?type=rect&color=0:E8DFA6,50:DCBA86,100:D99B66&height=4" width="100%" alt=""/>
+<img src="docs/readme/contributing.svg" width="100%" alt="Contributing"/>
 
 Contributions of every kind are welcome: bug fixes, new features, documentation and general feedback.
 
@@ -121,38 +121,38 @@ Before contributing, please read [CONTRIBUTING.md](CONTRIBUTING.md). If you're p
 - **Email:** `szymonpyrtek@gmail.com`
 
 <a id="building"></a>
-<br/>
 
-<img src="https://capsule-render.vercel.app/api?type=soft&color=242424&height=70&text=Building&fontSize=34&fontColor=E8DFA6" width="100%" alt="Building"/>
+<img src="https://capsule-render.vercel.app/api?type=rect&color=0:E8DFA6,50:DCBA86,100:D99B66&height=4" width="100%" alt=""/>
+<img src="docs/readme/building.svg" width="100%" alt="Building"/>
 
-### 📦 Requirements
+### <img src="https://api.iconify.design/lucide/package.svg?color=%239E8850&amp;width=20" alt="" valign="middle"/> Requirements
 
 - CMake 3.20+
 - Python 3.x
 - .NET SDK (required by the LHC header compiler)
 - Vulkan SDK
 
-### 🚀 Getting Started
+### <img src="https://api.iconify.design/lucide/rocket.svg?color=%239E8850&amp;width=20" alt="" valign="middle"/> Getting Started
 
-Clone the repository:
+1. Clone the repository
 
-```bash
-git clone https://github.com/3zymek/LumEngine.git
-cd LumEngine
-```
+   ```bash
+   git clone https://github.com/3zymek/LumEngine.git
+   cd LumEngine
+   ```
 
-Initialize the project:
+2. Initialize the project
 
-```bash
-python init.py
-```
+   ```bash
+   python init.py
+   ```
 
 Detailed build instructions and platform-specific requirements will be documented as the first public release approaches.
 
 <a id="license"></a>
-<br/>
 
-<img src="https://capsule-render.vercel.app/api?type=soft&color=242424&height=70&text=License&fontSize=34&fontColor=E8DFA6" width="100%" alt="License"/>
+<img src="https://capsule-render.vercel.app/api?type=rect&color=0:E8DFA6,50:DCBA86,100:D99B66&height=4" width="100%" alt=""/>
+<img src="docs/readme/license.svg" width="100%" alt="License"/>
 
 <div align="center">
 
