@@ -11,34 +11,36 @@
 /* \                                                 / */
 /*******************************************************/
 
+#include <QApplication>
 #include <QBoxLayout>
+#include <QDockWidget>
+#include <QDoubleSpinBox>
+#include <QGroupBox>
+#include <QIcon>
+#include <QLabel>
 #include <QLabel>
 #include <QMainWindow>
-#include <Qt>
 #include <QObject>
+#include <QPalette>
 #include <QPushButton>
+#include <QSplitter>
+#include <Qt>
 #include <QTimer>
 #include <QWidget>
-#include <QLabel>
-#include <QSplitter>
-#include <QDockWidget>
-#include <QApplication>
-#include <QPalette>
-#include <QGroupBox>
-#include <QDoubleSpinBox>
-
 
 #include "CreateInfo.hpp"
 #include "Editor.hpp"
 #include "Event/Events/WindowEvents.hpp"
 #include "Platform/QtInputProvider.hpp"
 
-#include "Event/Events/EntityEvents.hpp"
-#include "Core/Utils/ResourceRegistry.hpp"
-#include "Ecs/Components/Mesh.hpp"
-#include "Rendering/MeshBuilder.hpp"
 #include "Core/Utils/BatterySlider.hpp"
 #include "Core/Utils/DragFloat.hpp"
+#include "Core/Utils/ResourceRegistry.hpp"
+#include "Ecs/Components/Mesh.hpp"
+#include "Event/Events/EntityEvents.hpp"
+#include "Rendering/MeshBuilder.hpp"
+#include "Core/CoreTypes.hpp"
+#include "Core/Utils/ResourceLoader.hpp"
 
 namespace lum::editor {
 
@@ -66,13 +68,13 @@ namespace lum::editor {
 		darkPalette.setColor( QPalette::HighlightedText, Qt::white );
 
 		m_QApp.setPalette( darkPalette );
+		m_QApp.setWindowIcon(
+			QIcon( ResourceLoader::ResolveResourcePath( ResourceRoot::Internal, "Branding/lumengine-icon.png" ).ToString( ).c_str( ) )
+		);
 
 		m_QWindow = new QMainWindow( );
 		m_QWindow->setWindowTitle( "LumEngine Editor" );
 		m_QWindow->resize( 1280, 720 );
-
-		//m_RenderContext = QtContextCreator::Create( QtContextCreator::Api::OpenGL );
-		//m_RenderContext->Initialize( );
 
 		lum::EngineCreateInfo info{};
 		info.m_General.m_ApplicationName = "LumEngine";
