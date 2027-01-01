@@ -129,7 +129,7 @@ Before contributing, please read [CONTRIBUTING.md](CONTRIBUTING.md). If you're p
 
 - CMake 3.20+
 - Python 3.x
-- .NET SDK (required by the LHC header compiler)
+- .NET SDK (required by the DemiurGen header compiler)
 - Vulkan SDK
 
 ### <img src="https://api.iconify.design/lucide/rocket.svg?color=%239E8850&amp;width=20" alt="" valign="middle"/> Getting Started
@@ -144,7 +144,7 @@ Before contributing, please read [CONTRIBUTING.md](CONTRIBUTING.md). If you're p
 2. Initialize the project
 
    ```bash
-   python init.py
+   python3 init.py
    ```
 
 Detailed build instructions and platform-specific requirements will be documented as the first public release approaches.
