@@ -14,7 +14,7 @@
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
-#include <QPixmap>
+#include <QSvgWidget>
 #include <QVBoxLayout>
 #include <QPushButton>
 #include <QPlainTextEdit>
@@ -58,13 +58,13 @@ namespace lum::editor {
 		headerLayout->setSpacing( 8 );
 
 		const auto logoPath = ResourceLoader::ResolveResourcePath(
-			ResourceRoot::Internal, "Branding/lumengine_medium2.png"
+	ResourceRoot::Internal, "Branding/lumengine_medium2.svg"
 		);
-		QPixmap logo( logoPath.ToString( ).c_str( ) );
-		auto* logoLabel = new QLabel( headerFrame );
-		logoLabel->setPixmap( logo.scaledToHeight( 50, Qt::SmoothTransformation ) );
-		logoLabel->setAlignment( Qt::AlignLeft | Qt::AlignVCenter );
-		headerLayout->addWidget( logoLabel );
+
+		auto* logo = new QSvgWidget( logoPath.ToString( ).c_str( ), headerFrame );
+		logo->setFixedSize( 161, 50 );
+		headerLayout->addWidget( logo );
+
 		headerLayout->addStretch( );
 		headerLayout->addWidget( new QPushButton( "Import", headerFrame ) );
 

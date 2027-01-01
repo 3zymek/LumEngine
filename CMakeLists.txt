@@ -36,7 +36,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-find_package(Qt6 COMPONENTS Core Gui Widgets REQUIRED)
+find_package(Qt6 COMPONENTS Core Gui Widgets SvgWidgets REQUIRED)
 
 # ── DEMIURGEN ──────────────────────────────────────────────────────────────────────
 set(DEMIUR_ROOT_DIR "${CMAKE_SOURCE_DIR}/LumEngine")
@@ -191,6 +191,7 @@ target_link_libraries(LumEngineEditor PRIVATE
     Qt6::Core
     Qt6::Gui
     Qt6::Widgets
+    Qt6::SvgWidgets
 )
 
 if(APPLE)
@@ -230,6 +231,8 @@ if(WIN32)
             $<TARGET_FILE:Qt6::Core>
             $<TARGET_FILE:Qt6::Gui>
             $<TARGET_FILE:Qt6::Widgets>
+            $<TARGET_FILE:Qt6::Svg>
+            $<TARGET_FILE:Qt6::SvgWidgets>
             $<TARGET_FILE_DIR:LumEngineEditor>
         COMMENT "Copying Qt binaries and platform plugins to output directory..."
     )
