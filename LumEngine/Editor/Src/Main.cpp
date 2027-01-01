@@ -21,8 +21,13 @@
 int main(int argc, char* argv[]) {
 
 	lum::editor::Editor editor(argc, argv);
-	editor.Initialize();
+	
+	if (!editor.Initialize( ))
+		return 0;
+
 	editor.Run();
 	editor.Finalize();
+
+	return 0;
 
 }

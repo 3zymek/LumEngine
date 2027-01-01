@@ -122,7 +122,7 @@ namespace lum {
 		static inline Path s_EngineIncludeRoot = FileSystem::CurrentPath().ParentPath() / "LumEngine" / "Engine" / "Include";
 
 		/* @brief Absolute path to the engine internal assets directory. */
-		static inline Path s_InternalAssetsRoot = FileSystem::CurrentPath().ParentPath() / "LumEngine" / "InternalAssets";
+		static Path s_InternalAssetsRoot;
 
 		ResourceLoader(const ResourceLoader&) = delete;
 		ResourceLoader(ResourceLoader&&) = delete;

@@ -35,7 +35,7 @@ namespace lum::editor {
 
 		Editor( int argc, char* argv[ ] );
 
-		void Initialize( );
+		bool Initialize( );
 		void Run( );
 		void Finalize( );
 

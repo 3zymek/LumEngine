@@ -25,21 +25,24 @@
 #include <Qt>
 #include <QTimer>
 #include <QWidget>
+#include <QSplashScreen>
 
+#include "Core/ProjectsManagement/Launcher.hpp"
+#include "Core/Utils/Style.hpp"
 #include "CreateInfo.hpp"
 #include "Editor.hpp"
 #include "Event/Events/WindowEvents.hpp"
 #include "Platform/QtInputProvider.hpp"
 
+#include "Core/CoreTypes.hpp"
 #include "Core/Utils/BatterySlider.hpp"
 #include "Core/Utils/DragFloat.hpp"
-#include "Core/Utils/Style.hpp"
+#include "Core/Utils/ResourceLoader.hpp"
 #include "Core/Utils/ResourceRegistry.hpp"
 #include "Ecs/Components/Mesh.hpp"
 #include "Event/Events/EntityEvents.hpp"
 #include "Rendering/MeshBuilder.hpp"
-#include "Core/CoreTypes.hpp"
-#include "Core/Utils/ResourceLoader.hpp"
+
 
 namespace lum::editor {
 
@@ -47,20 +50,29 @@ namespace lum::editor {
 		: m_QApp( argc, argv ), m_Viewport( m_Engine.GetEventBus( ) ) {
 	}
 
-	void Editor::Initialize( ) {
+	bool Editor::Initialize( ) {
 
 		Style::SetAppStyle( m_QApp );
 		m_QApp.setWindowIcon(
 			QIcon( ResourceLoader::ResolveResourcePath( ResourceRoot::Internal, "Branding/lumengine-icon.png" ).ToString( ).c_str( ) )
 		);
 
+		ProjectLauncher launcher;
+		launcher.show( );
+
+		if (launcher.exec() != QDialog::Accepted)
+			return false;
+
+
 		lum::EngineCreateInfo info{};
 		info.m_General.m_ApplicationName = "LumEngine";
 #		if defined(WIN32)
-		info.m_General.m_ProjectDir = "C:/Users/szymek/Desktop/lumen_assets";
+			info.m_General.m_ProjectDir = "C:/Users/szymek/Desktop/lumen_assets";
 #		elif defined(__APPLE__)
-		info.m_General.m_ProjectDir = "/Users/br.eeziak/Desktop/lumen_assets";
+			info.m_General.m_ProjectDir = "/Users/br.eeziak/Desktop/lumen_assets";
 #		endif
+
+
 
 		m_Engine.GetEventBus( ).SubscribePermanently<lum::EWindowResized>(
 			[ & ]( const lum::EWindowResized& ev ) {
@@ -68,6 +80,15 @@ namespace lum::editor {
 				m_EditorCamera.SetAspectRatio( ar );
 			}
 		);
+
+
+		const auto logoPath = ResourceLoader::ResolveResourcePath(
+			ResourceRoot::Internal, "Branding/lumengine_medium2.png"
+		);
+		QPixmap logo( logoPath.ToString( ).c_str( ) );
+
+		QSplashScreen splash( logo.scaledToWidth( 800, Qt::SmoothTransformation ) );
+		splash.show( );
 
 		create_window( "LumEngine", 1280, 720 );
 		setup_viewport( info );
@@ -123,6 +144,9 @@ namespace lum::editor {
 			ResourceLoader::ResolveResourcePath( ResourceRoot::External, "test.lsc" )
 		);
 		//////////// FOR DEBUG PURPOSES /\
+
+		splash.finish( m_QWindow );
+		return true;
 
 	}
 

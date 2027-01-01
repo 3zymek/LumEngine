@@ -21,6 +21,8 @@
 
 namespace lum {
 
+	Path ResourceLoader::s_InternalAssetsRoot = Path(LUM_INTERNAL_ASSETS_DIR) / "InternalAssets";
+
 	//=======================================================//
 	// Public
 	//=======================================================//

@@ -80,6 +80,43 @@ namespace lum::editor {
 			QMainWindow::separator:hover {
 				background-color: palette(highlight);
 			}
+			QFrame#launcherHeader {
+				background-color: palette(button);
+				border-bottom: 1px solid palette(highlight);
+			}
+			QFrame#launcherHeader QPushButton {
+				padding: 5px 16px;
+			}
+			QPushButton#launcherCreate {
+				background-color: palette(highlight);
+				color: palette(highlighted-text);
+				border: 1px solid palette(highlight);
+				border-radius: 4px;
+			}
+			QPushButton#launcherCreate:hover, QPushButton#launcherCreate:focus {
+				border-color: palette(window-text);
+			}
+			QPushButton#launcherCreate:pressed {
+				background-color: palette(window-text);
+			}
+			QFrame#launcherInspector {
+				border-right: 1px solid palette(midlight);
+			}
+			QFrame#launcherActionSeparator {
+				background-color: palette(midlight);
+			}
+			QLabel#launcherSectionTitle {
+				font-weight: bold;
+			}
+			QPlainTextEdit#launcherDescription {
+				background-color: palette(base);
+				border: 1px solid palette(midlight);
+				border-radius: 4px;
+				padding: 6px;
+			}
+			QPlainTextEdit#launcherDescription:focus {
+				border-color: palette(highlight);
+			}
 		)" ) );
 
 	}
