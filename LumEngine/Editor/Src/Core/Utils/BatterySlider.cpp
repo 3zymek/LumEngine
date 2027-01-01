@@ -51,7 +51,7 @@ namespace lum::editor {
 			m_Config.m_Style == BatterySliderStyle::Pill ? sliderHeight * 0.5f :
 			std::max( 0.0f, m_Config.m_CornerRadius );
 
-		painter.setBrush( m_Config.m_BackgroundColor );
+		painter.setBrush( m_Config.m_BackgroundColor.isValid( ) ? m_Config.m_BackgroundColor : palette( ).color( QPalette::Button ) );
 		painter.setPen( Qt::NoPen );
 
 		painter.drawRoundedRect(
@@ -61,7 +61,7 @@ namespace lum::editor {
 		);
 
 		// Filled area
-		painter.setBrush( m_Config.m_FillColor );
+		painter.setBrush( m_Config.m_FillColor.isValid( ) ? m_Config.m_FillColor : palette( ).color( QPalette::Highlight ) );
 
 		painter.drawRoundedRect(
 			0, 0,

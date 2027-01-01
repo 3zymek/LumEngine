@@ -39,11 +39,11 @@ namespace lum::editor {
 
         painter.setRenderHint( QPainter::Antialiasing );
 
-        painter.setBrush( Qt::white );
-        painter.setPen( Qt::NoPen );
-        painter.drawRect( rect( ) );
+        painter.setBrush( palette( ).base( ) );
+        painter.setPen( palette( ).color( hasFocus( ) ? QPalette::Highlight : QPalette::Midlight ) );
+        painter.drawRoundedRect( QRectF( rect( ) ).adjusted( 0.5, 0.5, -0.5, -0.5 ), 3.0, 3.0 );
 
-        painter.setPen( Qt::black );
+        painter.setPen( palette( ).color( QPalette::Text ) );
         painter.drawText(
             rect( ),
             Qt::AlignCenter,

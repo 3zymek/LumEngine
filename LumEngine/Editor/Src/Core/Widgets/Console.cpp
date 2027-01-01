@@ -59,27 +59,23 @@ namespace lum::editor {
                 QTextCharFormat format{};
                 switch (entry.m_Severity) {
                 case LogSeverityLevel::Debug: {
-                    format.setForeground(Qt::darkCyan);
-                    break;
-                }
-                case LogSeverityLevel::Info: {
-                    format.setForeground(Qt::darkGray);
+                    format.setForeground(m_QTextEdit->palette().placeholderText());
                     break;
                 }
                 case LogSeverityLevel::Warn: {
-                    format.setForeground(Qt::yellow);
+                    format.setForeground(m_QTextEdit->palette().accent());
                     break;
                 }
                 case LogSeverityLevel::Error: {
-                    format.setForeground(Qt::red);
+                    format.setForeground(QColor("#EEA195"));
                     break;
                 }
                 case LogSeverityLevel::Fatal: {
-                    format.setForeground(Qt::darkMagenta);
+                    format.setForeground(QColor("#E3A7C2"));
                     break;
                 }
+                case LogSeverityLevel::Info:
                 default: {
-                    format.setForeground(Qt::darkGray);
                     break;
                 }
                 }

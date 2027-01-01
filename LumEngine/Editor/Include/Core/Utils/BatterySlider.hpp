@@ -30,8 +30,9 @@ namespace lum::editor {
 
 	struct BatterySliderConfig {
 		BatterySliderStyle m_Style = BatterySliderStyle::Rounded;
-		QColor m_BackgroundColor = QColor( 45, 45, 45 );
-		QColor m_FillColor = QColor( 120, 80, 200 );
+		// An unset color follows the widget palette.
+		QColor m_BackgroundColor;
+		QColor m_FillColor;
 		float32 m_CornerRadius = 4.0f;
 	};
 

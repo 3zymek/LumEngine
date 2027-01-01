@@ -18,10 +18,8 @@
 #include <QGroupBox>
 #include <QIcon>
 #include <QLabel>
-#include <QLabel>
 #include <QMainWindow>
 #include <QObject>
-#include <QPalette>
 #include <QPushButton>
 #include <QSplitter>
 #include <Qt>
@@ -35,6 +33,7 @@
 
 #include "Core/Utils/BatterySlider.hpp"
 #include "Core/Utils/DragFloat.hpp"
+#include "Core/Utils/Style.hpp"
 #include "Core/Utils/ResourceRegistry.hpp"
 #include "Ecs/Components/Mesh.hpp"
 #include "Event/Events/EntityEvents.hpp"
@@ -50,31 +49,10 @@ namespace lum::editor {
 
 	void Editor::Initialize( ) {
 
-		m_QApp.setStyle( "Fusion" );
-
-		QPalette darkPalette;
-		darkPalette.setColor( QPalette::Window, QColor( 30, 30, 30 ) );
-		darkPalette.setColor( QPalette::WindowText, QColor( 220, 220, 220 ) );
-		darkPalette.setColor( QPalette::Base, QColor( 20, 20, 20 ) );
-		darkPalette.setColor( QPalette::AlternateBase, QColor( 35, 35, 35 ) );
-		darkPalette.setColor( QPalette::ToolTipBase, QColor( 40, 40, 40 ) );
-		darkPalette.setColor( QPalette::ToolTipText, QColor( 220, 220, 220 ) );
-		darkPalette.setColor( QPalette::Text, QColor( 220, 220, 220 ) );
-		darkPalette.setColor( QPalette::Button, QColor( 45, 45, 45 ) );
-		darkPalette.setColor( QPalette::ButtonText, QColor( 220, 220, 220 ) );
-		darkPalette.setColor( QPalette::BrightText, Qt::red );
-		darkPalette.setColor( QPalette::Link, QColor( 42, 130, 218 ) );
-		darkPalette.setColor( QPalette::Highlight, QColor( 42, 130, 218 ) );
-		darkPalette.setColor( QPalette::HighlightedText, Qt::white );
-
-		m_QApp.setPalette( darkPalette );
+		Style::SetAppStyle( m_QApp );
 		m_QApp.setWindowIcon(
 			QIcon( ResourceLoader::ResolveResourcePath( ResourceRoot::Internal, "Branding/lumengine-icon.png" ).ToString( ).c_str( ) )
 		);
-
-		m_QWindow = new QMainWindow( );
-		m_QWindow->setWindowTitle( "LumEngine Editor" );
-		m_QWindow->resize( 1280, 720 );
 
 		lum::EngineCreateInfo info{};
 		info.m_General.m_ApplicationName = "LumEngine";
@@ -91,17 +69,123 @@ namespace lum::editor {
 			}
 		);
 
+		create_window( "LumEngine", 1280, 720 );
 		setup_viewport( info );
+		setup_window_layout( );
 
 		m_Console.Initialize( );
 		m_SceneHierarchy.Initialize( );
 
+		info.m_Platform.m_SurfaceProvider = m_Viewport.GetSurfaceProvider( );
+		info.m_Platform.m_InputProvider = m_InputProvider;
+		m_Engine.Initialize( info );
+
+		set_main_loop( );
+
+		//////////// FOR DEBUG PURPOSES \/
+		static auto meshFn = [ & ]( const CStaticMesh& mesh, EntityID entity ) {
+
+			if (mesh.m_Path == mesh.m_LastLoadedPath)
+				return;
+
+			if (mesh.m_Path == "")
+				return;
+
+			auto newMesh = ResourceRegistry::GetStatic( ).LoadResourceFromFile<ResourceType::Mesh>(
+				ResourceLoader::ResolveResourcePath( ResourceRoot::External, mesh.m_Path )
+			);
+			if (!ResourceRegistry::GetStatic( ).GetCachedMesh( newMesh ))
+				return;
+
+			auto scene = m_Engine.GetCurrentScene( );
+			if (!scene)
+				return;
+
+			scene( ).GetECS( ).ChangeComponentField(
+				entity,
+				&CStaticMesh::m_ResourceHandle,
+				newMesh
+			);
+
+			};
+		m_Engine.GetEventBus( ).SubscribePermanently<EComponentChanged<CStaticMesh>>(
+			[ & ]( const EComponentChanged<CStaticMesh>& ev ) {
+				meshFn( ev.m_Component.Ref( ), ev.m_EntityId );
+			}
+		);
+		m_Engine.GetEventBus( ).SubscribePermanently<EComponentAdded<CStaticMesh>>(
+			[ & ]( const EComponentAdded<CStaticMesh>& ev ) {
+				meshFn( ev.m_Component.Ref( ), ev.m_EntityId );
+			}
+		);
+
+		m_Engine.SetScene(
+			ResourceLoader::ResolveResourcePath( ResourceRoot::External, "test.lsc" )
+		);
+		//////////// FOR DEBUG PURPOSES /\
+
+	}
+
+	void Editor::Run( ) {
+
+		m_QApp.exec( );
+
+	}
+
+	void Editor::Finalize( ) {
+
+		m_Engine.Finalize( );
+
+	}
+
+	void Editor::set_main_loop( ) {
+
+		QTimer* timer = new QTimer( m_QWindow );
+		QObject::connect(
+			timer,
+			&QTimer::timeout,
+			[ & ]( ) {
+
+				m_Engine.BeginFrame( );
+				m_EditorCamera.Update(
+					m_Engine.GetDeltaTime( ),
+					m_Engine.GetRenderer( )
+				);
+
+				m_Engine.Tick( );
+
+				m_Engine.EndFrame( );
+
+				m_InputProvider( ).Update( );
+
+				m_Console.Update( );
+				m_SceneHierarchy.Update( m_Engine.GetCurrentScene( ) );
+
+			}
+		);
+		timer->start( 0 );
+
+	}
+
+	void Editor::setup_viewport( EngineCreateInfo& info ) {
+		m_Viewport.SetupSurface( info );
+		m_InputProvider = OwningPtr<QtInputProvider>::Create( );
+		m_InputProvider( ).SetTargetObject( m_Viewport.GetWindow( ).Ptr( ) );
+		m_Viewport.GetWindow( )().installEventFilter( m_InputProvider.Ptr( ) );
+	}
+
+	void Editor::create_window( const char* title, uint32 width, uint32 height ) {
+		
+		m_QWindow = new QMainWindow( );
+		m_QWindow->setWindowTitle( title );
+		m_QWindow->resize( width, height );
+
+	}
+
+	void Editor::setup_window_layout( ) {
+
 		auto* compInspector = new QLabel( "Component inspector" );
 		//auto* fileSystem = new QLabel( "File system" );
-
-
-
-
 		auto* fileSystem = new QGroupBox( "Transform" );
 
 		auto* layout = new QHBoxLayout( fileSystem );
@@ -194,101 +278,7 @@ namespace lum::editor {
 			}
 		);
 
-		info.m_Platform.m_SurfaceProvider = m_Viewport.GetSurfaceProvider( );
-		info.m_Platform.m_InputProvider = m_InputProvider;
-		m_Engine.Initialize( info );
-
-
-
-		//////////// FOR DEBUG PURPOSES \/
-		static auto meshFn = [ & ]( const CStaticMesh& mesh, EntityID entity ) {
-
-			if (mesh.m_Path == mesh.m_LastLoadedPath)
-				return;
-
-			if (mesh.m_Path == "")
-				return;
-
-			auto newMesh = ResourceRegistry::GetStatic( ).LoadResourceFromFile<ResourceType::Mesh>(
-				ResourceLoader::ResolveResourcePath( ResourceRoot::External, mesh.m_Path )
-			);
-			if (!ResourceRegistry::GetStatic( ).GetCachedMesh( newMesh ))
-				return;
-
-			auto scene = m_Engine.GetCurrentScene( );
-			if (!scene)
-				return;
-
-			scene( ).GetECS( ).ChangeComponentField(
-				entity,
-				&CStaticMesh::m_ResourceHandle,
-				newMesh
-			);
-
-			};
-		m_Engine.GetEventBus( ).SubscribePermanently<EComponentChanged<CStaticMesh>>(
-			[ & ]( const EComponentChanged<CStaticMesh>& ev ) {
-				meshFn( ev.m_Component.Ref( ), ev.m_EntityId );
-			}
-		);
-		m_Engine.GetEventBus( ).SubscribePermanently<EComponentAdded<CStaticMesh>>(
-			[ & ]( const EComponentAdded<CStaticMesh>& ev ) {
-				meshFn( ev.m_Component.Ref( ), ev.m_EntityId );
-			}
-		);
-		//////////// FOR DEBUG PURPOSES /\
-
-
-
-
-
-		QTimer* timer = new QTimer( m_QWindow );
-		QObject::connect(
-			timer,
-			&QTimer::timeout,
-			[ & ]( ) {
-
-				m_Engine.BeginFrame( );
-				m_EditorCamera.Update(
-					m_Engine.GetDeltaTime( ),
-					m_Engine.GetRenderer( )
-				);
-
-				m_Engine.Tick( );
-
-				m_Engine.EndFrame( );
-
-				m_InputProvider( ).Update( );
-
-				m_Console.Update( );
-				m_SceneHierarchy.Update( m_Engine.GetCurrentScene( ) );
-
-			}
-		);
-		timer->start( 0 );
-
-		m_Engine.SetScene(
-			ResourceLoader::ResolveResourcePath( ResourceRoot::External, "test.lsc" )
-		);
-		auto scene = m_Engine.GetCurrentScene( );
-
 	}
 
-	void Editor::Run( ) {
-		m_QApp.exec( );
-	}
-
-	void Editor::Finalize( ) {
-
-		m_Engine.Finalize( );
-
-	}
-
-	void Editor::setup_viewport( EngineCreateInfo& info ) {
-		m_Viewport.SetupSurface( info );
-		m_InputProvider = OwningPtr<QtInputProvider>::Create( );
-		m_InputProvider( ).SetTargetObject( m_Viewport.GetWindow( ).Ptr( ) );
-		m_Viewport.GetWindow( )().installEventFilter( m_InputProvider.Ptr( ) );
-	}
 
 }

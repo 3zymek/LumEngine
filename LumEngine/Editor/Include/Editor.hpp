@@ -16,11 +16,12 @@
 
 #include "Core/Utils/EditorCamera.hpp"
 #include "Core/Utils/OwningPtr.hpp"
+#include "Core/Widgets/Console.hpp"
+#include "Core/Widgets/SceneHierarchy.hpp"
 #include "Core/Widgets/Viewport.hpp"
 #include "Engine.hpp"
 #include "Platform/QtInputProvider.hpp"
-#include "Core/Widgets/Console.hpp"
-#include "Core/Widgets/SceneHierarchy.hpp"
+#include "Core/CoreTypes.hpp"
 
 class QLabel;
 class QMainWindow;
@@ -32,11 +33,11 @@ namespace lum::editor {
 	class Editor {
 	public:
 
-		Editor(int argc, char* argv[]);
+		Editor( int argc, char* argv[ ] );
 
-		void Initialize();
-		void Run();
-		void Finalize();
+		void Initialize( );
+		void Run( );
+		void Finalize( );
 
 	private:
 
@@ -47,13 +48,16 @@ namespace lum::editor {
 		QMainWindow* m_QWindow = nullptr;
 		QLabel* m_QLabel = nullptr;
 
-		ViewportWidget m_Viewport = ViewportWidget(m_Engine.GetEventBus());
+		ViewportWidget m_Viewport = ViewportWidget( m_Engine.GetEventBus( ) );
 		ConsoleWidget m_Console{};
 		SceneHierarchyWidget m_SceneHierarchy{};
 
 		OwningPtr<QtInputProvider> m_InputProvider = nullptr;
 
-		void setup_viewport(EngineCreateInfo& info);
+		void set_main_loop( );
+		void setup_viewport( EngineCreateInfo& info );
+		void create_window( const char* title, uint32 width, uint32 height );
+		void setup_window_layout( );
 
 	};
 
